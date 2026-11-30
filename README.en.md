@@ -82,6 +82,14 @@ The documents below are in Chinese.
 - [Performance report](docs/performance/2026-10-24-0.6.3.md): methods, data and the comparison with 0.1.0
 - Design and plans: specs, implementation plans and focused validations for each feature are in `docs/superpowers/`
 
+## Support
+
+If 留白 is useful to you, feel free to buy me a coffee — any amount is welcome.
+
+<img src="https://liubai.echovic.com/assets/support/wechat.png" alt="WeChat Pay QR code" width="200">
+
+Tips are voluntary gifts — they do not buy goods or services and do not unlock any features.
+
 ## License
 
 [MIT](LICENSE). Licenses of third-party dependencies are in `web/THIRD_PARTY_NOTICES.txt`, which ships with the app.

@@ -80,6 +80,14 @@ ROUNDS=3 scripts/bench/run.sh <基准版本>       # 与某个版本对比性能
 - [性能报告](docs/performance/2026-10-24-0.6.3.md)：测法、数据和与 0.1.0 的对比
 - 设计与计划：各功能的规格、实施计划和专项验证在 `docs/superpowers/`
 
+## 打赏
+
+如果留白帮到了你，可以扫码请我喝杯咖啡，金额随意。
+
+<img src="https://liubai.echovic.com/assets/support/wechat.png" alt="微信收款码" width="200">
+
+打赏为自愿馈赠，不提供任何商品或服务，也不解锁任何功能。
+
 ## 许可
 
 [MIT](LICENSE)。第三方依赖的许可见 `web/THIRD_PARTY_NOTICES.txt`，随应用一起分发。

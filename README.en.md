@@ -2,6 +2,8 @@
 
 [简体中文](README.md) | English
 
+[![Listed on Awesome MyGo](https://awesomemygo.dev/badge.svg)](https://awesomemygo.dev/apps/liubai)
+
 A Markdown editor for the Mac, with a Windows beta, that you can write in as soon as it opens. Unsaved writing is kept as a draft, the whole window is the page, formatting appears as you type, and your files stay plain `.md`. Free and open source.
 
 See [liubai.echovic.com](https://liubai.echovic.com/en/) for an introduction and screenshots.

@@ -985,7 +985,7 @@ func (w *Workspace) load(path string) (*Document, error) {
 	if err != nil {
 		return nil, err
 	}
-	d := &Document{ID: uid(), Title: filepath.Base(p), Content: s, Path: p, Updated: time.Now().UnixMilli(), DiskHash: digest(b), DiskContentHash: digest([]byte(s)), BOM: bom, CRLF: crlf, StatusCode: "fileSaved", Status: locales.In("zh-Hans").BStatusFileSaved()}
+	d := &Document{ID: uid(), Title: filepath.Base(p), Content: s, Path: p, Updated: w.listedAt(), DiskHash: digest(b), DiskContentHash: digest([]byte(s)), BOM: bom, CRLF: crlf, StatusCode: "fileSaved", Status: locales.In("zh-Hans").BStatusFileSaved()}
 	info, _ := os.Stat(p)
 	d.recordDiskInfo(info)
 	if err = w.persist(d); err != nil {
@@ -993,6 +993,19 @@ func (w *Workspace) load(path string) (*Document, error) {
 	}
 	w.docs[d.ID] = d
 	return d, nil
+}
+
+// listedAt is the time a file is listed at: now, or just after the newest
+// document when that is later, so a file just listed is on top even after the
+// clock is set back, and files listed within one millisecond keep their order.
+func (w *Workspace) listedAt() int64 {
+	t := time.Now().UnixMilli()
+	for _, d := range w.docs {
+		if d.Updated >= t {
+			t = d.Updated + 1
+		}
+	}
+	return t
 }
 func (w *Workspace) Appearance(p Appearance) error {
 	w.mu.Lock()

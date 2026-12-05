@@ -37,6 +37,7 @@ The word count runs in a background thread, and only the visible part is laid ou
 
 ## Files and data
 
+- Open takes several files at once, such as every document in a folder, and you can also drag files into the window. Every file you open is listed in the sidebar's recent documents.
 - Saving an opened `.md` writes it back to the original file, keeping its Finder tags and creation date (its attributes and creation date on Windows). Pasted images go into `<document name>.assets/` beside it, referenced by relative paths.
 - When another app changes a file, Liubai loads the new version. If both sides changed, it pauses and lets you decide which to keep, saving the other as a recovery copy. Read-only files are never overwritten.
 - Unsaved drafts live in `~/Library/Application Support/Liubai/` (`%AppData%\Liubai\` on Windows). Drafts removed from recent documents go to its `trash/` folder for 30 days, and drafts that can't be read are moved to `quarantine/` while the app starts as usual.

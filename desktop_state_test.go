@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -146,6 +147,109 @@ func TestFileOpenedAtLaunchReplacesTheEmptyDraft(t *testing.T) {
 	d.openPath(p)
 	if s := d.State(); s.Current.Content != "other\n" || len(s.Recent) != 1 {
 		t.Fatalf("launch file not shown alone: %+v %+v", s.Current, s.Recent)
+	}
+}
+
+func titles(recent []Summary) []string {
+	var list []string
+	for _, r := range recent {
+		list = append(list, r.Title)
+	}
+	return list
+}
+
+// The Open dialog takes several files at once, such as every document in a
+// folder. Each is listed, the first chosen on top and shown, and the list
+// keeps that order after a restart. The empty draft gives way, as it does
+// for one file.
+func TestOpenChosenListsEveryFileInTheOrderChosen(t *testing.T) {
+	d := &Desktop{w: workspace(t)}
+	d.State()
+	dir := t.TempDir()
+	names := []string{"甲.md", "乙.md", "丙.md", "丁.md", "戊.md"}
+	var paths []string
+	for _, name := range names {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, []byte(name+"\n"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		paths = append(paths, p)
+	}
+	s, err := d.openChosen(paths)
+	if err != nil || s.Current.Title != "甲.md" {
+		t.Fatalf("shows %q, %v; want the first file chosen", s.Current.Title, err)
+	}
+	if got := titles(s.Recent); !reflect.DeepEqual(got, names) {
+		t.Fatalf("listed %q, want %q", got, names)
+	}
+	w, err := openWorkspace(d.w.root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := titles(w.State().Recent); !reflect.DeepEqual(got, names) {
+		t.Fatalf("after a restart listed %q, want %q", got, names)
+	}
+}
+
+// Opened files go on top, in the order chosen, even when another document's
+// time is ahead of the clock, as after the clock is set back. Being newer
+// than every document, not just the clock, also keeps that order when a fast
+// disk lists several files within one millisecond.
+func TestOpenChosenPutsFilesOnTopOfADocumentAheadOfTheClock(t *testing.T) {
+	d := &Desktop{w: workspace(t)}
+	d.State()
+	ahead := edit(t, d.w, "ahead\n")
+	d.w.docs[ahead.ID].Updated = time.Now().Add(time.Hour).UnixMilli()
+	dir := t.TempDir()
+	names := []string{"甲.md", "乙.md", "丙.md", "丁.md", "戊.md"}
+	var paths []string
+	for _, name := range names {
+		p := filepath.Join(dir, name)
+		if err := os.WriteFile(p, []byte(name+"\n"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		paths = append(paths, p)
+	}
+	s, err := d.openChosen(paths)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := titles(s.Recent), append(names, ahead.Title); !reflect.DeepEqual(got, want) {
+		t.Fatalf("listed %q, want %q", got, want)
+	}
+}
+
+// A chosen file that does not open is named, as a failed drop is, and the
+// others open anyway.
+func TestOpenChosenOpensTheRestWhenAFileFails(t *testing.T) {
+	d := &Desktop{w: workspace(t)}
+	d.State()
+	dir := t.TempDir()
+	good := filepath.Join(dir, "能打开.md")
+	if err := os.WriteFile(good, []byte("good\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := d.openChosen([]string{filepath.Join(dir, "不存在.md"), good})
+	if err != nil || s.Current.Title != "能打开.md" {
+		t.Fatalf("shows %q, %v; want the file that opened", s.Current.Title, err)
+	}
+	if n := d.State().Notices; len(n) != 1 || !strings.HasPrefix(n[0], "无法打开「不存在.md」：") {
+		t.Fatalf("failure not named: %q", n)
+	}
+}
+
+// When none of the chosen files opens, the document on screen stays and each
+// file is named, in the order chosen.
+func TestOpenChosenKeepsTheCurrentDocumentWhenNothingOpens(t *testing.T) {
+	d := &Desktop{w: workspace(t)}
+	current := d.State().Current
+	dir := t.TempDir()
+	s, err := d.openChosen([]string{filepath.Join(dir, "甲.md"), filepath.Join(dir, "乙.md")})
+	if err != nil || s.Current.ID != current.ID {
+		t.Fatalf("shows %q, %v; want the document on screen", s.Current.Title, err)
+	}
+	if n := s.Notices; len(n) != 2 || !strings.HasPrefix(n[0], "无法打开「甲.md」：") || !strings.HasPrefix(n[1], "无法打开「乙.md」：") {
+		t.Fatalf("failures not named in order: %q", n)
 	}
 }
 

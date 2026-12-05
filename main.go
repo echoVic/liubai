@@ -67,11 +67,7 @@ func (d *Desktop) openPath(path string) {
 		opened = state.Current
 	}
 	if err != nil {
-		if !d.pageReady.Load() || d.native == nil {
-			d.w.notifyMessage(localeMessage{Key: "bOpenFailed", Args: map[string]any{"name": filepath.Base(path), "error": err.Error()}})
-		} else {
-			_ = openFailed.Broadcast(OpenFailure{Path: path, Error: err.Error()})
-		}
+		d.openFailure(path, err)
 	} else {
 		d.syncNative(opened.Path)
 		if d.native != nil {
@@ -83,6 +79,16 @@ func (d *Desktop) openPath(path string) {
 		d.win.Show()
 		d.win.Focus()
 	}
+}
+
+// openFailure tells the user that the file at path did not open: on the page
+// once it is ready, otherwise with the state the page asks for first.
+func (d *Desktop) openFailure(path string, err error) {
+	if !d.pageReady.Load() || d.native == nil {
+		d.w.notifyMessage(localeMessage{Key: "bOpenFailed", Args: map[string]any{"name": filepath.Base(path), "error": err.Error()}})
+		return
+	}
+	_ = openFailed.Broadcast(OpenFailure{Path: path, Error: err.Error()})
 }
 
 func (d *Desktop) State() WorkspaceState {
@@ -206,14 +212,40 @@ func (d *Desktop) OpenLinked(id, href string) (WorkspaceState, error) {
 }
 func (d *Desktop) Open(ctx context.Context) (WorkspaceState, error) {
 	defer d.syncNative("")
-	paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{Parent: mygo.CallerWindow(ctx), Title: locales.BOpenMarkdown(), Filters: []mygo.FileFilter{{Name: "Markdown", Extensions: []string{"md", "markdown", "mdown", "mkd", "txt"}}}})
+	paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{Parent: mygo.CallerWindow(ctx), Title: locales.BOpenMarkdown(), Multiple: true, Filters: []mygo.FileFilter{{Name: "Markdown", Extensions: []string{"md", "markdown", "mdown", "mkd", "txt"}}}})
 	if err != nil {
 		return WorkspaceState{}, err
 	}
-	if len(paths) == 0 {
+	return d.openChosen(paths)
+}
+
+// openChosen opens the files chosen in the Open dialog, which may be several,
+// such as every document in a folder. Each is listed, the first chosen on top,
+// and the first that opens is shown. A file that does not open is named, as a
+// failed drop is, and the rest open anyway; when none opens, or none was
+// chosen, the document on screen stays.
+func (d *Desktop) openChosen(paths []string) (WorkspaceState, error) {
+	failed := make([]error, len(paths))
+	var first Document
+	// A file listed later is newer, so listing from the last puts the first on top.
+	for i := len(paths) - 1; i >= 0; i-- {
+		doc, err := d.w.Load(paths[i])
+		if err != nil {
+			failed[i] = err
+			continue
+		}
+		d.syncNative(doc.Path)
+		first = doc
+	}
+	for i, err := range failed {
+		if err != nil {
+			d.openFailure(paths[i], err)
+		}
+	}
+	if first.ID == "" {
 		return valueIn(d.w.State(), i18n.Locale()).(WorkspaceState), nil
 	}
-	s, err := d.w.Open(paths[0])
+	s, err := d.w.Activate(first.ID)
 	return d.currentResult(s, err, true)
 }
 func (d *Desktop) SaveAs(ctx context.Context, id string) (ExportResult, error) {

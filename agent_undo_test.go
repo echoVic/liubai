@@ -310,6 +310,67 @@ func TestUndoRenameRevertsTitleAndLinks(t *testing.T) {
 	}
 }
 
+// A title the text gave goes back to being given by the text, whose heading
+// may have changed since the rename made the title the draft's own. The links
+// follow it there, so they still name the draft once it is saved again.
+func TestUndoRenameGivesAnAutomaticTitleBackAsTheTextHasIt(t *testing.T) {
+	for _, tc := range []struct {
+		name, heading string
+		other         string // the title of a draft written since, if any
+		title, link   string // the draft's title after the undo, and b's link
+	}{
+		{"the heading as it was", "草稿 3", "", "草稿 3", "草稿 3"},
+		{"a new heading", "第三周", "", "第三周", "第三周"},
+		// [[第三周]] would name both drafts, so b keeps its link.
+		{"a new heading another draft has", "第三周", "第三周", "第三周", "周报"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := agentTestWorkspace(t)
+			a := agentTestDoc(t, w, "", "# 草稿 3\n本周要点")
+			b := agentTestDoc(t, w, "", "# 引用\n见 [[草稿 3]]")
+			change := agentTestRename(t, w, a.ID, "周报")
+			if renamed := agentTestGet(t, w, a.ID); renamed.Title != "周报" || !renamed.CustomTitle {
+				t.Fatalf("renamed to %q (custom %v)", renamed.Title, renamed.CustomTitle)
+			}
+			if tc.heading != "草稿 3" {
+				renamed := agentTestGet(t, w, a.ID)
+				if _, err := w.Update(Edit{ID: a.ID, Revision: renamed.Revision, Content: "# " + tc.heading + "\n本周要点"}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if tc.other != "" {
+				agentTestDoc(t, w, tc.other, "另一篇")
+			}
+			result := agentTestUndo(t, w, change.Reply.Change)
+			got := agentTestGet(t, w, a.ID)
+			if got.Title != tc.title || got.CustomTitle || got.GeneratedTitleSuffix != "" {
+				t.Fatalf("a titled %q (custom %v, suffix %q), want %q from its text", got.Title, got.CustomTitle, got.GeneratedTitleSuffix, tc.title)
+			}
+			if want := []AgentUndoDoc{{ID: a.ID, Title: tc.title, Result: "restored"}}; !reflect.DeepEqual(result.Undo, want) {
+				t.Fatalf("undo = %+v, want %+v", result.Undo, want)
+			}
+			if want := "# 引用\n见 [[" + tc.link + "]]"; agentTestGet(t, w, b.ID).Content != want {
+				t.Fatalf("b = %q, want %q", agentTestGet(t, w, b.ID).Content, want)
+			}
+			edited := []string{a.ID}
+			if tc.link == tc.title {
+				edited = append(edited, b.ID)
+			}
+			if ids := agentTestEditIDs(result.Edits); !reflect.DeepEqual(ids, edited) {
+				t.Fatalf("edits for %v, want %v", ids, edited)
+			}
+			// The next save gives the draft the same title, which b's link
+			// still names.
+			if _, err := w.Update(Edit{ID: a.ID, Revision: got.Revision, Content: got.Content + "\n补充"}); err != nil {
+				t.Fatal(err)
+			}
+			if title, ok := wikiTitle(agentTestGet(t, w, a.ID)); !ok || title != tc.title {
+				t.Fatalf("after a save, a is linked to as %q (%v), want %q", title, ok, tc.title)
+			}
+		})
+	}
+}
+
 func TestUndoRenameAfterTitleChanged(t *testing.T) {
 	w := agentTestWorkspace(t)
 	a := agentTestDoc(t, w, "草稿 3", "本周要点")

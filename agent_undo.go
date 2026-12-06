@@ -71,10 +71,10 @@ func (w *Workspace) UndoAgentChange(id, locale string) (AgentResult, error) {
 	// be undone a second time only once the workspace is opened again, and
 	// that undo changes nothing: a new document this undo took away is gone
 	// and a deleted one it put back is listed ("restored"), a text it put
-	// back is as before ("restored"), a title it put back is no longer the
-	// new one ("title-changed"), and what it left alone is left alone again.
-	// The one exception is a text this undo kept in a recovery copy: it goes
-	// to a second copy.
+	// back is as before ("restored"), a title it put back stays as it is
+	// ("title-changed", or "restored" when the text gives the new title), and
+	// what it left alone is left alone again. The one exception is a text
+	// this undo kept in a recovery copy: it goes to a second copy.
 	_ = w.markAgentUndone(c.ID, w.clock())
 	return result, nil
 }
@@ -173,14 +173,19 @@ func (w *Workspace) undoDelete(doc agentChangeDoc, result *AgentResult, locale s
 	return undoneAs(d, doc, "restored", locale), nil
 }
 
-// undoRename gives a draft an agent renamed the title it had before, with
-// whether it was its own and its suffix, unless the title changed again since
-// ("title-changed") or the draft is gone ("missing"). The links that followed
-// the rename follow back by the rule they followed by (see relinkNote):
-// [[new title]] must name the draft alone, and so must [[old title]] once it
-// is back. Otherwise the title goes back and the links stay. Only the links
-// change in the documents that have them, so what was written in them since
-// stays.
+// undoRename gives a draft an agent renamed the title it had before, unless
+// the title changed again since ("title-changed") or the draft is gone
+// ("missing"). A title of its own, or one with a suffix, goes back as it was,
+// with whether it was its own and its suffix. A title its text gave goes back
+// to being given by the text, as updateLocked gives it: the rename made the
+// title the draft's own, so the heading may have changed since, and the title
+// from before would last only until the next save. With the heading as it
+// was, that is the title from before. The links that followed the rename
+// follow back to the title the draft has now, by the rule they followed by
+// (see relinkNote): [[new title]] must name the draft alone, and so must the
+// title it has now. Otherwise the title goes back and the links stay. Only
+// the links change in the documents that have them, so what was written in
+// them since stays.
 func (w *Workspace) undoRename(c agentChange, result *AgentResult, locale string) (AgentUndoDoc, error) {
 	doc := c.Docs[0]
 	d := w.docs[doc.ID]
@@ -190,9 +195,13 @@ func (w *Workspace) undoRename(c agentChange, result *AgentResult, locale string
 	if d.Path != "" || d.Title != c.NewTitle {
 		return undoneAs(d, doc, "title-changed", locale), nil
 	}
+	title := doc.BeforeTitle
+	if !doc.BeforeCustom && doc.BeforeSuffix == "" {
+		title = inferredTitle(d.Content)
+	}
 	before := *d
-	forward := w.relinkNote(d, doc.BeforeTitle)
-	d.Title, d.CustomTitle, d.GeneratedTitleSuffix = doc.BeforeTitle, doc.BeforeCustom, doc.BeforeSuffix
+	forward := w.relinkNote(d, title)
+	d.Title, d.CustomTitle, d.GeneratedTitleSuffix = title, doc.BeforeCustom, doc.BeforeSuffix
 	relink := forward == "" && w.relinkNote(d, c.NewTitle) == ""
 	if err := w.persist(d); err != nil {
 		*d = before
@@ -200,7 +209,7 @@ func (w *Workspace) undoRename(c agentChange, result *AgentResult, locale string
 	}
 	var edits []AgentEdit
 	if relink {
-		edits, _, _ = w.relinkLocked(c.NewTitle, doc.BeforeTitle, locale)
+		edits, _, _ = w.relinkLocked(c.NewTitle, title, locale)
 	}
 	result.addRetitled(retitleEdits(documentIn(*d, locale), edits))
 	return undoneAs(d, doc, "restored", locale), nil

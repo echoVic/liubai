@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -48,7 +49,7 @@ func TestAgentLaunchersOnWindows(t *testing.T) {
 		return agentResponse{SchemaVersion: agentProtocol, OK: true, Result: AgentDocument{ID: "abc", Title: "读书笔记"}}
 	})
 	env := append(os.Environ(), "LIUBAI_DATA_DIR="+root)
-	run := func(name string, args ...string) (string, error) {
+	run := func(env []string, name string, args ...string) (string, error) {
 		c := exec.Command(name, args...)
 		c.Env = env
 		var stderr bytes.Buffer
@@ -67,9 +68,9 @@ func TestAgentLaunchersOnWindows(t *testing.T) {
 		err := json.Unmarshal([]byte(strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(out), "\ufeff"))), &r)
 		return r.Result.Title, err
 	}
-	reads := func(t *testing.T, name string, args ...string) {
+	reads := func(t *testing.T, env []string, name string, args ...string) {
 		t.Helper()
-		out, err := run(name, args...)
+		out, err := run(env, name, args...)
 		if err != nil {
 			t.Fatalf("%s %q: %v\nprinted %q", name, args, err, out)
 		}
@@ -77,11 +78,16 @@ func TestAgentLaunchersOnWindows(t *testing.T) {
 			t.Errorf("%s %q printed %q: title %q (%v), want 读书笔记", name, args, out, got, err)
 		}
 	}
+	// powerShell is the line Codex runs to have PowerShell run the batch file
+	// at path: it sets PowerShell's output to UTF-8 first.
+	powerShell := func(path string) []string {
+		return []string{"powershell", "-NoProfile", "-Command", "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & '" + strings.ReplaceAll(path, "'", "''") + "' read abc"}
+	}
 
 	t.Run("cmd", func(t *testing.T) {
-		reads(t, "cmd", "/c", cmd, "read", "abc")
+		reads(t, env, "cmd", "/c", cmd, "read", "abc")
 		// The words reach Liubai as they were typed, Chinese too.
-		if out, err := run("cmd", "/c", cmd, "resolve", "读书笔记"); err != nil {
+		if out, err := run(env, "cmd", "/c", cmd, "resolve", "读书笔记"); err != nil {
 			t.Fatalf("resolve: %v\nprinted %q", err, out)
 		}
 		mu.Lock()
@@ -96,43 +102,65 @@ func TestAgentLaunchersOnWindows(t *testing.T) {
 		if bash == "" {
 			t.Skip("no Git Bash here")
 		}
-		reads(t, bash, "-c", shQuote(filepath.ToSlash(sh))+" read abc")
+		reads(t, env, bash, "-c", shQuote(filepath.ToSlash(sh))+" read abc")
 	})
 	t.Run("PowerShell", func(t *testing.T) {
-		call := "& '" + strings.ReplaceAll(cmd, "'", "''") + "' read abc"
-		// What Codex runs: it sets PowerShell's output to UTF-8 first.
-		reads(t, "powershell", "-NoProfile", "-Command", "[Console]::OutputEncoding=[Text.Encoding]::UTF8; "+call)
-		// Without that, for the record: what comes back may not be UTF-8.
-		out, err := run("powershell", "-NoProfile", "-Command", call)
+		ps := powerShell(cmd)
+		reads(t, env, ps[0], ps[1:]...)
+		// Without the UTF-8 statement, for the record: what comes back may not
+		// be UTF-8.
+		out, err := run(env, "powershell", "-NoProfile", "-Command", "& '"+strings.ReplaceAll(cmd, "'", "''")+"' read abc")
 		got, perr := title(out)
 		t.Logf("PowerShell without the UTF-8 statement printed %q (valid UTF-8: %v, error: %v): title %q (%v)", out, utf8.ValidString(out), err, got, perr)
 	})
-	// For the record too: Liubai in a folder whose name is not ASCII, as
-	// %LOCALAPPDATA%\Programs\Liubai is under a Chinese user name. cmd reads
-	// a batch file in the console's code page, and liubai.cmd is UTF-8.
-	t.Run("program in a Chinese folder", func(t *testing.T) {
-		b, err := os.ReadFile(exe)
-		if err != nil {
+	// Liubai as it installs for a user whose name is Chinese, in
+	// %LOCALAPPDATA%\Programs\Liubai. cmd reads a batch file in the console's
+	// code page, which is rarely UTF-8, so liubai.cmd names the program
+	// through %LOCALAPPDATA%: only the commands run here have it in a folder
+	// named in Chinese.
+	t.Run("program under a Chinese user name", func(t *testing.T) {
+		profile := filepath.Join(t.TempDir(), "张三")
+		local := filepath.Join(profile, "AppData", "Local")
+		program := filepath.Join(local, "Programs", "Liubai", "Liubai.exe")
+		agentTestWrite(t, program, agentTestRead(t, exe))
+		vars := map[string]string{"LOCALAPPDATA": local, "USERPROFILE": profile}
+		i := agentInstaller{Home: profile, Exe: program, GOOS: "windows", Version: "0.8.0", Getenv: func(name string) string { return vars[name] }}
+		if _, err := i.Install(); err != nil {
 			t.Fatal(err)
 		}
-		other := filepath.Join(t.TempDir(), "留白", "liubai.exe")
-		agentTestWrite(t, other, string(b))
-		otherHome := t.TempDir()
-		if _, err := (agentInstaller{Home: otherHome, Exe: other, GOOS: "windows", Version: "0.8.0"}).Install(); err != nil {
-			t.Fatal(err)
+		otherSh := filepath.Join(profile, ".local", "bin", "liubai")
+		if b := agentTestRead(t, otherSh+".cmd"); !agentASCII(b) || !strings.Contains(b, `"%LOCALAPPDATA%\Programs\Liubai\Liubai.exe" --cli %*`) {
+			t.Fatalf("liubai.cmd:\n%s", b)
 		}
-		otherSh := filepath.Join(otherHome, ".local", "bin", "liubai")
-		runs := [][]string{
-			{"cmd", "/c", otherSh + ".cmd", "read", "abc"},
-			{"powershell", "-NoProfile", "-Command", "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & '" + strings.ReplaceAll(otherSh+".cmd", "'", "''") + "' read abc"},
-		}
+		childEnv := append(slices.Clip(env), "LOCALAPPDATA="+local)
+		reads(t, childEnv, "cmd", "/c", otherSh+".cmd", "read", "abc")
+		ps := powerShell(otherSh + ".cmd")
+		reads(t, childEnv, ps[0], ps[1:]...)
+		// For the record: the sh launcher names the program as it is, in
+		// UTF-8.
 		if bash := agentTestGitBash(); bash != "" {
-			runs = append(runs, []string{bash, "-c", shQuote(filepath.ToSlash(otherSh)) + " read abc"})
-		}
-		for _, r := range runs {
-			out, err := run(r[0], r[1:]...)
+			out, err := run(childEnv, bash, "-c", shQuote(filepath.ToSlash(otherSh))+" read abc")
 			got, perr := title(out)
-			t.Logf("%s, Liubai in %s: title %q (%v); printed %q, error: %v", filepath.Base(r[0]), filepath.Dir(other), got, perr, out, err)
+			t.Logf("Git Bash, Liubai in %s: title %q (%v); printed %q, error: %v", filepath.Dir(program), got, perr, out, err)
+		}
+	})
+	// For the record: Liubai in a folder named in Chinese out of both
+	// %LOCALAPPDATA% and %USERPROFILE%, which liubai.cmd names as it is, in
+	// UTF-8, and cmd reads in the console's code page.
+	t.Run("program in a Chinese folder of its own", func(t *testing.T) {
+		program := filepath.Join(t.TempDir(), "软件", "Liubai.exe")
+		agentTestWrite(t, program, agentTestRead(t, exe))
+		otherHome := t.TempDir()
+		if _, err := (agentInstaller{Home: otherHome, Exe: program, GOOS: "windows", Version: "0.8.0"}).Install(); err != nil {
+			t.Fatal(err)
+		}
+		otherCmd := filepath.Join(otherHome, ".local", "bin", "liubai.cmd")
+		codePage, err := run(env, "cmd", "/c", "chcp")
+		t.Logf("cmd: %s (%v)", strings.TrimSpace(codePage), err)
+		for _, r := range [][]string{{"cmd", "/c", otherCmd, "read", "abc"}, powerShell(otherCmd)} {
+			out, err := run(env, r[0], r[1:]...)
+			got, perr := title(out)
+			t.Logf("%s, Liubai in %s: title %q (%v); printed %q, error: %v", r[0], filepath.Dir(program), got, perr, out, err)
 		}
 	})
 }

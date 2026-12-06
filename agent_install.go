@@ -61,7 +61,18 @@ var agentSkills = []agentSkill{
 // on the system GOOS. It only ever changes or deletes what Liubai wrote: a
 // launcher whose second line is Liubai's note, and a skill folder (not a link)
 // that holds Liubai's mark.
-type agentInstaller struct{ Home, Exe, GOOS, Version string }
+type agentInstaller struct {
+	Home, Exe, GOOS, Version string
+	Getenv                   func(string) string // the user's environment variables (os.Getenv); nil for none
+}
+
+// getenv is the value of the environment variable name, "" when it has none.
+func (i agentInstaller) getenv(name string) string {
+	if i.Getenv == nil {
+		return ""
+	}
+	return i.Getenv(name)
+}
 
 // AgentInstallStatus is what the Agent page of the settings says of the
 // installation.
@@ -84,13 +95,47 @@ func (i agentInstaller) shLauncher() agentLauncher {
 }
 
 // cmdLauncher is the liubai command as a batch file, for PowerShell and cmd
-// on Windows. A batch file takes %% for a % of its own, and has CRLF line
-// ends.
+// on Windows. A batch file has CRLF line ends.
 func (i agentInstaller) cmdLauncher() agentLauncher {
 	return agentLauncher{
 		filepath.Join(i.Home, ".local", "bin", "liubai.cmd"),
-		"@echo off\r\nrem " + agentLauncherNote + "\r\n\"" + strings.ReplaceAll(i.Exe, "%", "%%") + "\" --cli %*\r\n",
+		"@echo off\r\nrem " + agentLauncherNote + "\r\n\"" + i.cmdPath(i.Exe) + "\" --cli %*\r\n",
 	}
+}
+
+// cmdPath is path as a batch file names it, with %% for each % of the path.
+// cmd reads a batch file in the console's code page, which is rarely UTF-8,
+// and puts the values of variables in after reading it. So a path with
+// characters out of ASCII, as when the user's name is Chinese, is named
+// through %LOCALAPPDATA%, where Liubai installs, or %USERPROFILE%, when the
+// rest of it is ASCII. Any other such path is written as it is, in UTF-8,
+// and reaches cmd whole only when the console's code page is UTF-8 (65001).
+func (i agentInstaller) cmdPath(path string) string {
+	if !agentASCII(path) {
+		for _, name := range []string{"LOCALAPPDATA", "USERPROFILE"} {
+			if rest, ok := windowsRel(i.getenv(name), path); ok && agentASCII(rest) {
+				return "%" + name + `%\` + strings.ReplaceAll(rest, "%", "%%")
+			}
+		}
+	}
+	return strings.ReplaceAll(path, "%", "%%")
+}
+
+// windowsRel is what follows the folder dir in path, two Windows paths whose
+// letters Windows compares regardless of case; ok is false when path is not
+// in dir.
+func windowsRel(dir, path string) (rest string, ok bool) {
+	dir = strings.TrimRight(strings.ReplaceAll(dir, "/", `\`), `\`)
+	path = strings.ReplaceAll(path, "/", `\`)
+	if dir == "" || len(path) <= len(dir)+1 || path[len(dir)] != '\\' || !strings.EqualFold(path[:len(dir)], dir) {
+		return "", false
+	}
+	return path[len(dir)+1:], true
+}
+
+// agentASCII reports whether s is all ASCII.
+func agentASCII(s string) bool {
+	return strings.IndexFunc(s, func(r rune) bool { return r > unicode.MaxASCII }) < 0
 }
 
 // launchers are the files of the liubai command on this system, first the one
@@ -214,15 +259,17 @@ func managedSkill(dir string) (version string, ok bool) {
 }
 
 // writeSkill writes the skill of agent a: into a new folder when install is
-// set and there is none, and over Liubai's own when an older Liubai wrote it.
-// A folder that is not Liubai's, and one of this version or a newer one, are
-// left as they are.
+// set and there is none, and over Liubai's own when an older Liubai wrote it,
+// or this version did and it says something else, as when Liubai has moved
+// since. A folder that is not Liubai's, and one a newer Liubai wrote, are left
+// as they are.
 func (i agentInstaller) writeSkill(a agentSkill, install bool) error {
 	dir, ok := i.skillDir(a)
 	if !ok {
 		return nil
 	}
-	mark := filepath.Join(dir, agentManagedFile)
+	mark, file := filepath.Join(dir, agentManagedFile), filepath.Join(dir, "SKILL.md")
+	skill := strings.Replace(agentSkillTemplate, "<command>", i.command(a), 1)
 	version, managed := managedSkill(dir)
 	_, err := os.Lstat(dir)
 	switch {
@@ -238,11 +285,16 @@ func (i agentInstaller) writeSkill(a agentSkill, install bool) error {
 		if err := atomicWrite(mark, nil, 0o644); err != nil {
 			return err
 		}
-	case !managed || compareVersions(version, i.Version) >= 0:
+	case !managed:
 		return nil
+	case compareVersions(version, i.Version) > 0:
+		return nil
+	case compareVersions(version, i.Version) == 0:
+		if b, err := readLimited(file, int64(len(skill))); err == nil && string(b) == skill {
+			return nil
+		}
 	}
-	skill := strings.Replace(agentSkillTemplate, "<command>", i.command(a), 1)
-	if err := atomicWrite(filepath.Join(dir, "SKILL.md"), []byte(skill), 0o644); err != nil {
+	if err := atomicWrite(file, []byte(skill), 0o644); err != nil {
 		return err
 	}
 	return atomicWrite(mark, []byte(i.Version), 0o644)
@@ -264,7 +316,8 @@ func (i agentInstaller) ready(program bool) error {
 // there, making the agent's skills folder if need be. A launcher's place
 // that another program holds is left alone, and the skills run Liubai's
 // program itself then. A skill folder that is not Liubai's is left alone too,
-// and Liubai's own is rewritten only when an older Liubai wrote it.
+// and Liubai's own is rewritten unless it says what this Liubai would or a
+// newer Liubai wrote it.
 func (i agentInstaller) Install() (AgentInstallStatus, error) {
 	if err := i.ready(true); err != nil {
 		return AgentInstallStatus{Agents: []string{}}, err
@@ -290,9 +343,10 @@ func (i agentInstaller) Install() (AgentInstallStatus, error) {
 
 // Refresh brings what Install wrote up to date as Liubai starts, since Liubai
 // may have moved or been updated. It rewrites the launchers, unless another
-// program holds their place, and the skills an older Liubai wrote; a skill
-// the user deleted stays deleted. A Liubai that macOS runs from a temporary
-// copy (App Translocation) writes nothing: the copy is gone once it quits.
+// program holds their place, and Liubai's skills that do not say what this
+// Liubai would, unless a newer Liubai wrote them; a skill the user deleted
+// stays deleted. A Liubai that macOS runs from a temporary copy (App
+// Translocation) writes nothing: the copy is gone once it quits.
 func (i agentInstaller) Refresh() error {
 	if strings.Contains(i.Exe, "/AppTranslocation/") {
 		return nil

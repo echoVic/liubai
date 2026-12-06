@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"gopkg.in/yaml.v3"
 )
@@ -460,13 +461,24 @@ func TestAgentRefreshUpdatesOnlyOlderManagedSkills(t *testing.T) {
 		t.Errorf("the newer skill's mark says %q, want 0.9.0", got)
 	}
 
-	// The same version stays as it is.
+	// A skill of this version that says what Install would is not written
+	// again; one that says something else is.
+	old := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	if err := os.Chtimes(filepath.Join(claude, "SKILL.md"), old, old); err != nil {
+		t.Fatal(err)
+	}
+	if err := i.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if info, err := os.Stat(filepath.Join(claude, "SKILL.md")); err != nil || !info.ModTime().Equal(old) {
+		t.Errorf("a skill that says what Install would was written again (%v)", err)
+	}
 	agentTestWrite(t, filepath.Join(claude, "SKILL.md"), "edited")
 	if err := i.Refresh(); err != nil {
 		t.Fatal(err)
 	}
-	if got := agentTestRead(t, filepath.Join(claude, "SKILL.md")); got != "edited" {
-		t.Errorf("a skill of this version became:\n%s", got)
+	if got, want := agentTestRead(t, filepath.Join(claude, "SKILL.md")), agentTestSkill(agentTestShWord(launcher)); got != want {
+		t.Errorf("a skill of this version that says something else became:\n%s\nwant:\n%s", got, want)
 	}
 
 	// A skill the user deleted stays deleted, though its agent is there. The
@@ -484,6 +496,50 @@ func TestAgentRefreshUpdatesOnlyOlderManagedSkills(t *testing.T) {
 	agentTestRead(t, launcher)
 	if got := i.Status(); !reflect.DeepEqual(got, AgentInstallStatus{Command: launcher, Agents: []string{"Codex"}}) {
 		t.Errorf("status %+v", got)
+	}
+}
+
+// A skill of this version follows what it should run: Liubai's program,
+// wherever Liubai has moved, while another program holds the launcher's place,
+// and the launcher once it is Liubai's again.
+func TestAgentRefreshRewritesChangedSkills(t *testing.T) {
+	i := agentTestInstaller(t, ".claude")
+	launcher, claude, _ := agentTestPlaces(i)
+	const theirs = "#!/bin/sh\necho another program\n"
+	agentTestWrite(t, launcher, theirs)
+	if _, err := i.Install(); err != nil {
+		t.Fatal(err)
+	}
+	skill := filepath.Join(claude, "SKILL.md")
+	i.Exe = "/Users/a/Applications/Liubai.app/Contents/MacOS/Liubai"
+	if err := i.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := agentTestRead(t, skill), agentTestSkill(i.Exe+" --cli"); got != want {
+		t.Errorf("after Liubai moved, the skill:\n%s\nwant:\n%s", got, want)
+	}
+	if got := agentTestRead(t, filepath.Join(claude, ".liubai-managed")); got != "0.8.0" {
+		t.Errorf("the skill's mark says %q, want 0.8.0", got)
+	}
+	// The other program goes: the launcher is Liubai's again, and the skill
+	// runs it.
+	if err := os.Remove(launcher); err != nil {
+		t.Fatal(err)
+	}
+	if err := i.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := agentTestRead(t, skill), agentTestSkill(agentTestShWord(launcher)); got != want {
+		t.Errorf("with Liubai's launcher back, the skill:\n%s\nwant:\n%s", got, want)
+	}
+	// Another program takes the launcher's place: the skill runs Liubai's
+	// program again.
+	agentTestWrite(t, launcher, theirs)
+	if err := i.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := agentTestRead(t, skill), agentTestSkill(i.Exe+" --cli"); got != want {
+		t.Errorf("with the launcher taken, the skill:\n%s\nwant:\n%s", got, want)
 	}
 }
 
@@ -631,6 +687,52 @@ func TestAgentInstallWritesWindowsLaunchers(t *testing.T) {
 			t.Errorf("liubai.cmd:\n%q\nwant:\n%q", got, want)
 		}
 	})
+}
+
+// cmd reads a batch file in the console's code page, so liubai.cmd names a
+// program whose path is not ASCII through %LOCALAPPDATA% or %USERPROFILE%,
+// which cmd puts in after reading the line, when the rest of the path is
+// ASCII. Otherwise the path is as it is.
+func TestAgentInstallKeepsBatchFileASCII(t *testing.T) {
+	zhang := map[string]string{"LOCALAPPDATA": `C:\Users\张三\AppData\Local`, "USERPROFILE": `C:\Users\张三`}
+	for _, tc := range []struct {
+		name, exe string
+		env       map[string]string // nil: the installer has no environment
+		want      string            // the program as liubai.cmd names it
+	}{
+		{"default install under a Chinese user name", `C:\Users\张三\AppData\Local\Programs\Liubai\Liubai.exe`, zhang, `%LOCALAPPDATA%\Programs\Liubai\Liubai.exe`},
+		{"names compared regardless of case", `C:\Users\张三\AppData\Local\Programs\Liubai\Liubai.exe`, map[string]string{"LOCALAPPDATA": `c:\users\张三\appdata\local\`}, `%LOCALAPPDATA%\Programs\Liubai\Liubai.exe`},
+		{"in the user's folder only", `C:\Users\张三\Apps\Liubai\Liubai.exe`, zhang, `%USERPROFILE%\Apps\Liubai\Liubai.exe`},
+		{"a folder that only begins like LOCALAPPDATA", `C:\Users\张三\AppData\Local2\Liubai.exe`, zhang, `%USERPROFILE%\AppData\Local2\Liubai.exe`},
+		{"percent sign after the variable", `C:\Users\张三\AppData\Local\100%\Liubai.exe`, zhang, `%LOCALAPPDATA%\100%%\Liubai.exe`},
+		{"ASCII path", `C:\Users\a\AppData\Local\Programs\Liubai\Liubai.exe`, map[string]string{"LOCALAPPDATA": `C:\Users\a\AppData\Local`}, `C:\Users\a\AppData\Local\Programs\Liubai\Liubai.exe`},
+		{"non-ASCII path out of both folders", `D:\软件\Liubai\Liubai.exe`, zhang, `D:\软件\Liubai\Liubai.exe`},
+		{"non-ASCII after the variable", `C:\Users\张三\AppData\Local\Programs\留白\Liubai.exe`, zhang, `C:\Users\张三\AppData\Local\Programs\留白\Liubai.exe`},
+		{"no environment", `C:\Users\张三\AppData\Local\Programs\Liubai\Liubai.exe`, nil, `C:\Users\张三\AppData\Local\Programs\Liubai\Liubai.exe`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			i := agentTestInstaller(t)
+			i.GOOS, i.Exe = "windows", tc.exe
+			if tc.env != nil {
+				i.Getenv = func(name string) string { return tc.env[name] }
+			}
+			sh, _, _ := agentTestPlaces(i)
+			if _, err := i.Install(); err != nil {
+				t.Fatal(err)
+			}
+			got := agentTestRead(t, sh+".cmd")
+			if want := "@echo off\r\nrem " + agentTestNote + "\r\n\"" + tc.want + "\" --cli %*\r\n"; got != want {
+				t.Errorf("liubai.cmd:\n%q\nwant:\n%q", got, want)
+			}
+			if ascii := strings.IndexFunc(got, func(r rune) bool { return r > 0x7f }) < 0; strings.HasPrefix(tc.want, "%") && !ascii {
+				t.Errorf("liubai.cmd is not ASCII: %q", got)
+			}
+			// The sh launcher keeps the path as it is: Git Bash reads UTF-8.
+			if got, want := agentTestRead(t, sh), "exec '"+strings.ReplaceAll(tc.exe, `\`, "/")+"' --cli"; !strings.Contains(got, want) {
+				t.Errorf("sh launcher:\n%s\nwant %s", got, want)
+			}
+		})
+	}
 }
 
 func TestCompareVersions(t *testing.T) {

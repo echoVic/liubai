@@ -8379,3 +8379,19 @@ func BAgentNoContent() string { return In(i18n.Locale()).BAgentNoContent() }
 func (msgs Messages) BAgentNoContent() string {
 	return Catalog.Format(msgs.locale, "bAgentNoContent", nil)
 }
+
+// BAgentTitleTaken says "已经有文稿叫「{title}」"
+// in the language the app shows.
+//
+// liubai command error: an agent wants to rename a draft to a title another
+// document already has, which would make [[title]] link to both.
+func BAgentTitleTaken(title string) string { return In(i18n.Locale()).BAgentTitleTaken(title) }
+
+// BAgentTitleTaken says "已经有文稿叫「{title}」"
+// in the language of msgs.
+//
+// liubai command error: an agent wants to rename a draft to a title another
+// document already has, which would make [[title]] link to both.
+func (msgs Messages) BAgentTitleTaken(title string) string {
+	return Catalog.Format(msgs.locale, "bAgentTitleTaken", map[string]any{"title": title})
+}

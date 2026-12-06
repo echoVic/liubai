@@ -34,11 +34,12 @@ type AgentApplyRequest struct {
 
 // AgentReply is what the liubai command prints for a change.
 type AgentReply struct {
-	ID       string `json:"id"`
-	Title    string `json:"title"`
-	Revision int    `json:"revision,omitempty"`
-	Change   string `json:"change,omitempty"`
-	Warning  string `json:"warning,omitempty"` // an opened file could not be written
+	ID       string      `json:"id"`
+	Title    string      `json:"title"`
+	Revision int         `json:"revision,omitempty"`
+	Change   string      `json:"change,omitempty"`
+	Warning  string      `json:"warning,omitempty"` // an opened file could not be written
+	Links    *AgentLinks `json:"links,omitempty"`   // what a rename did to the links
 }
 
 // AgentEdit is a document whose text or title a change changed, for the page
@@ -71,9 +72,9 @@ func newAgentResult() AgentResult {
 }
 
 // AgentApply makes the change an agent asks for with the liubai command's new,
-// append, write, tag or delete, and logs it so that the user can undo it. It
-// leaves alone a document the user is typing in. Titles are in locale, or in
-// the interface's language when it is empty.
+// append, write, rename, tag or delete, and logs it so that the user can undo
+// it. It leaves alone a document the user is typing in. Titles are in locale,
+// or in the interface's language when it is empty.
 func (w *Workspace) AgentApply(req AgentApplyRequest, locale string) (AgentResult, error) {
 	locale = agentLocale(locale)
 	w.mu.Lock()
@@ -83,6 +84,8 @@ func (w *Workspace) AgentApply(req AgentApplyRequest, locale string) (AgentResul
 		return w.agentNew(req, locale)
 	case "append", "write", "tag":
 		return w.agentRevise(req, locale)
+	case "rename":
+		return w.agentRename(req, locale)
 	case "delete":
 		return w.agentDelete(req, locale)
 	}
@@ -274,15 +277,18 @@ func (w *Workspace) agentDelete(req AgentApplyRequest, locale string) (AgentResu
 }
 
 // agentRestore puts d back as the page last saw it, before a change that
-// cannot stand. The text goes through updateLocked, so an opened file is
-// written again too. The title goes back as it was, since updateLocked may
-// title a draft from its text, and so do the revision and the time of the last
+// cannot stand. Text that changed goes back through updateLocked, so an
+// opened file is written again too. The title goes back as it was, with
+// whether it is d's own, since a rename changes them and updateLocked may
+// title a draft from its text; so do the revision and the time of the last
 // change: a page that still holds that revision can then save as usual.
 func (w *Workspace) agentRestore(d *Document, before Document) error {
-	if _, err := w.updateLocked(Edit{ID: d.ID, Revision: d.Revision, Content: before.Content, Position: before.Position}); err != nil {
-		return err
+	if d.Content != before.Content {
+		if _, err := w.updateLocked(Edit{ID: d.ID, Revision: d.Revision, Content: before.Content, Position: before.Position}); err != nil {
+			return err
+		}
 	}
-	d.Title, d.GeneratedTitleSuffix = before.Title, before.GeneratedTitleSuffix
+	d.Title, d.CustomTitle, d.GeneratedTitleSuffix = before.Title, before.CustomTitle, before.GeneratedTitleSuffix
 	d.Revision, d.Updated = before.Revision, before.Updated
 	return w.persist(d)
 }

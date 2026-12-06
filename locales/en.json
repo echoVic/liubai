@@ -614,5 +614,6 @@
   "bAgentBusy": "The user is editing “{title}”. Try again in a few seconds.",
   "bAgentUnknownCommand": "Unknown command: {command}. Run liubai help to see all commands.",
   "bAgentRevisionRequired": "write needs --revision; get it from liubai read.",
-  "bAgentNoContent": "Pass the text on standard input or with --file."
+  "bAgentNoContent": "Pass the text on standard input or with --file.",
+  "bAgentTitleTaken": "Another document is already titled “{title}”."
 }

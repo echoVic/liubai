@@ -2404,5 +2404,14 @@
   "bAgentNoContent": "正文从标准输入或 --file 传入",
   "@bAgentNoContent": {
     "description": "liubai command error: the text for new, append or write is missing; it comes on standard input or from a file given with --file."
+  },
+  "bAgentTitleTaken": "已经有文稿叫「{title}」",
+  "@bAgentTitleTaken": {
+    "description": "liubai command error: an agent wants to rename a draft to a title another document already has, which would make [[title]] link to both.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
   }
 }

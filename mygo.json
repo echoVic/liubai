@@ -19,7 +19,7 @@
     "minimumSystemVersion": "13.0",
     "signingIdentity": "Developer ID Application: Zijie Hu (8LH7PFQJ89)",
     "notarize": {
-      "keychainProfile": "clipnest-notary"
+      "keychainProfile": "notary"
     }
   }
 }

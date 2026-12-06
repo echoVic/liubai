@@ -4,7 +4,7 @@
 
 ## 准备
 
-- 钥匙串里有 `mygo.json` 中 `macos.signingIdentity` 对应的 Developer ID 证书，以及 notarytool 凭据 `clipnest-notary`。
+- 钥匙串里有 `mygo.json` 中 `macos.signingIdentity` 对应的 Developer ID 证书，以及 notarytool 凭据 `notary`。
 - 构建 Windows 安装包需要 NSIS，见下面 Windows 一节的第 1 步。
 - 更新签名私钥不在仓库和配置里（`updates_test.go` 不允许把它写进 `mygo.json`），发版时通过环境变量 `MYGO_UPDATER_PRIVATE_KEY` 传入。没有私钥时，构建照样成功，但只有安装包和安装脚本，没有完整更新包、增量包和更新源，已安装的留白就收不到这一版；加了 `-upload` 的构建则会直接报错停止（MyGo 0.6 起）。
 

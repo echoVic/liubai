@@ -300,3 +300,26 @@ func TestWindowsMenuShortcuts(t *testing.T) {
 		}
 	}
 }
+
+func TestMenusIncludeFolderAndQuickSwitch(t *testing.T) {
+	for _, tc := range []struct{ locale, folder, quick string }{
+		{"zh-Hans", "打开文件夹…", "快速切换文稿…"},
+		{"en", "Open Folder…", "Quick Switch…"},
+	} {
+		got := map[string]string{}
+		var walk func([]*mygo.MenuItem)
+		walk = func(items []*mygo.MenuItem) {
+			for _, item := range items {
+				got[item.Label] = item.Accelerator
+				walk(item.Submenu)
+			}
+		}
+		walk(menuTemplateFor("darwin", locales.In(tc.locale), func(string) func(*mygo.MenuItem, *mygo.Window) { return nil }))
+		if _, ok := got[tc.folder]; !ok {
+			t.Errorf("%s missing %q menu item", tc.locale, tc.folder)
+		}
+		if got[tc.quick] != "CmdOrCtrl+J" {
+			t.Errorf("%s %q shortcut = %q, want CmdOrCtrl+J", tc.locale, tc.quick, got[tc.quick])
+		}
+	}
+}

@@ -235,6 +235,10 @@ func valueIn(value any, locale string) any {
 			v.Summary.Warning = v.Document.Status
 		}
 		return v
+	case TagEditResult:
+		v.Document = documentIn(v.Document, locale)
+		v.Summary.Title = v.Document.Title
+		return v
 	case CaptureStatus:
 		v.Error = errorIn(v.errorCause, locale)
 		return v

@@ -182,8 +182,8 @@ func docFilterShape(t *testing.T, got DocumentFilterResponse) {
 		if i == 0 {
 			continue
 		}
-		if prev := got.Recent[i-1]; prev.Updated < summary.Updated || prev.Updated == summary.Updated && prev.ID >= summary.ID {
-			t.Fatalf("recent must be Updated desc with ascending IDs on ties: %q before %q", prev.ID, summary.ID)
+		if prev := got.Recent[i-1]; !prev.Pinned && summary.Pinned || prev.Pinned == summary.Pinned && (prev.Updated < summary.Updated || prev.Updated == summary.Updated && prev.ID >= summary.ID) {
+			t.Fatalf("recent must be Pinned first, then Updated desc with ascending IDs on ties: %q before %q", prev.ID, summary.ID)
 		}
 	}
 }
@@ -1110,5 +1110,16 @@ func TestDocumentFilterLocalizedTitles(t *testing.T) {
 	}
 	if !bytes.Equal(before, searchStateBytes(t, w)) || globalLocale != i18n.Locale() {
 		t.Fatal("request localization mutated a document or the global language")
+	}
+}
+
+func TestFilterDocumentsKeepsPinnedOrder(t *testing.T) {
+	w := searchMemoryWorkspace(
+		Document{ID: "older-pinned", Title: "Older Pinned", CustomTitle: true, Updated: 100, Pinned: true, Content: "a"},
+		Document{ID: "newer-unpinned", Title: "Newer Unpinned", CustomTitle: true, Updated: 200, Content: "b"},
+	)
+	got := docFilterCall(t, w, DocumentFilterRequest{}, "en")
+	if len(got.Recent) != 2 || got.Recent[0].ID != "older-pinned" || !got.Recent[0].Pinned {
+		t.Fatalf("FilterDocuments recent order = %+v", got.Recent)
 	}
 }

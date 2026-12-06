@@ -26,6 +26,12 @@ type CaptureAppendResult struct {
 	Summary  Summary      `json:"summary"`
 }
 
+type TagEditResult struct {
+	Document Document     `json:"document"`
+	Changes  []TextChange `json:"changes"`
+	Summary  Summary      `json:"summary"`
+}
+
 func capturePropertyLines(content string, end int) []string {
 	lines := strings.SplitAfter(content[:end], "\n")
 	if lines[len(lines)-1] == "" {
@@ -137,7 +143,7 @@ func pruneDocumentCaches(docs map[string]*Document) {
 }
 
 func summaryOf(d *Document) Summary {
-	s := Summary{ID: d.ID, Title: d.Title, Path: d.Path, Updated: d.Updated, Excerpt: d.Excerpt}
+	s := Summary{ID: d.ID, Title: d.Title, Path: d.Path, Updated: d.Updated, Excerpt: d.Excerpt, Pinned: d.Pinned}
 	if end := frontMatterEnd(d.Content); end > 0 {
 		if meta := cachedFrontMatter(d.ID, d.Content, end); meta.parsed {
 			s.Tags = meta.tags
@@ -201,8 +207,12 @@ func captureIndent(line string) string {
 
 // Only the tags field is rewritten; other properties, comments and body stay verbatim.
 func captureTags(content string, input []string) (string, []TextChange, error) {
+	return rewriteDocumentTags(content, input, false)
+}
+
+func rewriteDocumentTags(content string, input []string, replace bool) (string, []TextChange, error) {
 	tags, err := normalizeTags(input)
-	if err != nil || len(tags) == 0 {
+	if err != nil || (!replace && len(tags) == 0) {
 		return content, nil, err
 	}
 	from, to := 0, 0
@@ -231,11 +241,14 @@ func captureTags(content string, input []string) (string, []TextChange, error) {
 		}
 		comments := map[string]bool{}
 		captureComments(&node, comments)
+		foundTags := false
+		rem := raw
 		for i := 0; i < len(mapping.Content); i += 2 {
 			key, value := mapping.Content[i], mapping.Content[i+1]
 			if key.Value != "tags" {
 				continue
 			}
+			foundTags = true
 			existing, err := captureTagValues(value)
 			if err != nil {
 				return content, nil, err
@@ -247,9 +260,11 @@ func captureTags(content string, input []string) (string, []TextChange, error) {
 			if anchored {
 				return content, nil, messageError("bCaptureTagsMetadata", nil)
 			}
-			tags, err = normalizeTags(append(existing, tags...))
-			if err != nil {
-				return content, nil, err
+			if !replace {
+				tags, err = normalizeTags(append(existing, tags...))
+				if err != nil {
+					return content, nil, err
+				}
 			}
 			// Node line numbers are relative to the YAML body.
 			from = len(strings.Join(lines[:key.Line], ""))
@@ -269,6 +284,7 @@ func captureTags(content string, input []string) (string, []TextChange, error) {
 				last--
 			}
 			to = len(strings.Join(lines[:last+1], ""))
+			rem = strings.Join(lines[1:key.Line], "") + strings.Join(lines[last+1:len(lines)-1], "")
 			// Comments on the replaced lines are kept: the key line's after the
 			// new value, the others on lines of their own below it.
 			trailing = captureComment(lines[key.Line], comments)
@@ -282,8 +298,37 @@ func captureTags(content string, input []string) (string, []TextChange, error) {
 			}
 			break
 		}
+		if len(tags) == 0 {
+			if !foundTags {
+				return content, nil, nil
+			}
+			if len(mapping.Content) == 2 && trailing == "" && after == "" && strings.TrimSpace(rem) == "" {
+				cut := end
+				if strings.HasPrefix(content[end:], "\r\n") {
+					cut += 2
+				} else if strings.HasPrefix(content[end:], "\n") {
+					cut++
+				}
+				result := content[cut:]
+				change := TextChange{0, len(utf16.Encode([]rune(content[:cut]))), ""}
+				return result, []TextChange{change}, nil
+			}
+			insert := ""
+			if trailing != "" {
+				insert += insertPrefix + strings.TrimSpace(trailing) + "\n"
+			}
+			insert += after
+			result := content[:from] + insert + content[to:]
+			if !captureKeepsProperties(values, result, nil) {
+				return content, nil, messageError("bCaptureTagsMetadata", nil)
+			}
+			change := TextChange{len(utf16.Encode([]rune(content[:from]))), len(utf16.Encode([]rune(content[:to]))), insert}
+			return result, []TextChange{change}, nil
+		}
 	} else if strings.HasPrefix(content, "---\n") || strings.HasPrefix(content, "---\r\n") {
 		return content, nil, messageError("bCaptureTagsMetadata", nil)
+	} else if len(tags) == 0 {
+		return content, nil, nil
 	}
 	// json.Marshal would write & < > as \u escapes into the user's Markdown.
 	var encoded strings.Builder
@@ -300,18 +345,22 @@ func captureTags(content string, input []string) (string, []TextChange, error) {
 }
 
 // captureKeepsProperties reports whether content's front matter decodes to
-// before with only its tags replaced, so that a YAML shape this rewrite does
-// not foresee is refused rather than given another meaning.
+// before with only its tags replaced (or removed when tags is nil), so that a
+// YAML shape this rewrite does not foresee is refused rather than given another meaning.
 func captureKeepsProperties(before map[string]any, content string, tags []string) bool {
 	want := map[string]any{}
 	for key, value := range before {
 		want[key] = value
 	}
-	list := make([]any, len(tags))
-	for i, tag := range tags {
-		list[i] = tag
+	if tags == nil {
+		delete(want, "tags")
+	} else {
+		list := make([]any, len(tags))
+		for i, tag := range tags {
+			list[i] = tag
+		}
+		want["tags"] = list
 	}
-	want["tags"] = list
 	end := frontMatterEnd(content)
 	if end == 0 {
 		return false
@@ -372,4 +421,29 @@ func (w *Workspace) AppendCapture(req CaptureRequest) (CaptureAppendResult, erro
 	changes = append(changes, TextChange{length, length, insert})
 	result, err := w.updateLocked(Edit{ID: d.ID, Revision: d.Revision, Content: content + insert, Position: d.Position})
 	return CaptureAppendResult{result, changes, summaryOf(&result)}, err
+}
+
+func (w *Workspace) SetTags(id string, revision int, tags []string) (TagEditResult, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	d := w.docs[id]
+	if d == nil {
+		return TagEditResult{}, messageError("bDocumentMissing", nil)
+	}
+	if revision >= 0 && revision != d.Revision {
+		return TagEditResult{}, messageError("bDocumentChanged", nil)
+	}
+	w.check(d, false)
+	if d.Conflict {
+		return TagEditResult{}, messageError("bDiskChanged", nil)
+	}
+	content, changes, err := rewriteDocumentTags(d.Content, tags, true)
+	if err != nil {
+		return TagEditResult{}, err
+	}
+	if content == d.Content {
+		return TagEditResult{*d, nil, summaryOf(d)}, nil
+	}
+	result, err := w.updateLocked(Edit{ID: d.ID, Revision: d.Revision, Content: content, Position: d.Position})
+	return TagEditResult{result, changes, summaryOf(&result)}, err
 }

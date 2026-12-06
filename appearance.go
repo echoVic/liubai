@@ -10,9 +10,10 @@ type AppearanceChange struct {
 	FontSize      *int    `json:"fontSize,omitempty"`
 	LineWidth     *string `json:"lineWidth,omitempty"`
 	Layout        *string `json:"layout,omitempty"`
-	Source        *bool   `json:"source,omitempty"`
-	SidebarDocked *bool   `json:"sidebarDocked,omitempty"`
-	OutlineHidden *bool   `json:"outlineHidden,omitempty"`
+	Source          *bool   `json:"source,omitempty"`
+	SidebarDocked   *bool   `json:"sidebarDocked,omitempty"`
+	OutlineHidden   *bool   `json:"outlineHidden,omitempty"`
+	TypewriterFocus *bool   `json:"typewriterFocus,omitempty"`
 }
 
 func (w *Workspace) updateAppearance(change AppearanceChange) (Appearance, error) {
@@ -48,6 +49,10 @@ func (w *Workspace) updateAppearance(change AppearanceChange) (Appearance, error
 	}
 	if change.OutlineHidden != nil {
 		p.OutlineHidden = *change.OutlineHidden
+	}
+	if change.TypewriterFocus != nil {
+		v := *change.TypewriterFocus
+		p.TypewriterFocus = &v
 	}
 	err := w.saveAppearance(p)
 	return w.appearance, err

@@ -3461,6 +3461,210 @@ export interface Messages {
    * `没有找到标题为「{title}」的已登记文稿。`
    */
   fWikiMissing(title: string): string;
+  /**
+   * `引用文稿建议`
+   */
+  fWikiSuggestions(): string;
+  /**
+   * `新建此草稿`
+   */
+  fWikiCreateDraft(): string;
+  /**
+   * `已新建文稿「{title}」`
+   */
+  fWikiCreated(title: string): string;
+  /**
+   * `没有匹配的文稿。`
+   */
+  fNoMatchingDocuments(): string;
+  /**
+   * `快速切换文稿…`
+   */
+  fQuickSwitch(): string;
+  /**
+   * `输入标题或路径跳转文稿…`
+   */
+  fQuickSwitchPlaceholder(): string;
+  /**
+   * `文件夹文稿`
+   */
+  fFolderFile(): string;
+  /**
+   * `置顶文稿`
+   */
+  fPinDocument(): string;
+  /**
+   * `取消置顶`
+   */
+  fUnpinDocument(): string;
+  /**
+   * `已置顶`
+   */
+  fPinned(): string;
+  /**
+   * `草稿还没有保存为本地文件。`
+   */
+  bDraftHasNoFile(): string;
+  /**
+   * `管理标签…`
+   */
+  fManageTags(): string;
+  /**
+   * `管理标签`
+   */
+  fManageTagsTitle(): string;
+  /**
+   * `输入标签后按回车添加…`
+   */
+  fAddTagPlaceholder(): string;
+  /**
+   * `已有标签`
+   */
+  fExistingTags(): string;
+  /**
+   * `保存标签`
+   */
+  fSaveTags(): string;
+  /**
+   * `移除标签「{tag}」`
+   */
+  fRemoveTag(tag: string): string;
+  /**
+   * `标签已更新`
+   */
+  fTagsSaved(): string;
+  /**
+   * `还没有标签。`
+   */
+  fNoTagsYet(): string;
+  /**
+   * `打开文件夹`
+   */
+  bOpenFolder(): string;
+  /**
+   * `打开文件夹…`
+   */
+  bMenuOpenFolder(): string;
+  /**
+   * `快速切换文稿…`
+   */
+  bMenuQuickSwitch(): string;
+  /**
+   * `打开文件夹…`
+   */
+  fOpenFolder(): string;
+  /**
+   * `文件夹`
+   */
+  fFolders(): string;
+  /**
+   * `从侧栏移除文件夹`
+   */
+  fRemoveFolder(): string;
+  /**
+   * `在文件夹中新建文稿`
+   */
+  fNewFileInFolder(): string;
+  /**
+   * `输入文件名（默认 .md）`
+   */
+  fNewFilePlaceholder(): string;
+  /**
+   * `新建`
+   */
+  fCreateFile(): string;
+  /**
+   * `文件夹已不在原位置。`
+   */
+  fFolderMissing(): string;
+  /**
+   * `仅显示前 2000 项。`
+   */
+  fFolderTruncated(): string;
+  /**
+   * `此文件夹内没有 Markdown 文稿。`
+   */
+  fFolderEmpty(): string;
+  /**
+   * `已在侧栏显示文件夹`
+   */
+  fFolderOpened(): string;
+  /**
+   * `已从侧栏移除文件夹，磁盘文件未受影响`
+   */
+  fFolderRemoved(): string;
+  /**
+   * `文件夹不存在或无法打开。`
+   */
+  bFolderNotFound(): string;
+  /**
+   * `只能打开已添加文件夹内的文稿。`
+   */
+  bFolderPathOutside(): string;
+  /**
+   * `同名文件已存在。`
+   */
+  bFileAlreadyExists(): string;
+  /**
+   * `文件名无效，不能包含斜杠或控制字符。`
+   */
+  bInvalidFilename(): string;
+  /**
+   * `此操作仅在桌面版可用。`
+   */
+  bDesktopOnly(): string;
+  /**
+   * `专注模式打字机居中`
+   */
+  fTypewriterFocus(): string;
+  /**
+   * `已开启专注模式打字机居中`
+   */
+  fTypewriterFocusOn(): string;
+  /**
+   * `已关闭专注模式打字机居中`
+   */
+  fTypewriterFocusOff(): string;
+  /**
+   * `中英文间加空格`
+   */
+  fAddCjkSpacing(): string;
+  /**
+   * `已在 {count} 处添加中英文空格`
+   */
+  fCjkSpacingApplied(count: number): string;
+  /**
+   * `没有需要添加中英文空格的地方`
+   */
+  fCjkSpacingNoChange(): string;
+  /**
+   * `清理未引用的本地图片…`
+   */
+  fCleanUnusedImages(): string;
+  /**
+   * `清理未引用的本地图片`
+   */
+  fCleanUnusedImagesTitle(): string;
+  /**
+   * `共 {count} 张未引用图片（{size}）`
+   */
+  fCleanUnusedImagesSummary(count: number, size: string): string;
+  /**
+   * `这些图片当前未被正文引用，将移至应用废纸篓目录并保留 30 天，不会永久删除。`
+   */
+  fCleanUnusedImagesNote(): string;
+  /**
+   * `移至废纸篓`
+   */
+  fMoveToTrash(): string;
+  /**
+   * `当前文稿没有未引用的本地图片`
+   */
+  fNoUnusedImages(): string;
+  /**
+   * `已将 {count} 张图片移至废纸篓（释放 {size}）`
+   */
+  fCleanedUnusedImages(count: number, size: string): string;
 }
 
 const catalog = createCatalog<Messages>({
@@ -4069,6 +4273,57 @@ const catalog = createCatalog<Messages>({
     "fWikiChoose": [],
     "fWikiChooseNote": [],
     "fWikiMissing": ["title"],
+    "fWikiSuggestions": [],
+    "fWikiCreateDraft": [],
+    "fWikiCreated": ["title"],
+    "fNoMatchingDocuments": [],
+    "fQuickSwitch": [],
+    "fQuickSwitchPlaceholder": [],
+    "fFolderFile": [],
+    "fPinDocument": [],
+    "fUnpinDocument": [],
+    "fPinned": [],
+    "bDraftHasNoFile": [],
+    "fManageTags": [],
+    "fManageTagsTitle": [],
+    "fAddTagPlaceholder": [],
+    "fExistingTags": [],
+    "fSaveTags": [],
+    "fRemoveTag": ["tag"],
+    "fTagsSaved": [],
+    "fNoTagsYet": [],
+    "bOpenFolder": [],
+    "bMenuOpenFolder": [],
+    "bMenuQuickSwitch": [],
+    "fOpenFolder": [],
+    "fFolders": [],
+    "fRemoveFolder": [],
+    "fNewFileInFolder": [],
+    "fNewFilePlaceholder": [],
+    "fCreateFile": [],
+    "fFolderMissing": [],
+    "fFolderTruncated": [],
+    "fFolderEmpty": [],
+    "fFolderOpened": [],
+    "fFolderRemoved": [],
+    "bFolderNotFound": [],
+    "bFolderPathOutside": [],
+    "bFileAlreadyExists": [],
+    "bInvalidFilename": [],
+    "bDesktopOnly": [],
+    "fTypewriterFocus": [],
+    "fTypewriterFocusOn": [],
+    "fTypewriterFocusOff": [],
+    "fAddCjkSpacing": [],
+    "fCjkSpacingApplied": ["count"],
+    "fCjkSpacingNoChange": [],
+    "fCleanUnusedImages": [],
+    "fCleanUnusedImagesTitle": [],
+    "fCleanUnusedImagesSummary": ["count", "size"],
+    "fCleanUnusedImagesNote": [],
+    "fMoveToTrash": [],
+    "fNoUnusedImages": [],
+    "fCleanedUnusedImages": ["count", "size"],
   },
   messages: {
     "zh-Hans": {
@@ -4670,6 +4925,57 @@ const catalog = createCatalog<Messages>({
       "fWikiChoose": "选择引用的文稿",
       "fWikiChooseNote": "有多篇文稿使用相同标题，请选择要打开的一篇。",
       "fWikiMissing": "没有找到标题为「{title}」的已登记文稿。",
+      "fWikiSuggestions": "引用文稿建议",
+      "fWikiCreateDraft": "新建此草稿",
+      "fWikiCreated": "已新建文稿「{title}」",
+      "fNoMatchingDocuments": "没有匹配的文稿。",
+      "fQuickSwitch": "快速切换文稿…",
+      "fQuickSwitchPlaceholder": "输入标题或路径跳转文稿…",
+      "fFolderFile": "文件夹文稿",
+      "fPinDocument": "置顶文稿",
+      "fUnpinDocument": "取消置顶",
+      "fPinned": "已置顶",
+      "bDraftHasNoFile": "草稿还没有保存为本地文件。",
+      "fManageTags": "管理标签…",
+      "fManageTagsTitle": "管理标签",
+      "fAddTagPlaceholder": "输入标签后按回车添加…",
+      "fExistingTags": "已有标签",
+      "fSaveTags": "保存标签",
+      "fRemoveTag": "移除标签「{tag}」",
+      "fTagsSaved": "标签已更新",
+      "fNoTagsYet": "还没有标签。",
+      "bOpenFolder": "打开文件夹",
+      "bMenuOpenFolder": "打开文件夹…",
+      "bMenuQuickSwitch": "快速切换文稿…",
+      "fOpenFolder": "打开文件夹…",
+      "fFolders": "文件夹",
+      "fRemoveFolder": "从侧栏移除文件夹",
+      "fNewFileInFolder": "在文件夹中新建文稿",
+      "fNewFilePlaceholder": "输入文件名（默认 .md）",
+      "fCreateFile": "新建",
+      "fFolderMissing": "文件夹已不在原位置。",
+      "fFolderTruncated": "仅显示前 2000 项。",
+      "fFolderEmpty": "此文件夹内没有 Markdown 文稿。",
+      "fFolderOpened": "已在侧栏显示文件夹",
+      "fFolderRemoved": "已从侧栏移除文件夹，磁盘文件未受影响",
+      "bFolderNotFound": "文件夹不存在或无法打开。",
+      "bFolderPathOutside": "只能打开已添加文件夹内的文稿。",
+      "bFileAlreadyExists": "同名文件已存在。",
+      "bInvalidFilename": "文件名无效，不能包含斜杠或控制字符。",
+      "bDesktopOnly": "此操作仅在桌面版可用。",
+      "fTypewriterFocus": "专注模式打字机居中",
+      "fTypewriterFocusOn": "已开启专注模式打字机居中",
+      "fTypewriterFocusOff": "已关闭专注模式打字机居中",
+      "fAddCjkSpacing": "中英文间加空格",
+      "fCjkSpacingApplied": "已在 {count} 处添加中英文空格",
+      "fCjkSpacingNoChange": "没有需要添加中英文空格的地方",
+      "fCleanUnusedImages": "清理未引用的本地图片…",
+      "fCleanUnusedImagesTitle": "清理未引用的本地图片",
+      "fCleanUnusedImagesSummary": "共 {count} 张未引用图片（{size}）",
+      "fCleanUnusedImagesNote": "这些图片当前未被正文引用，将移至应用废纸篓目录并保留 30 天，不会永久删除。",
+      "fMoveToTrash": "移至废纸篓",
+      "fNoUnusedImages": "当前文稿没有未引用的本地图片",
+      "fCleanedUnusedImages": "已将 {count} 张图片移至废纸篓（释放 {size}）",
     },
     "en": {
       "fPaper": "Paper",
@@ -5270,6 +5576,57 @@ const catalog = createCatalog<Messages>({
       "fWikiChoose": "Choose Referenced Document",
       "fWikiChooseNote": "Several documents have this title. Choose the one to open.",
       "fWikiMissing": "No registered document has the title “{title}”.",
+      "fWikiSuggestions": "Document reference suggestions",
+      "fWikiCreateDraft": "Create Draft",
+      "fWikiCreated": "Created draft “{title}”",
+      "fNoMatchingDocuments": "No matching documents.",
+      "fQuickSwitch": "Quick Switch Document…",
+      "fQuickSwitchPlaceholder": "Type a title or path to switch…",
+      "fFolderFile": "Folder document",
+      "fPinDocument": "Pin Document",
+      "fUnpinDocument": "Unpin Document",
+      "fPinned": "Pinned",
+      "bDraftHasNoFile": "This draft has not been saved to a file yet.",
+      "fManageTags": "Manage Tags…",
+      "fManageTagsTitle": "Manage Tags",
+      "fAddTagPlaceholder": "Type a tag and press Enter…",
+      "fExistingTags": "Workspace tags",
+      "fSaveTags": "Save Tags",
+      "fRemoveTag": "Remove tag “{tag}”",
+      "fTagsSaved": "Tags updated",
+      "fNoTagsYet": "No tags yet.",
+      "bOpenFolder": "Open Folder",
+      "bMenuOpenFolder": "Open Folder…",
+      "bMenuQuickSwitch": "Quick Switch…",
+      "fOpenFolder": "Open Folder…",
+      "fFolders": "Folders",
+      "fRemoveFolder": "Remove folder from sidebar",
+      "fNewFileInFolder": "New Document in Folder",
+      "fNewFilePlaceholder": "File name (defaults to .md)",
+      "fCreateFile": "Create",
+      "fFolderMissing": "Folder is no longer at its original path.",
+      "fFolderTruncated": "Showing the first 2,000 entries.",
+      "fFolderEmpty": "No Markdown documents in this folder.",
+      "fFolderOpened": "Folder added to sidebar",
+      "fFolderRemoved": "Folder removed from sidebar. Files on disk are unchanged.",
+      "bFolderNotFound": "The folder could not be found or opened.",
+      "bFolderPathOutside": "Only documents inside a mounted folder can be opened here.",
+      "bFileAlreadyExists": "A file with this name already exists.",
+      "bInvalidFilename": "Invalid file name: slashes and control characters are not allowed.",
+      "bDesktopOnly": "This action is only available in the desktop app.",
+      "fTypewriterFocus": "Typewriter Centering in Focus Mode",
+      "fTypewriterFocusOn": "Typewriter centering enabled for Focus Mode",
+      "fTypewriterFocusOff": "Typewriter centering disabled for Focus Mode",
+      "fAddCjkSpacing": "Add Spacing Between CJK and Latin",
+      "fCjkSpacingApplied": "Added spacing at {count, plural, one {# place} other {# places}}",
+      "fCjkSpacingNoChange": "No CJK–Latin spacing changes needed",
+      "fCleanUnusedImages": "Clean Unused Local Images…",
+      "fCleanUnusedImagesTitle": "Clean Unused Local Images",
+      "fCleanUnusedImagesSummary": "{count, plural, one {# unused image} other {# unused images}} ({size})",
+      "fCleanUnusedImagesNote": "These images are not referenced in the document and will be moved to the app trash folder for 30 days.",
+      "fMoveToTrash": "Move to Trash",
+      "fNoUnusedImages": "No unused local images found for this document.",
+      "fCleanedUnusedImages": "Moved {count, plural, one {# image} other {# images}} to trash ({size} freed)",
     },
   },
 });

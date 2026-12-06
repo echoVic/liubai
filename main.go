@@ -124,6 +124,51 @@ func (d *Desktop) New() (WorkspaceState, error) {
 	s, err := d.w.New()
 	return d.currentResult(s, err, false)
 }
+func (d *Desktop) NewWithTitle(title string) (WorkspaceState, error) {
+	s, err := d.w.NewWithTitle(title)
+	return d.currentResult(s, err, false)
+}
+func (d *Desktop) SetPinned(id string, pinned bool) (WorkspaceState, error) {
+	s, err := d.w.SetPinned(id, pinned)
+	return valueIn(s, i18n.Locale()).(WorkspaceState), err
+}
+func (d *Desktop) SetTags(id string, revision int, tags []string) (TagEditResult, error) {
+	r, err := d.w.SetTags(id, revision, tags)
+	d.savedNative(id, err)
+	return valueIn(r, i18n.Locale()).(TagEditResult), err
+}
+func (d *Desktop) FindUnusedImages(id string) (UnusedImagesResult, error) {
+	return d.w.FindUnusedImages(id)
+}
+func (d *Desktop) CleanUnusedImages(id string, revision int, names []string) (CleanImagesResult, error) {
+	return d.w.CleanUnusedImages(id, revision, names)
+}
+func (d *Desktop) Folders() []MountedFolder {
+	return d.w.Folders()
+}
+func (d *Desktop) OpenFolder(ctx context.Context) ([]MountedFolder, error) {
+	defer d.syncNative("")
+	paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{Parent: mygo.CallerWindow(ctx), Title: locales.BOpenFolder(), Directory: true})
+	if err != nil {
+		return nil, err
+	}
+	if len(paths) == 0 {
+		return d.w.Folders(), nil
+	}
+	return d.w.AddFolder(paths[0])
+}
+func (d *Desktop) RemoveFolder(path string) ([]MountedFolder, error) {
+	defer d.syncNative("")
+	return d.w.RemoveFolder(path)
+}
+func (d *Desktop) OpenFolderFile(path string) (WorkspaceState, error) {
+	s, err := d.w.OpenFolderFile(path)
+	return d.currentResult(s, err, true)
+}
+func (d *Desktop) NewFileInFolder(dirPath, name string) (WorkspaceState, error) {
+	s, err := d.w.NewFileInFolder(dirPath, name)
+	return d.currentResult(s, err, true)
+}
 func (d *Desktop) Activate(id string) (WorkspaceState, error) {
 	s, err := d.w.Activate(id)
 	return d.currentResult(s, err, true)
@@ -439,6 +484,26 @@ func (d *Desktop) Reveal(path string) {
 		mygo.Shell.ShowItemInFolder(path)
 	}
 }
+func (d *Desktop) RevealDocument(id string) error {
+	d.w.mu.Lock()
+	doc := d.w.docs[id]
+	path := ""
+	if doc != nil {
+		path = doc.Path
+	}
+	d.w.mu.Unlock()
+	if doc == nil {
+		return messageError("bDocumentMissing", nil)
+	}
+	if path == "" {
+		return messageError("bDraftHasNoFile", nil)
+	}
+	if _, err := os.Stat(path); err != nil {
+		return messageError("bFileUnavailable", nil)
+	}
+	mygo.Shell.ShowItemInFolder(path)
+	return nil
+}
 func (d *Desktop) CheckForUpdates() { updater.CheckForUpdates() }
 func (d *Desktop) About()           { showAbout(locales.In(i18n.Locale())) }
 func (d *Desktop) requestClose()    { _ = desktopAction.Broadcast("close") }
@@ -567,14 +632,14 @@ func menuTemplateFor(goos string, msgs locales.Messages, action func(string) fun
 	if !mac {
 		focus, redo = "F8", "Ctrl+Y"
 	}
-	file := []*mygo.MenuItem{{Label: msgs.BMenuNew(), Accelerator: "CmdOrCtrl+N", Click: action("new")}, {Label: msgs.BMenuOpen(), Accelerator: "CmdOrCtrl+O", Click: action("open")}, {Role: mygo.RoleOpenRecent, Label: msgs.BMenuOpenRecent()}, {Label: msgs.BMenuCapture(), Click: action("capture")}, mygo.Separator(), {Label: msgs.BMenuSave(), Accelerator: "CmdOrCtrl+S", Click: action("save")}, {Label: msgs.BMenuSaveAs(), Accelerator: "CmdOrCtrl+Shift+S", Click: action("saveAs")}, mygo.Separator(), {Label: msgs.BMenuExport(), Click: action("deliver")}, {Label: msgs.BMenuExportPDF(), Accelerator: "CmdOrCtrl+P", Click: action("pdf")}, mygo.Separator()}
+	file := []*mygo.MenuItem{{Label: msgs.BMenuNew(), Accelerator: "CmdOrCtrl+N", Click: action("new")}, {Label: msgs.BMenuOpen(), Accelerator: "CmdOrCtrl+O", Click: action("open")}, {Role: mygo.RoleOpenRecent, Label: msgs.BMenuOpenRecent()}, {Label: msgs.BMenuCapture(), Click: action("capture")}, {Label: msgs.BMenuOpenFolder(), Click: action("openFolder")}, mygo.Separator(), {Label: msgs.BMenuSave(), Accelerator: "CmdOrCtrl+S", Click: action("save")}, {Label: msgs.BMenuSaveAs(), Accelerator: "CmdOrCtrl+Shift+S", Click: action("saveAs")}, mygo.Separator(), {Label: msgs.BMenuExport(), Click: action("deliver")}, {Label: msgs.BMenuExportPDF(), Accelerator: "CmdOrCtrl+P", Click: action("pdf")}, mygo.Separator()}
 	editItems := []*mygo.MenuItem{{Label: msgs.BMenuUndo(), Accelerator: "CmdOrCtrl+Z", Click: action("undo")}, {Label: msgs.BMenuRedo(), Accelerator: redo, Click: action("redo")}, mygo.Separator(), {Role: mygo.RoleCut, Label: msgs.BMenuCut()}, {Role: mygo.RoleCopy, Label: msgs.BMenuCopy()}, {Role: mygo.RolePaste, Label: msgs.BMenuPaste()}, {Label: msgs.BMenuPastePlain(), Accelerator: "CmdOrCtrl+Shift+V", Click: action("pastePlain")}, {Role: mygo.RoleSelectAll, Label: msgs.BMenuSelectAll()}, mygo.Separator(), {Label: msgs.BMenuFind(), Accelerator: "CmdOrCtrl+F", Click: action("find")}}
 	settings := &mygo.MenuItem{Label: msgs.FSettings(), Accelerator: "CmdOrCtrl+,", Click: action("settings")}
 	if !mac {
 		editItems = append(editItems, mygo.Separator(), settings)
 	}
 	edit := &mygo.MenuItem{Label: msgs.BMenuEdit(), Submenu: editItems}
-	view := &mygo.MenuItem{Label: msgs.BMenuView(), Submenu: []*mygo.MenuItem{{Label: msgs.BMenuFocus(), Accelerator: focus, Click: action("focus")}, {Label: msgs.BMenuLayout(), Accelerator: "CmdOrCtrl+\\", Click: action("layout")}, {Label: msgs.BMenuRead(), Accelerator: "CmdOrCtrl+Shift+R", Click: action("read")}, {Label: msgs.BMenuSource(), Accelerator: "CmdOrCtrl+Shift+M", Click: action("source")}, {Label: msgs.BMenuCommands(), Accelerator: "CmdOrCtrl+K", Click: action("commands")}, mygo.Separator(), {Role: mygo.RoleToggleFullScreen, Label: msgs.BMenuFullscreen()}}}
+	view := &mygo.MenuItem{Label: msgs.BMenuView(), Submenu: []*mygo.MenuItem{{Label: msgs.BMenuFocus(), Accelerator: focus, Click: action("focus")}, {Label: msgs.BMenuLayout(), Accelerator: "CmdOrCtrl+\\", Click: action("layout")}, {Label: msgs.BMenuRead(), Accelerator: "CmdOrCtrl+Shift+R", Click: action("read")}, {Label: msgs.BMenuSource(), Accelerator: "CmdOrCtrl+Shift+M", Click: action("source")}, {Label: msgs.BMenuCommands(), Accelerator: "CmdOrCtrl+K", Click: action("commands")}, {Label: msgs.BMenuQuickSwitch(), Accelerator: "CmdOrCtrl+J", Click: action("quickSwitch")}, mygo.Separator(), {Role: mygo.RoleToggleFullScreen, Label: msgs.BMenuFullscreen()}}}
 	if !mac {
 		return []*mygo.MenuItem{
 			{Label: msgs.BMenuFile(), Submenu: append(file, &mygo.MenuItem{Role: mygo.RoleQuit, Label: msgs.BMenuExit()})},
@@ -915,6 +980,87 @@ func serveWeb(addr string, web fs.FS, d *Desktop) error {
 			}
 		case "New":
 			value, e = d.New()
+		case "NewWithTitle":
+			var title string
+			e = arg(0, &title)
+			if e == nil {
+				value, e = d.w.NewWithTitle(title)
+			}
+		case "SetPinned":
+			var id string
+			var pinned bool
+			e = arg(0, &id)
+			if e == nil {
+				e = arg(1, &pinned)
+			}
+			if e == nil {
+				value, e = d.w.SetPinned(id, pinned)
+			}
+		case "SetTags":
+			var id string
+			var revision int
+			var tags []string
+			e = arg(0, &id)
+			if e == nil {
+				e = arg(1, &revision)
+			}
+			if e == nil {
+				e = arg(2, &tags)
+			}
+			if e == nil {
+				value, e = d.w.SetTags(id, revision, tags)
+			}
+		case "FindUnusedImages":
+			var id string
+			e = arg(0, &id)
+			if e == nil {
+				value, e = d.w.FindUnusedImages(id)
+			}
+		case "CleanUnusedImages":
+			var id string
+			var revision int
+			var names []string
+			e = arg(0, &id)
+			if e == nil {
+				e = arg(1, &revision)
+			}
+			if e == nil {
+				e = arg(2, &names)
+			}
+			if e == nil {
+				value, e = d.w.CleanUnusedImages(id, revision, names)
+			}
+		case "Folders":
+			value = d.w.Folders()
+		case "AddFolder":
+			var path string
+			e = arg(0, &path)
+			if e == nil {
+				value, e = d.w.AddFolder(path)
+			}
+		case "RemoveFolder":
+			var path string
+			e = arg(0, &path)
+			if e == nil {
+				value, e = d.w.RemoveFolder(path)
+			}
+		case "OpenFolderFile":
+			var path string
+			e = arg(0, &path)
+			if e == nil {
+				value, e = d.w.OpenFolderFile(path)
+			}
+		case "NewFileInFolder":
+			var dirPath, name string
+			e = arg(0, &dirPath)
+			if e == nil {
+				e = arg(1, &name)
+			}
+			if e == nil {
+				value, e = d.w.NewFileInFolder(dirPath, name)
+			}
+		case "RevealDocument":
+			e = messageError("bDesktopOnly", nil)
 		case "SetPending":
 			var pending bool
 			e = arg(0, &pending)

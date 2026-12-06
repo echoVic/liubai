@@ -75,6 +75,9 @@ func filterDocuments(docs []Document, query, tag, locale string) DocumentFilterR
 	sort.Slice(result.Tags, func(i, j int) bool { return result.Tags[i].Name < result.Tags[j].Name })
 	if query == "" && tag == "" {
 		sort.Slice(docs, func(i, j int) bool {
+			if docs[i].Pinned != docs[j].Pinned {
+				return docs[i].Pinned
+			}
 			if docs[i].Updated != docs[j].Updated {
 				return docs[i].Updated > docs[j].Updated
 			}
@@ -84,7 +87,7 @@ func filterDocuments(docs []Document, query, tag, locale string) DocumentFilterR
 			doc = documentIn(doc, locale)
 			result.Recent = append(result.Recent, Summary{
 				ID: strings.Clone(doc.ID), Title: strings.Clone(doc.Title), Path: strings.Clone(doc.Path),
-				Updated: doc.Updated, Excerpt: filterExcerpt(doc), Tags: tagsByID[doc.ID],
+				Updated: doc.Updated, Excerpt: filterExcerpt(doc), Tags: tagsByID[doc.ID], Pinned: doc.Pinned,
 			})
 		}
 		return result

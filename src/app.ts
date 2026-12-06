@@ -1,7 +1,12 @@
 import {createRecoveryStream,type RecoveryChange} from './session-recovery';
 import {recoveryJournal} from './recovery-journal';
 import {messages,pageLocale,localizePage,onPageLocaleChange,setPageLocale,statusText,statusFailed,noticeText,localizedError} from './i18n';
-import {call,desktop,type Summary,type LocaleNotice,type Doc,type DocStatus,type WorkspaceState,type Appearance,type ImageResult,type ExportResult,type CaptureAppendResult} from './types';
+import {call,desktop,type Summary,type LocaleNotice,type Doc,type DocStatus,type WorkspaceState,type Appearance,type ImageResult,type ExportResult,type CaptureAppendResult,type TagEditResult,type MountedFolder,type UnusedImagesResult,type CleanImagesResult} from './types';
+import {createQuickSwitcher,type QuickSwitchItem} from './quick-switcher';
+import {createTagEditor} from './tag-editor';
+import {createFolderTree,flattenFolderFiles} from './folders';
+import {createTypewriterScroll} from './typewriter';
+import {cjkSpacingChanges} from './pangu';
 import {createEditor,mode,editorLocale,localizedEditor,richExtensions,setFocus,undo,redo,EditorState,EditorView} from './editor';
 import {createDocumentFind} from './document-find';
 import {createSidebarSearch,validSearchTarget} from './search';
@@ -77,6 +82,11 @@ const mq=matchMedia('(prefers-color-scheme:dark)'),reducedMotion=matchMedia('(pr
 const dockQuery=matchMedia('(min-width:1180px)');
 let overlayOpen=false;
 let outlineHeadings:ReturnType<typeof headings>=[],outlineTimer:ReturnType<typeof setTimeout>,outlineFrame=0;
+let foldersTimer:ReturnType<typeof setTimeout>;
+let newFileDir='';
+let cleanImagesDoc:{id:string;revision:number;names:string[]}|null=null;
+const typewriter=createTypewriterScroll($('.editor-scroll'),()=>focusMode&&!reading()&&!sourceActive()&&appearance?.typewriterFocus!==false);
+function formatBytes(bytes:number):string{if(bytes<1024)return bytes+' B';if(bytes<1048576)return (bytes/1024).toFixed(1)+' KB';return (bytes/1048576).toFixed(1)+' MB'}
 document.documentElement.classList.toggle('windows',windows);if(windows)$('#reveal-quarantine').dataset.i18n='fShowInFileExplorer';
 if(desktop){document.body.classList.add('desktop');$('#command-search').dataset.i18nPlaceholder='fSearchCommands'}else $('#workspace-label').hidden=false;
 const errorText=localizedError;
@@ -93,7 +103,7 @@ const reading=()=>appearance?.layout==='read';
 function focusContent(){if(reading())$('.preview-scroll').focus();else view.focus()}
 const sourceActive=()=>split()&&source;
 function position(){const r=view.state.selection.main;return {anchor:r.anchor,head:r.head,scroll:$('.editor-scroll').scrollTop}}
-function header(){if(!doc)return;const isSplit=split(),isSource=sourceActive();$('#doc-title').textContent=doc.title||messages.fUntitledDocument();$('#save-status').textContent=dirty?(compositionActive?messages.fTyping():messages.fUnsaved()):statusText(doc);const current=reading()?'read':isSplit?'split':'single';$$('[data-view]').forEach(b=>{const checked=b.dataset.view===current;b.setAttribute('aria-checked',String(checked));b.tabIndex=checked?0:-1});const sourceItem=$('[data-menu-action=source]');sourceItem.setAttribute('aria-checked',String(isSource));sourceItem.setAttribute('aria-disabled',String(!isSplit));sourceItem.querySelector('small')!.hidden=isSplit;$('[data-menu-action=focus]').setAttribute('aria-disabled',String(reading()));const sourceButton=$('#format-bar [data-action=source]');sourceButton.hidden=!isSplit;$('.format-source-sep').hidden=!isSplit;sourceButton.setAttribute('aria-pressed',String(isSource));updateHeading();$('.paper').classList.toggle('source-mode',isSource)}
+function header(){if(!doc)return;const isSplit=split(),isSource=sourceActive();$('#doc-title').textContent=doc.title||messages.fUntitledDocument();$('#save-status').textContent=dirty?(compositionActive?messages.fTyping():messages.fUnsaved()):statusText(doc);const current=reading()?'read':isSplit?'split':'single';$$('[data-view]').forEach(b=>{const checked=b.dataset.view===current;b.setAttribute('aria-checked',String(checked));b.tabIndex=checked?0:-1});const sourceItem=$('[data-menu-action=source]');sourceItem.setAttribute('aria-checked',String(isSource));sourceItem.setAttribute('aria-disabled',String(!isSplit));sourceItem.querySelector('small')!.hidden=isSplit;$('[data-menu-action=focus]').setAttribute('aria-disabled',String(reading()));$('[data-menu-action=openFolder]').hidden=!desktop;$('.drawer-open-folder').hidden=!desktop;const revealItem=$('[data-menu-action=revealDocument]');revealItem.hidden=!desktop;revealItem.setAttribute('aria-disabled',String(!doc.path));$('#more-reveal-label').textContent=windows?messages.fShowInFileExplorer():messages.fShowInFinder();const sourceButton=$('#format-bar [data-action=source]');sourceButton.hidden=!isSplit;$('.format-source-sep').hidden=!isSplit;sourceButton.setAttribute('aria-pressed',String(isSource));updateHeading();$('.paper').classList.toggle('source-mode',isSource)}
 function updateHeading(){
  const image=!!focusedImageRange(view),cell=!!focusedTableRange(view);
  $<HTMLButtonElement>('#heading-button').disabled=cell||image;
@@ -198,9 +208,9 @@ function load(next:WorkspaceState,hit?:SearchHit){
  state=next;doc=next.current;source=!!appearance.source;dirty=false;failedSaveError=undefined;generation=0;savedPosition=JSON.stringify(doc.position);
  // Pictures stay cached for the open document only, so they are read again (and a replaced file shows) when another opens.
  for(const key of imageCache.keys())if(!key.startsWith(doc.id+':'))imageCache.delete(key);
- view=createEditor($('#editor'),doc,resolveImage,changed,insertImages,composition,openLink,files=>{if(!desktop&&files[0])void importFile(files[0])},importPastedImage,error=>toast(errorText(error)),{action:id=>void action(id==='image'?id:'block:'+id),dispatch:spec=>{if(!compositionActive&&!view.state.readOnly)view.dispatch(spec);view.focus()}});
+ view=createEditor($('#editor'),doc,resolveImage,changed,insertImages,composition,openLink,files=>{if(!desktop&&files[0])void importFile(files[0])},importPastedImage,error=>toast(errorText(error)),{action:id=>void action(id==='image'?id:'block:'+id),dispatch:spec=>{if(!compositionActive&&!view.state.readOnly)view.dispatch(spec);view.focus()}},()=>({items:state.recent.map(d=>({id:d.id,title:d.title,path:d.path,updated:d.updated})),currentID:doc.id}));
  // Top margin is the breathing room kept below the format bar when scrolling targets into view. It must stay below the first line's height above the scroller (about 18px at the 15px minimum font size), or hover tooltips anchored on the document's first line are measured as hidden and parked off-screen by CodeMirror.
- view.dispatch({effects:StateEffect.appendConfig.of([editLock.of(EditorState.readOnly.of(false)),EditorView.scrollMargins.of(()=>({top:12}))])});
+ view.dispatch({effects:StateEffect.appendConfig.of([editLock.of(EditorState.readOnly.of(false)),EditorView.scrollMargins.of(()=>({top:12})),EditorView.updateListener.of(u=>{if((u.docChanged||u.selectionSet)&&!loading&&!compositionActive)typewriter.schedule(u.view)})])});
  const cached=sessions.get(doc.id);if(cached&&cached.doc.toString()===doc.content){view.setState(cached);richMode=sessionRich.get(doc.id)??true}
  else richMode=true;
  // Reading layout keeps the editor editable-state (it is visibility:hidden, pointer-events:none and focus moves to the preview): flipping readOnly swaps widget DOM (e.g. table cell line boxes) and corrupts CodeMirror's cached height map for off-viewport blocks, so the document jumped on return.
@@ -215,14 +225,16 @@ function load(next:WorkspaceState,hit?:SearchHit){
  // This redraws the open sidebar too.
  sidebarSearch?.contentAccepted();
  syncBacklinks();
+ folderTree.refreshActive();
 }
-async function refreshRecent(){await appearanceQueue.catch(()=>{});const next=await call<WorkspaceState>('State');state=next;sidebarSearch?.refresh();backlinks?.refresh();stateArrived(next)}
+async function refreshFolders(){try{folderTree.set(await call<MountedFolder[]>('Folders'))}catch{}}
+async function refreshRecent(){await appearanceQueue.catch(()=>{});const next=await call<WorkspaceState>('State');state=next;sidebarSearch?.refresh();backlinks?.refresh();void refreshFolders();stateArrived(next)}
 function themeID():ThemeID{return resolveTheme(appearance,new Date(),mq.matches)}
 // An automatic switch that stays light or stays dark fades the large surfaces into the new theme (.theme-fade in style.css).
 // Across schemes it paints at once: text colours flip instantly, so a fading background would leave text unreadable for a moment. Manual changes paint at once too.
 let fadeTimer:ReturnType<typeof setTimeout>;
 function themeFade(on:boolean){clearTimeout(fadeTimer);document.documentElement.classList.toggle('theme-fade',on);if(on)fadeTimer=setTimeout(()=>document.documentElement.classList.remove('theme-fade'),1100)}
-function applyTheme(){if(!appearance)return;paintTheme(document.documentElement,themeID());document.documentElement.style.setProperty('--editor-size',(appearance.fontSize||18)+'px');document.documentElement.style.setProperty('--paper-width',appearance.lineWidth==='full'?'100%':appearance.lineWidth==='wide'?'920px':'760px');appearanceDialog.render();syncDrawer();scheduleOutlineLayout()}
+function applyTheme(){if(!appearance)return;paintTheme(document.documentElement,themeID());document.documentElement.style.setProperty('--editor-size',(appearance.fontSize||18)+'px');document.documentElement.style.setProperty('--paper-width',appearance.lineWidth==='full'?'100%':appearance.lineWidth==='wide'?'920px':'760px');document.body.classList.toggle('typewriter-on',appearance.typewriterFocus!==false);appearanceDialog.render();syncDrawer();scheduleOutlineLayout()}
 function applyLayout(){
  cancelLayoutScroll();
  const scrollEl=$('.editor-scroll');
@@ -286,13 +298,96 @@ function renderDrawer(){if(sidebarSearch)sidebarSearch.renderRecent();else rende
 // One date format per locale: toLocaleString builds a formatter for every row.
 let recentDate:{locale:string;format:Intl.DateTimeFormat}|undefined;
 function recentTime(time:number){const locale=pageLocale();if(recentDate?.locale!==locale)recentDate={locale,format:new Intl.DateTimeFormat(locale,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})};return recentDate.format.format(time)}
+const folderTree=createFolderTree({
+ section:$('#folders-section'),
+ list:$('#folders-list'),
+ currentDocID:()=>doc?.id||'',
+ onOpenFile:path=>void run(async()=>{if(await saveForAction()){load(await call<WorkspaceState>('OpenFolderFile',path));closeOverlayDrawer()}}),
+ onNewFile:dirPath=>{
+  newFileDir=dirPath;
+  $('#new-file-dir').textContent=dirPath;
+  $<HTMLInputElement>('#new-file-input').value='';
+  $('#new-file-error').hidden=true;
+  dialog('new-file-dialog');
+  $('#new-file-input').focus();
+ },
+ onRemoveFolder:path=>void run(async()=>{folderTree.set(await call<MountedFolder[]>('RemoveFolder',path));toast(messages.fFolderRemoved())}),
+});
+const quickSwitcher=createQuickSwitcher({
+ dialog:$<HTMLDialogElement>('#quick-switcher'),
+ input:$<HTMLInputElement>('#quick-switch-search'),
+ list:$('#quick-switch-list'),
+ empty:$('#quick-switch-empty'),
+ currentID:()=>doc?.id||'',
+ getItems:()=>{
+  const recents:QuickSwitchItem[]=(state?.recent||[]).map(d=>({kind:'doc',id:d.id,path:d.path,title:d.title||messages.fUntitledDocument(),subtitle:d.path||messages.fSearchDraft(),pinned:d.pinned,tags:d.tags,updated:d.updated}));
+  const files:QuickSwitchItem[]=flattenFolderFiles(folderTree.get()).map(({folderName,entry})=>({kind:'folderFile',id:entry.docID,path:entry.path,title:entry.name,subtitle:folderName+' · '+entry.name}));
+  return [...recents,...files];
+ },
+ onSelect:item=>void run(async()=>{
+  if(!await saveForAction())return;
+  if(item.kind==='doc'&&item.id)load(await call<WorkspaceState>('Activate',item.id));
+  else if(item.path)load(await call<WorkspaceState>('OpenFolderFile',item.path));
+  closeOverlayDrawer();
+ }),
+ close:()=>closeDialog('quick-switcher'),
+});
+const tagEditor=createTagEditor({
+ dialog:$<HTMLDialogElement>('#tags-dialog'),
+ form:$<HTMLFormElement>('#tags-form'),
+ chips:$('#tag-chips'),
+ input:$<HTMLInputElement>('#tag-input'),
+ suggestions:$('#tag-suggestions'),
+ suggestWrap:$('#tag-suggest-wrap'),
+ error:$('#tag-error'),
+ close:()=>closeDialog('tags-dialog'),
+ onSave:async tags=>{
+  const r=await call<TagEditResult>('SetTags',doc.id,doc.revision,tags);
+  loading=true;
+  try{if(r.changes?.length)view.dispatch({changes:r.changes,annotations:isolateHistory.of('full')})}finally{loading=false}
+  doc=r.document;dirty=false;savedPosition='';seedRecovery();
+  state.recent=state.recent.map(d=>d.id===r.summary.id?r.summary:d);
+  header();documentFind?.changed(true);scheduleWordCount(true);scheduleOutline(true);preview.refresh();
+  sidebarSearch?.contentAccepted();backlinks?.refresh();if(!$('#drawer').hidden)renderDrawer();
+  toast(messages.fTagsSaved());
+ },
+});
+$('#new-file-form').onsubmit=e=>{
+ e.preventDefault();
+ const name=$<HTMLInputElement>('#new-file-input').value.trim();
+ if(!name||!newFileDir)return;
+ void run(async()=>{
+  if(!await saveForAction())return;
+  try{
+   const next=await call<WorkspaceState>('NewFileInFolder',newFileDir,name);
+   closeDialog('new-file-dialog');
+   load(next);
+   await refreshFolders();
+   closeOverlayDrawer();
+  }catch(error){
+   $('#new-file-error').textContent=errorText(error);
+   $('#new-file-error').hidden=false;
+  }
+ });
+};
+$('#clean-images-confirm').onclick=()=>{
+ const target=cleanImagesDoc;
+ closeDialog('clean-images-dialog');
+ if(!target)return;
+ void run(async()=>{
+  const r=await call<CleanImagesResult>('CleanUnusedImages',target.id,target.revision,target.names);
+  cleanImagesDoc=null;
+  toast(messages.fCleanedUnusedImages(r.removed,formatBytes(r.freedBytes)));
+ });
+};
 function renderRecent(selected=''){
  const active=document.activeElement as HTMLElement|null;
- const focusedRemove=active?.dataset.remove,focusedKey=active?.dataset.searchKey;
+ const focusedRemove=active?.dataset.remove,focusedPin=active?.dataset.pin,focusedKey=active?.dataset.searchKey;
  const list=$('#drawer-list');list.replaceChildren();
  for(const d of state.recent){const b=node('button','recent-item'+(d.id===doc.id?' active':''));b.dataset.searchKey=d.id+':recent';b.append(node('b','',d.title||messages.fUntitledDocument()),node('p','',d.excerpt||messages.fADocumentWaitingToBegin()),node('small','',recentTime(d.updated)));b.onclick=()=>void run(async()=>{if(await saveForAction()){load(await call<WorkspaceState>('Activate',d.id));closeOverlayDrawer()}});
+  const pin=node('button','recent-pin'+(d.pinned?' pinned':''));pin.append(icon('pin'));pin.dataset.pin=d.id;const pinLabel=d.pinned?messages.fUnpinDocument():messages.fPinDocument();pin.setAttribute('aria-pressed',String(!!d.pinned));pin.setAttribute('aria-label',pinLabel);pin.dataset.tip=pinLabel;pin.onclick=()=>void run(async()=>{const next=await call<WorkspaceState>('SetPinned',d.id,!d.pinned);state=next;if(doc.id===next.current.id)doc.pinned=next.current.pinned;sidebarSearch?.refresh();renderDrawer()});
   const armed=removeID===d.id&&Date.now()<removeUntil,row=node('div','recent-row'),body=node('div','recent-body'),remove=node('button','recent-remove'+(armed?' armed':''),armed?messages.fConfirmRemoval():'×');remove.dataset.remove=d.id;const removeLabel=armed?messages.fConfirmRemoval():messages.fRemoveFromRecentDocuments();remove.setAttribute('aria-label',removeLabel);remove.dataset.tip=removeLabel;remove.onclick=()=>confirmRemove(d.id);
-  body.append(b);if(d.tags?.length){const tags=node('div','document-tags');tags.append(tagButtons(d.tags,selected,tag=>sidebarSearch.chooseTag(tag),d.id));body.append(tags)}row.append(body,remove);list.append(row);if(focusedRemove===d.id)remove.focus()
+  body.append(b);if(d.tags?.length){const tags=node('div','document-tags');tags.append(tagButtons(d.tags,selected,tag=>sidebarSearch.chooseTag(tag),d.id));body.append(tags)}row.append(body,pin,remove);list.append(row);if(focusedRemove===d.id)remove.focus();if(focusedPin===d.id)pin.focus()
  }
  if(!list.childElementCount)list.append(node('p','dialog-note',messages.fNoDocumentsFound()))
  if(focusedKey){const target=Array.from(list.querySelectorAll<HTMLElement>('[data-search-key]')).find(b=>b.dataset.searchKey===focusedKey);(target||$('#recent-search')).focus()}
@@ -468,6 +563,13 @@ $('#discard-close').onclick=()=>{if(desktop)void call('Close');else closeDialog(
 const kbd=(keys:string)=>keyLabel(keys,{spaced:true});
 const commands=()=>[
  ['settings',messages.fSettings(),kbd('Mod+,')],
+ ['quickSwitch',messages.fQuickSwitch(),kbd('Mod+J')],
+ ...(desktop?[['openFolder',messages.fOpenFolder(),''],['revealDocument',windows?messages.fShowInFileExplorer():messages.fShowInFinder(),'']]:[]),
+ ['manageTags',messages.fManageTags(),''],
+ ['pin',doc?.pinned?messages.fUnpinDocument():messages.fPinDocument(),''],
+ ['typewriterFocus',messages.fTypewriterFocus(),''],
+ ['addCjkSpacing',messages.fAddCjkSpacing(),''],
+ ['cleanUnusedImages',messages.fCleanUnusedImages(),''],
  ['language:system',messages.fLanguageSystem(),''],['language:zh-Hans',messages.fLanguageChinese(),''],['language:en',messages.fLanguageEnglish(),''],['capture',messages.fQuickNote(),''],['captureSettings',messages.fQuickNoteSettings(),''],['new',messages.fNewDocument(),kbd('Mod+N')],['rename',messages.fRename(),''],['open',messages.fOpenDocument(),kbd('Mod+O')],['save',messages.fSave(),kbd('Mod+S')],['saveAs',messages.fSaveAs(),kbd('Mod+Shift+S')],['deliver',messages.fExport(),''],['export',messages.fDocumentAndImagesZIP(),'ZIP'],['pdf',messages.fExportPDF(),''],['docx',messages.fExportWordDocument(),''],['copyRich',messages.fCopyRichText(),''],['pastePlain',messages.fPasteAsPlainText(),kbd('Mod+Shift+V')],['html',messages.fDownloadHTML(),''],['focus',messages.fFocusMode(),kbd(focusKeys)],['recent',messages.fRecentDocuments(),''],['remove',messages.fRemoveCurrentDocumentFromRecents(),''],['outline',messages.fOutline(),''],['find',messages.fFindInDocument(),kbd('Mod+F')],['layout',messages.fToggleSplitView(),kbd('Mod+\\')],['read',messages.fReadingMode(),kbd('Mod+Shift+R')],['source',messages.fShowMarkdownSource(),kbd('Mod+Shift+M')],['image',messages.fInsertImage(),''],['theme',messages.fAppearanceAndTypography(),''],['commands',messages.fAllCommands(),kbd('Mod+K')],...themes.map(t=>{const[n,,g]=themeText(t.id);return['theme:'+t.id,messages.fSwitchTheme(t.series==='hours'?g+' '+n:n+' '+g),'']}),['bold',messages.fBoldSelection(),kbd(shortcuts.bold)],['italic',messages.fItalicizeSelection(),kbd(shortcuts.italic)],['paragraph',messages.fBody(),kbd(shortcuts.paragraph)],['h1',messages.fHeading1(),kbd(shortcuts.h1)],['h2',messages.fHeading2(),kbd(shortcuts.h2)],['h3',messages.fHeading3(),kbd(shortcuts.h3)],['h4',messages.fHeading4(),kbd(shortcuts.h4)],['h5',messages.fHeading5(),kbd(shortcuts.h5)],['h6',messages.fHeading6(),kbd(shortcuts.h6)],['underline',messages.fUnderline(),kbd(shortcuts.underline)],['highlight',messages.fHighlight(),kbd(shortcuts.highlight)],['superscript',messages.fSuperscript(),''],['subscript',messages.fSubscript(),''],['clearFormatting',messages.fClearFormatting(),''],['indent',messages.fIndent(),''],['outdent',messages.fOutdent(),''],['strike',messages.fStrikethrough(),kbd(shortcuts.strike)],['inlineCode',messages.fInlineCode(),kbd(shortcuts.inlineCode)],['quote',messages.fInsertBlockquote(),''],['task',messages.fInsertTaskList(),kbd(shortcuts.task)],['code',messages.fInsertCodeBlock(),''],['math',messages.fFormula(),''],['mermaid',messages.fDiagram(),''],['footnote',messages.fFootnote(),''],['details',messages.fDetails(),''],['table',messages.fInsertTable(),''],['link',messages.fInsertEditLink(),kbd(shortcuts.link)],['bullet',messages.fBulletedList(),kbd(shortcuts.bullet)],['ordered',messages.fNumberedList(),kbd(shortcuts.ordered)],['undo',messages.fUndo(),kbd('Mod+Z')],['redo',messages.fRedo(),kbd(redoKeys)],...(desktop?[['checkUpdates',messages.bMenuCheckForUpdates(),''],['about',messages.bMenuAbout(),'']]:[])
 ].filter(([id])=>!desktop||!(['settings','theme','captureSettings'].includes(id)||id.startsWith('theme:')||id.startsWith('language:')));
 function renderCommands(){const q=$<HTMLInputElement>('#command-search').value.trim().toLowerCase();const list=$('#command-list');const empty=$<HTMLParagraphElement>('#command-empty');const matches=commands().filter(c=>c[1].toLowerCase().includes(q));list.replaceChildren();matches.forEach(([id,title,key])=>{const b=node('button','command');b.tabIndex=-1;b.append(node('span','',title));if(key)b.append(node('kbd','',key));if(id==='language:zh-Hans')b.dataset.languageAutonym='true';b.onclick=()=>{closeDialog('commands');void action(id)};list.append(b)});empty.textContent=messages.fNoCommandsMatch();list.append(empty);empty.hidden=matches.length>0}
@@ -529,6 +631,44 @@ async function action(id:string,trigger?:HTMLElement){
  if(id==='captureSettings'){try{if(desktop)await call('ShowSettings','capture');else await openCaptureSettings()}catch(e){toast(errorText(e))}return}
  if(id==='capture'){if(desktop)await call('ShowCapture').catch(e=>toast(errorText(e)));else toast(messages.fQuickNoteIsAvailableInTheDesktopApp());return}
  if(id==='commands'){$<HTMLInputElement>('#command-search').value='';renderCommands();dialog('commands',trigger);$('#command-search').focus();return}
+ if(id==='quickSwitch'){quickSwitcher.open();dialog('quick-switcher',trigger);$('#quick-switch-search').focus();return}
+ if(id==='manageTags'){
+  await run(async()=>{
+   if(!await saveForAction())return;
+   const resp=await call<DocumentFilterResponse>('FilterDocuments',{query:'',tag:''} satisfies DocumentFilterRequest);
+   const docTags=state.recent.find(d=>d.id===doc.id)?.tags||[];
+   tagEditor.open(docTags,resp.tags.map(t=>t.name));
+   dialog('tags-dialog',trigger);
+   $('#tag-input').focus();
+  });return;
+ }
+ if(id==='pin'){await run(async()=>{const next=await call<WorkspaceState>('SetPinned',doc.id,!doc.pinned);state=next;doc.pinned=next.current.pinned;header();sidebarSearch?.refresh();renderDrawer()});return}
+ if(id==='openFolder'){if(!desktop)return;await run(async()=>{const prev=folderTree.get().length;const next=await call<MountedFolder[]>('OpenFolder');folderTree.set(next);if(next.length>prev)toast(messages.fFolderOpened())});return}
+ if(id==='revealDocument'){if(!desktop)return;if(!doc.path){toast(messages.bDraftHasNoFile());return}void call('RevealDocument',doc.id).catch(e=>toast(errorText(e)));return}
+ if(id==='typewriterFocus'){const next=appearance?.typewriterFocus===false;await setAppearance({typewriterFocus:next});toast(next?messages.fTypewriterFocusOn():messages.fTypewriterFocusOff());return}
+ if(id==='addCjkSpacing'){
+  if(reading()){toast(messages.fEditingIsUnavailableInReadingModePressRTo(keyLabel('Mod+Shift+R')));return}
+  const sel=view.state.selection.main;
+  const scope=!sel.empty?{from:sel.from,to:sel.to}:undefined;
+  const {changes,count}=cjkSpacingChanges(view.state,scope);
+  if(!count){toast(messages.fCjkSpacingNoChange());return}
+  view.dispatch({changes,annotations:isolateHistory.of('full'),userEvent:'input.format'});
+  view.focus();
+  toast(messages.fCjkSpacingApplied(count));
+  return;
+ }
+ if(id==='cleanUnusedImages'){
+  await run(async()=>{
+   if(!await saveForAction())return;
+   const res=await call<UnusedImagesResult>('FindUnusedImages',doc.id);
+   if(!res.files.length){toast(messages.fNoUnusedImages());return}
+   cleanImagesDoc={id:doc.id,revision:doc.revision,names:res.files.map(f=>f.name)};
+   $('#clean-images-summary').textContent=messages.fCleanUnusedImagesSummary(res.files.length,formatBytes(res.totalBytes));
+   const list=$('#clean-images-list');list.replaceChildren();
+   for(const f of res.files){const li=document.createElement('li');const n=document.createElement('span');n.textContent=f.name;const s=document.createElement('small');s.textContent=formatBytes(f.size);li.append(n,s);list.append(li)}
+   dialog('clean-images-dialog',trigger);
+  });return;
+ }
  if(id==='sidebar'||id==='recent'){await openDrawer();return}if(id==='outline'){toggleOutline();return}
  if(id==='remove'){confirmRemove(doc.id,true);return}
  if(id==='image'){$('#image-input').click();return}if(id==='close'){await closeApp();return}
@@ -616,6 +756,14 @@ function openLink(url:string){
  if(desktop)void call('OpenLink',url).catch(e=>toast(errorText(e)));else window.open(url,'_blank','noopener,noreferrer');
 }
 const canOpenLink=(url:string)=>wikiTarget(url)!==null||!!localDocumentLink(url)||safeLink(url);
+async function createWikiDraft(target:string){
+ await run(async()=>{
+  if(!await saveForAction())return;
+  load(await call<WorkspaceState>('NewWithTitle',target));
+  sidebarSearch?.refresh();backlinks?.refresh();
+  toast(messages.fWikiCreated(target));
+ });
+}
 async function openWikiLink(target:string){
  if(busy||!doc||!view)return;
  if(compositionActive||view.composing){toast(messages.fFinishComposingYourTextFirst());return}
@@ -631,7 +779,7 @@ async function openWikiLink(target:string){
   }catch(error){if(valid())toast(errorText(error))}
  });
  if(!candidates||!valid())return;
- if(!candidates.total){toast(messages.fWikiMissing(target));return}
+ if(!candidates.total){toast(messages.fWikiMissing(target),messages.fWikiCreateDraft(),()=>void createWikiDraft(target));return}
  const item=candidates.total===1?candidates.items[0]:await wikiChooser.choose(candidates.items);
  if(item&&valid())await navigateSearch(item,undefined,false);
 }
@@ -733,7 +881,7 @@ document.addEventListener('keydown',e=>{
  // Format keys come from shortcuts.ts. In a text field, a menu or a control inside the editor (a table's ⋯ button) they belong to that control, not to the document.
  // On desktop the native menu (main.go) owns its keys, so the page handles them only in a browser. Ctrl+Shift+Z is not a Windows menu key, and
  // Ctrl+Shift+F stays with the input method there (platform.ts).
- if(!(mac?e.metaKey&&!e.ctrlKey:e.ctrlKey&&!e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();let id='';if(document.querySelector('dialog[open]'))return;const format=shortcutAction(e);if(format){if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLSelectElement||e.target instanceof Element&&e.target.closest('[role=menu],.cm-editor button'))return;e.preventDefault();void action(format);return}if(!mac&&k==='z'&&e.shiftKey)id='redo';if(!desktop&&!e.shiftKey){if(k==='p')id='pdf';if(k==='n')id='new';if(k==='o')id='open';if(k==='k')id='commands'}if(!desktop&&mac&&k==='f'&&e.shiftKey)id='focus';if(!desktop&&k==='s')id=e.shiftKey?'saveAs':'save';if(!desktop&&k==='\\')id='layout';if(!desktop&&k==='m'&&e.shiftKey)id='source';if(!desktop&&k==='r'&&e.shiftKey)id='read';if(!desktop&&k==='v'&&e.shiftKey)id='pastePlain';if(id){e.preventDefault();void action(id)}
+ if(!(mac?e.metaKey&&!e.ctrlKey:e.ctrlKey&&!e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();let id='';if(document.querySelector('dialog[open]'))return;const format=shortcutAction(e);if(format){if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement||e.target instanceof HTMLSelectElement||e.target instanceof Element&&e.target.closest('[role=menu],.cm-editor button'))return;e.preventDefault();void action(format);return}if(!mac&&k==='z'&&e.shiftKey)id='redo';if(!desktop&&!e.shiftKey){if(k==='p')id='pdf';if(k==='n')id='new';if(k==='o')id='open';if(k==='k')id='commands';if(k==='j')id='quickSwitch'}if(!desktop&&mac&&k==='f'&&e.shiftKey)id='focus';if(!desktop&&k==='s')id=e.shiftKey?'saveAs':'save';if(!desktop&&k==='\\')id='layout';if(!desktop&&k==='m'&&e.shiftKey)id='source';if(!desktop&&k==='r'&&e.shiftKey)id='read';if(!desktop&&k==='v'&&e.shiftKey)id='pastePlain';if(id){e.preventDefault();void action(id)}
 });
 $('.editor-pane').addEventListener('mousedown',e=>{
  if(e.button!==0||e.shiftKey||e.metaKey||e.ctrlKey||e.altKey||!view||view.state.readOnly||compositionActive)return;
@@ -747,7 +895,7 @@ $('.editor-pane').addEventListener('mousedown',e=>{
 });
 $('.editor-scroll').addEventListener('scroll',()=>{if(loading||!doc)return;if(desktop)recovery.change({id:doc.id,position:position(),composing:compositionActive||view.composing});clearTimeout(timer);timer=setTimeout(()=>void save(),500)},{passive:true});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
-if(window.mygo){window.mygo.on<Partial<Appearance>>('liubai:appearance-changed',change=>{if(!appearance){pendingAppearance={...pendingAppearance,...change};return}applyAppearance({...appearance,...change});try{localStorage.setItem('liubai-appearance',JSON.stringify(appearance))}catch{}});window.mygo.on<Summary>('liubai:captured',summary=>{if(state){state.recent=[summary,...state.recent.filter(d=>d.id!==summary.id)];sidebarSearch?.refresh();backlinks?.refresh();if(!$('#drawer').hidden)renderDrawer()}toast(messages.fCaptured(summary.title),messages.fOpen(),()=>void run(async()=>{if(await saveForAction())load(await call<WorkspaceState>('Activate',summary.id))}))});window.mygo.on<string>('liubai:action',id=>void action(id));window.mygo.on<string>('liubai:disk-changed',id=>{backlinks?.refresh();if(doc?.id===id)void pollStatus()});window.mygo.on<WorkspaceState>('liubai:opened',next=>{openedQueue.push(next.current.id);sidebarSearch?.refresh();backlinks?.refresh();void processOpened()});window.mygo.on<{path:string;error:string}>('liubai:open-failed',f=>toast(messages.fOpenFailed(f.path.split(/[\\/]/).pop()||f.path,f.error)))}
+if(window.mygo){window.mygo.on<Partial<Appearance>>('liubai:appearance-changed',change=>{if(!appearance){pendingAppearance={...pendingAppearance,...change};return}applyAppearance({...appearance,...change});try{localStorage.setItem('liubai-appearance',JSON.stringify(appearance))}catch{}});window.mygo.on<Summary>('liubai:captured',summary=>{if(state){state.recent=[summary,...state.recent.filter(d=>d.id!==summary.id)];sidebarSearch?.refresh();backlinks?.refresh();if(!$('#drawer').hidden)renderDrawer()}toast(messages.fCaptured(summary.title),messages.fOpen(),()=>void run(async()=>{if(await saveForAction())load(await call<WorkspaceState>('Activate',summary.id))}))});window.mygo.on<string>('liubai:action',id=>void action(id));window.mygo.on<string>('liubai:disk-changed',id=>{backlinks?.refresh();if(doc?.id===id)void pollStatus()});window.mygo.on<string>('liubai:folders-changed',()=>{clearTimeout(foldersTimer);foldersTimer=setTimeout(()=>void refreshFolders(),200)});window.mygo.on<WorkspaceState>('liubai:opened',next=>{openedQueue.push(next.current.id);sidebarSearch?.refresh();backlinks?.refresh();void processOpened()});window.mygo.on<{path:string;error:string}>('liubai:open-failed',f=>toast(messages.fOpenFailed(f.path.split(/[\\/]/).pop()||f.path,f.error)))}
 preview=createPreviewController({
  host:$('#preview-content'),
  scroll:$('.preview-scroll'),
@@ -772,7 +920,7 @@ try{
   const namespace=await call<string>('RecoveryNamespace');journal=recoveryJournal(localStorage,namespace);
   await journal.restore(snapshot=>call('RestoreRecovery',{version:1,sequence:1,previous:0,...snapshot}));
  }catch(error){journalError(error)}}
- const next=await call<WorkspaceState>('State');load(next);stateArrived(next)
+ const next=await call<WorkspaceState>('State');load(next);stateArrived(next);void refreshFolders()
 }catch(e){banner(messages.fDocumentOpenError(errorText(e)),'notice')}
 async function pollStatus(){
  if(!doc||busy||dirty||saveFlight||compositionActive||document.visibilityState!=='visible')return;
@@ -787,7 +935,7 @@ window.addEventListener('focus',()=>void pollStatus());
 
 function refreshLanguage(){
  sidebarSearch?.refresh();
- backlinks?.language();wikiChooser.localize();
+ backlinks?.language();wikiChooser.localize();quickSwitcher.localize();tagEditor.localize();folderTree.refreshActive();
  if(compositionActive){localePending=true;return}
  if(!desktop)$('#workspace-label').textContent=messages.fLocalDevelopmentSeparateDrafts();
  insertButton.setAttribute('aria-label',messages.fInsert());insertButton.dataset.tip=messages.fInsert();insertButton.querySelector('span')!.textContent=messages.fInsert();insertPopup.setAttribute('aria-label',messages.fInsert());populateInsertMenu();

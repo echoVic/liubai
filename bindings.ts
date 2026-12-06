@@ -17,6 +17,7 @@ export interface Appearance {
   source: boolean;
   sidebarDocked: boolean;
   outlineHidden: boolean;
+  typewriterFocus?: boolean;
 }
 
 /**
@@ -34,6 +35,7 @@ export interface AppearanceChange {
   source?: boolean;
   sidebarDocked?: boolean;
   outlineHidden?: boolean;
+  typewriterFocus?: boolean;
 }
 
 export interface BacklinkResponse {
@@ -76,6 +78,11 @@ export interface CaptureStatus {
   error: string;
 }
 
+export interface CleanImagesResult {
+  removed: number;
+  freedBytes: number;
+}
+
 export interface Delivery {
   title: string;
   content: string;
@@ -116,6 +123,7 @@ export interface Document {
   conflict: boolean;
   status: string;
   statusCode: string;
+  pinned?: boolean;
   imageAliases?: Record<string, string>;
 }
 
@@ -155,6 +163,14 @@ export interface ExportResult {
   changes?: TextChange[];
 }
 
+export interface FolderEntry {
+  name: string;
+  path: string;
+  isDir: boolean;
+  docID?: string;
+  children?: FolderEntry[];
+}
+
 export interface ImageResult {
   destination: string;
   url: string;
@@ -170,6 +186,14 @@ export interface LocaleMessage {
   key?: string;
   args?: Record<string, unknown>;
   text?: string;
+}
+
+export interface MountedFolder {
+  path: string;
+  name: string;
+  missing?: boolean;
+  truncated?: boolean;
+  entries: FolderEntry[];
 }
 
 export interface OpenFailure {
@@ -244,6 +268,13 @@ export interface Summary {
   excerpt: string;
   tags?: string[];
   warning?: string;
+  pinned?: boolean;
+}
+
+export interface TagEditResult {
+  document: Document;
+  changes: TextChange[];
+  summary: Summary;
 }
 
 export interface TagSummary {
@@ -255,6 +286,17 @@ export interface TextChange {
   from: number;
   to: number;
   insert: string;
+}
+
+export interface UnusedImageInfo {
+  name: string;
+  size: number;
+}
+
+export interface UnusedImagesResult {
+  dir: string;
+  files: UnusedImageInfo[];
+  totalBytes: number;
 }
 
 export interface WikiResolveRequest {
@@ -284,6 +326,7 @@ export const Desktop = {
   appendCapture: bind<[CaptureRequest], CaptureAppendResult>("Desktop.AppendCapture", (req: CaptureRequest) => [req]),
   backlinks: bind<[string], BacklinkResponse>("Desktop.Backlinks", (id: string) => [id]),
   checkForUpdates: bind<[], void>("Desktop.CheckForUpdates", () => []),
+  cleanUnusedImages: bind<[string, number, string[]], CleanImagesResult>("Desktop.CleanUnusedImages", (id: string, revision: number, names: string[]) => [id, revision, names]),
   clipboardText: bind<[], string>("Desktop.ClipboardText", () => []),
   close: bind<[], void>("Desktop.Close", () => []),
   copyRich: bind<[string, string], void>("Desktop.CopyRich", (html: string, text: string) => [html, text]),
@@ -291,12 +334,18 @@ export const Desktop = {
   delivery: bind<[string], Delivery>("Desktop.Delivery", (id: string) => [id]),
   export: bind<[string, boolean], ExportResult>("Desktop.Export", (id: string, allowMissing: boolean) => [id, allowMissing]),
   filterDocuments: bind<[DocumentFilterRequest], DocumentFilterResponse>("Desktop.FilterDocuments", (request: DocumentFilterRequest) => [request]),
+  findUnusedImages: bind<[string], UnusedImagesResult>("Desktop.FindUnusedImages", (id: string) => [id]),
+  folders: bind<[], MountedFolder[]>("Desktop.Folders", () => []),
   getCaptureContext: bind<[], CaptureContext>("Desktop.GetCaptureContext", () => []),
   getCaptureSettings: bind<[], CaptureStatus>("Desktop.GetCaptureSettings", () => []),
   hideCapture: bind<[], void>("Desktop.HideCapture", () => []),
   importImage: bind<[string, string, string], ImageResult>("Desktop.ImportImage", (id: string, name: string, data: string) => [id, name, data]),
   new: bind<[], WorkspaceState>("Desktop.New", () => []),
+  newFileInFolder: bind<[string, string], WorkspaceState>("Desktop.NewFileInFolder", (dirPath: string, name: string) => [dirPath, name]),
+  newWithTitle: bind<[string], WorkspaceState>("Desktop.NewWithTitle", (title: string) => [title]),
   open: bind<[], WorkspaceState>("Desktop.Open", () => []),
+  openFolder: bind<[], MountedFolder[]>("Desktop.OpenFolder", () => []),
+  openFolderFile: bind<[string], WorkspaceState>("Desktop.OpenFolderFile", (path: string) => [path]),
   openLink: bind<[string], void>("Desktop.OpenLink", (raw: string) => [raw]),
   openLinked: bind<[string, string], WorkspaceState>("Desktop.OpenLinked", (id: string, href: string) => [id, href]),
   overwrite: bind<[string], WorkspaceState>("Desktop.Overwrite", (id: string) => [id]),
@@ -304,6 +353,7 @@ export const Desktop = {
   readImage: bind<[string, string], ImageResult>("Desktop.ReadImage", (id: string, dest: string) => [id, dest]),
   recoveryNamespace: bind<[], string>("Desktop.RecoveryNamespace", () => []),
   reload: bind<[string], WorkspaceState>("Desktop.Reload", (id: string) => [id]),
+  removeFolder: bind<[string], MountedFolder[]>("Desktop.RemoveFolder", (path: string) => [path]),
   rename: bind<[string, string], WorkspaceState>("Desktop.Rename", (id: string, title: string) => [id, title]),
   rescue: bind<[string, string], ExportResult>("Desktop.Rescue", (id: string, content: string) => [id, content]),
   resolveWikiLink: bind<[WikiResolveRequest], SearchResponse>("Desktop.ResolveWikiLink", (request: WikiResolveRequest) => [request]),
@@ -313,6 +363,7 @@ export const Desktop = {
    * workspace, and nothing outside it is revealed for the page.
    */
   reveal: bind<[string], void>("Desktop.Reveal", (path: string) => [path]),
+  revealDocument: bind<[string], void>("Desktop.RevealDocument", (id: string) => [id]),
   saveAs: bind<[string], ExportResult>("Desktop.SaveAs", (id: string) => [id]),
   saveCapture: bind<[CaptureRequest], Summary>("Desktop.SaveCapture", (req: CaptureRequest) => [req]),
   saveDOCX: bind<[string, string], ExportResult>("Desktop.SaveDOCX", (title: string, data: string) => [title, data]),
@@ -327,6 +378,8 @@ export const Desktop = {
    */
   setLocale: bind<[string], void>("Desktop.SetLocale", (tag: string) => [tag]),
   setPending: bind<[boolean], void>("Desktop.SetPending", (pending: boolean) => [pending]),
+  setPinned: bind<[string, boolean], WorkspaceState>("Desktop.SetPinned", (id: string, pinned: boolean) => [id, pinned]),
+  setTags: bind<[string, number, string[]], TagEditResult>("Desktop.SetTags", (id: string, revision: number, tags: string[]) => [id, revision, tags]),
   showCapture: bind<[], void>("Desktop.ShowCapture", () => []),
   /**
    * ShowSettings is also called from the WebView bridge; window state belongs
@@ -348,6 +401,7 @@ export const events = {
   liubaiCaptureAppearance: event<Appearance>("liubai:capture-appearance"),
   liubaiAppearanceChanged: event<AppearanceChange>("liubai:appearance-changed"),
   liubaiDiskChanged: event<string>("liubai:disk-changed"),
+  liubaiFoldersChanged: event<string>("liubai:folders-changed"),
   liubaiAction: event<string>("liubai:action"),
   liubaiOpened: event<WorkspaceState>("liubai:opened"),
   liubaiOpenFailed: event<OpenFailure>("liubai:open-failed"),

@@ -100,6 +100,8 @@ func (d *Desktop) currentResult(state WorkspaceState, err error, recent bool) (W
 func (n *desktopIntegration) run(win *mygo.Window) {
 	watch := fileWatchManager{start: watchDocument, changed: func(id string) { _ = diskChanged.Broadcast(id) }}
 	defer watch.stop()
+	folderWatch := folderWatchManager{start: watchFolderDir, changed: func(dir string) { _ = foldersChanged.Broadcast(dir) }}
+	defer folderWatch.stopAll()
 	var timer *time.Timer
 	var due <-chan time.Time
 	defer func() {
@@ -123,6 +125,7 @@ func (n *desktopIntegration) run(win *mygo.Window) {
 		// Finder, sidebar, and save actions must not restore an obsolete watch.
 		n.w.mu.Lock()
 		doc := *n.w.docs[n.w.current]
+		folders := append([]string(nil), n.w.folders...)
 		n.w.mu.Unlock()
 		n.mu.Lock()
 		edited, delay := n.edited.decision(time.Now(), doc.Conflict, n.failed[doc.ID] || doc.saveFailed())
@@ -144,6 +147,7 @@ func (n *desktopIntegration) run(win *mygo.Window) {
 		if err := watch.retarget(n.ctx, doc.ID, doc.Path); err != nil {
 			log.Printf("无法监听文稿：%v", err) // i18n-ignore: diagnostic log, not interface text
 		}
+		folderWatch.sync(n.ctx, folders)
 		if doc.ID != lastID || doc.Path != lastPath {
 			win.SetRepresentedFile(doc.Path)
 			lastID, lastPath = doc.ID, doc.Path

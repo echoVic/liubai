@@ -85,6 +85,7 @@ func (w *Workspace) searchSnapshot() []Document {
 			ID: d.ID, Title: d.Title, CustomTitle: d.CustomTitle,
 			GeneratedTitleSuffix: d.GeneratedTitleSuffix, Path: d.Path,
 			Updated: d.Updated, Revision: d.Revision, Content: d.Content, Excerpt: d.Excerpt,
+			Pinned: d.Pinned,
 		})
 	}
 	return docs

@@ -34,11 +34,12 @@ type Appearance struct {
 	FontSize   int    `json:"fontSize,omitempty"`
 	LineWidth  string `json:"lineWidth,omitempty"`
 	// FollowSystem mirrors auto == "system" for versions before auto.
-	FollowSystem  bool   `json:"followSystem"`
-	Layout        string `json:"layout"`
-	Source        bool   `json:"source"`
-	SidebarDocked bool   `json:"sidebarDocked"`
-	OutlineHidden bool   `json:"outlineHidden"`
+	FollowSystem    bool   `json:"followSystem"`
+	Layout          string `json:"layout"`
+	Source          bool   `json:"source"`
+	SidebarDocked   bool   `json:"sidebarDocked"`
+	OutlineHidden   bool   `json:"outlineHidden"`
+	TypewriterFocus *bool  `json:"typewriterFocus,omitempty"`
 }
 type Position struct {
 	Anchor int     `json:"anchor"`
@@ -69,6 +70,7 @@ type Document struct {
 	Conflict             bool              `json:"conflict"`
 	Status               string            `json:"status"`
 	StatusCode           string            `json:"statusCode"`
+	Pinned               bool              `json:"pinned,omitempty"`
 	ImageAliases         map[string]string `json:"imageAliases,omitempty"`
 }
 type Summary struct {
@@ -79,6 +81,7 @@ type Summary struct {
 	Excerpt string   `json:"excerpt"`
 	Tags    []string `json:"tags,omitempty"`
 	Warning string   `json:"warning,omitempty"`
+	Pinned  bool     `json:"pinned,omitempty"`
 }
 type DocStatus struct {
 	ID         string `json:"id"`
@@ -104,6 +107,7 @@ type index struct {
 	Version          int              `json:"version"`
 	Current          string           `json:"current"`
 	Appearance       Appearance       `json:"appearance"`
+	Folders          []string         `json:"folders,omitempty"`
 }
 type Edit struct {
 	RecoverySequence uint64   `json:"recoverySequence,omitempty"`
@@ -125,6 +129,7 @@ type Workspace struct {
 	notices          []localeMessage
 	localePreference string
 	quarantineDir    string
+	folders          []string
 }
 
 func uid() string {
@@ -289,6 +294,7 @@ func openWorkspace(root string) (*Workspace, error) {
 				normalizeAppearance(&x.Appearance)
 				w.appearance = x.Appearance
 			}
+			w.folders = normalizeFolderList(x.Folders)
 		}
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return nil, err
@@ -366,6 +372,24 @@ func (w *Workspace) purgeTrash() error {
 			if err := os.RemoveAll(filepath.Join(dir, entry.Name())); err != nil {
 				return err
 			}
+		} else if entry.Name() == "assets" && entry.IsDir() {
+			subDir := filepath.Join(dir, "assets")
+			subEntries, err := os.ReadDir(subDir)
+			if err != nil {
+				return err
+			}
+			for _, sub := range subEntries {
+				info, err := sub.Info()
+				if err != nil {
+					return err
+				}
+				if info.ModTime().Before(cutoff) {
+					if err := os.RemoveAll(filepath.Join(subDir, sub.Name())); err != nil {
+						return err
+					}
+				}
+			}
+			_ = os.Remove(subDir)
 		}
 	}
 	return nil
@@ -454,9 +478,14 @@ func (w *Workspace) restoreIndex(b []byte) {
 		Current          json.RawMessage            `json:"current"`
 		LocalePreference json.RawMessage            `json:"localePreference"`
 		Appearance       map[string]json.RawMessage `json:"appearance"`
+		Folders          json.RawMessage            `json:"folders"`
 	}
 	_ = json.Unmarshal(b, &x)
 	_ = json.Unmarshal(x.Current, &w.current)
+	var folders []string
+	if json.Unmarshal(x.Folders, &folders) == nil {
+		w.folders = normalizeFolderList(folders)
+	}
 	var locale string
 	if json.Unmarshal(x.LocalePreference, &locale) == nil && knownLocale(locale) {
 		w.localePreference = locale
@@ -493,6 +522,10 @@ func (w *Workspace) restoreIndex(b []byte) {
 	for name, field := range map[string]*bool{"followSystem": &p.FollowSystem, "source": &p.Source, "sidebarDocked": &p.SidebarDocked, "outlineHidden": &p.OutlineHidden} {
 		_ = json.Unmarshal(x.Appearance[name], field)
 	}
+	var typewriter bool
+	if json.Unmarshal(x.Appearance["typewriterFocus"], &typewriter) == nil {
+		p.TypewriterFocus = &typewriter
+	}
 	normalizeAppearance(p)
 }
 func safeID(s string) bool {
@@ -503,7 +536,7 @@ func safeID(s string) bool {
 	return err == nil
 }
 func (w *Workspace) saveIndex() error {
-	b, err := json.Marshal(index{Version: 1, Current: w.current, LocalePreference: w.localePreference, Appearance: w.appearance, Capture: &w.capture})
+	b, err := json.Marshal(index{Version: 1, Current: w.current, LocalePreference: w.localePreference, Appearance: w.appearance, Capture: &w.capture, Folders: w.folders})
 	if err != nil {
 		return err
 	}
@@ -606,6 +639,9 @@ func (w *Workspace) snapshot() WorkspaceState {
 	}
 	// Equal times fall back to the ID, as in latest(), so the list keeps one order.
 	sort.Slice(list, func(i, j int) bool {
+		if list[i].Pinned != list[j].Pinned {
+			return list[i].Pinned
+		}
 		return list[i].Updated > list[j].Updated || list[i].Updated == list[j].Updated && list[i].ID < list[j].ID
 	})
 	return WorkspaceState{GeneratedTitleSuffixes: generatedTitleSuffixes, GeneratedTitles: generatedTitles, Current: *w.docs[w.current], Recent: list, Appearance: w.appearance, Capture: w.capture}
@@ -642,6 +678,48 @@ func (w *Workspace) New() (WorkspaceState, error) {
 		return WorkspaceState{}, err
 	}
 	return w.activate(d)
+}
+
+func (w *Workspace) NewWithTitle(title string) (WorkspaceState, error) {
+	title = strings.TrimSpace(title)
+	if title == "" {
+		return WorkspaceState{}, messageError("bNameRequired", nil)
+	}
+	if !utf8.ValidString(title) || utf8.RuneCountInString(title) > 256 || strings.ContainsAny(title, "\r\n\x00") {
+		return WorkspaceState{}, messageError("bWikiInvalidName", nil)
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	d, err := w.newLocked("# " + title + "\n\n")
+	if err != nil {
+		return WorkspaceState{}, err
+	}
+	d.Title = title
+	d.CustomTitle = true
+	if err := w.persist(d); err != nil {
+		w.discard(d)
+		return WorkspaceState{}, err
+	}
+	return w.activate(d)
+}
+
+func (w *Workspace) SetPinned(id string, pinned bool) (WorkspaceState, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	d := w.docs[id]
+	if d == nil {
+		return WorkspaceState{}, messageError("bDocumentMissing", nil)
+	}
+	if d.Pinned == pinned {
+		return w.snapshot(), nil
+	}
+	old := d.Pinned
+	d.Pinned = pinned
+	if err := w.persist(d); err != nil {
+		d.Pinned = old
+		return w.snapshot(), err
+	}
+	return w.snapshot(), nil
 }
 func (w *Workspace) Delete(id string) (WorkspaceState, error) {
 	w.mu.Lock()

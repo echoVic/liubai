@@ -604,3 +604,53 @@ func TestDeliveryTitleIsLocalized(t *testing.T) {
 		t.Fatalf("title %q, want %q", got, want)
 	}
 }
+
+func TestSetPinnedOrdersFirstWithoutBumpingUpdatedAndPersists(t *testing.T) {
+	w := workspace(t)
+	first := edit(t, w, "# 第一篇\n")
+	second, err := w.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = w.Update(Edit{ID: second.Current.ID, Revision: second.Current.Revision, Content: "# 第二篇\n"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	beforeUpdated := first.Updated
+	beforeRev := first.Revision
+
+	st, err := w.SetPinned(first.ID, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(st.Recent) < 2 || st.Recent[0].ID != first.ID || !st.Recent[0].Pinned {
+		t.Fatalf("pinned doc not first: %+v", st.Recent)
+	}
+	if w.docs[first.ID].Updated != beforeUpdated || w.docs[first.ID].Revision != beforeRev {
+		t.Fatal("SetPinned changed Updated or Revision")
+	}
+
+	reopened, err := openWorkspace(w.root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := reopened.State().Recent; got[0].ID != first.ID || !got[0].Pinned {
+		t.Fatalf("pinned state lost after reopen: %+v", got)
+	}
+}
+
+func TestNewWithTitleCreatesDraftAndValidates(t *testing.T) {
+	w := workspace(t)
+	st, err := w.NewWithTitle("双向链接目标")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.Current.Title != "双向链接目标" || !st.Current.CustomTitle || st.Current.Content != "# 双向链接目标\n\n" {
+		t.Fatalf("NewWithTitle = %+v", st.Current)
+	}
+	for _, bad := range []string{"", "   ", "a\nb"} {
+		if _, err := w.NewWithTitle(bad); err == nil {
+			t.Fatalf("accepted invalid title %q", bad)
+		}
+	}
+}

@@ -8313,3 +8313,517 @@ func FWikiMissing(title string) string { return In(i18n.Locale()).FWikiMissing(t
 func (msgs Messages) FWikiMissing(title string) string {
 	return Catalog.Format(msgs.locale, "fWikiMissing", map[string]any{"title": title})
 }
+
+// FWikiSuggestions says "引用文稿建议"
+// in the language the app shows.
+func FWikiSuggestions() string { return In(i18n.Locale()).FWikiSuggestions() }
+
+// FWikiSuggestions says "引用文稿建议"
+// in the language of msgs.
+func (msgs Messages) FWikiSuggestions() string {
+	return Catalog.Format(msgs.locale, "fWikiSuggestions", nil)
+}
+
+// FWikiCreateDraft says "新建此草稿"
+// in the language the app shows.
+func FWikiCreateDraft() string { return In(i18n.Locale()).FWikiCreateDraft() }
+
+// FWikiCreateDraft says "新建此草稿"
+// in the language of msgs.
+func (msgs Messages) FWikiCreateDraft() string {
+	return Catalog.Format(msgs.locale, "fWikiCreateDraft", nil)
+}
+
+// FWikiCreated says "已新建文稿「{title}」"
+// in the language the app shows.
+func FWikiCreated(title string) string { return In(i18n.Locale()).FWikiCreated(title) }
+
+// FWikiCreated says "已新建文稿「{title}」"
+// in the language of msgs.
+func (msgs Messages) FWikiCreated(title string) string {
+	return Catalog.Format(msgs.locale, "fWikiCreated", map[string]any{"title": title})
+}
+
+// FNoMatchingDocuments says "没有匹配的文稿。"
+// in the language the app shows.
+func FNoMatchingDocuments() string { return In(i18n.Locale()).FNoMatchingDocuments() }
+
+// FNoMatchingDocuments says "没有匹配的文稿。"
+// in the language of msgs.
+func (msgs Messages) FNoMatchingDocuments() string {
+	return Catalog.Format(msgs.locale, "fNoMatchingDocuments", nil)
+}
+
+// FQuickSwitch says "快速切换文稿…"
+// in the language the app shows.
+func FQuickSwitch() string { return In(i18n.Locale()).FQuickSwitch() }
+
+// FQuickSwitch says "快速切换文稿…"
+// in the language of msgs.
+func (msgs Messages) FQuickSwitch() string {
+	return Catalog.Format(msgs.locale, "fQuickSwitch", nil)
+}
+
+// FQuickSwitchPlaceholder says "输入标题或路径跳转文稿…"
+// in the language the app shows.
+func FQuickSwitchPlaceholder() string { return In(i18n.Locale()).FQuickSwitchPlaceholder() }
+
+// FQuickSwitchPlaceholder says "输入标题或路径跳转文稿…"
+// in the language of msgs.
+func (msgs Messages) FQuickSwitchPlaceholder() string {
+	return Catalog.Format(msgs.locale, "fQuickSwitchPlaceholder", nil)
+}
+
+// FFolderFile says "文件夹文稿"
+// in the language the app shows.
+func FFolderFile() string { return In(i18n.Locale()).FFolderFile() }
+
+// FFolderFile says "文件夹文稿"
+// in the language of msgs.
+func (msgs Messages) FFolderFile() string {
+	return Catalog.Format(msgs.locale, "fFolderFile", nil)
+}
+
+// FPinDocument says "置顶文稿"
+// in the language the app shows.
+func FPinDocument() string { return In(i18n.Locale()).FPinDocument() }
+
+// FPinDocument says "置顶文稿"
+// in the language of msgs.
+func (msgs Messages) FPinDocument() string {
+	return Catalog.Format(msgs.locale, "fPinDocument", nil)
+}
+
+// FUnpinDocument says "取消置顶"
+// in the language the app shows.
+func FUnpinDocument() string { return In(i18n.Locale()).FUnpinDocument() }
+
+// FUnpinDocument says "取消置顶"
+// in the language of msgs.
+func (msgs Messages) FUnpinDocument() string {
+	return Catalog.Format(msgs.locale, "fUnpinDocument", nil)
+}
+
+// FPinned says "已置顶"
+// in the language the app shows.
+func FPinned() string { return In(i18n.Locale()).FPinned() }
+
+// FPinned says "已置顶"
+// in the language of msgs.
+func (msgs Messages) FPinned() string {
+	return Catalog.Format(msgs.locale, "fPinned", nil)
+}
+
+// BDraftHasNoFile says "草稿还没有保存为本地文件。"
+// in the language the app shows.
+func BDraftHasNoFile() string { return In(i18n.Locale()).BDraftHasNoFile() }
+
+// BDraftHasNoFile says "草稿还没有保存为本地文件。"
+// in the language of msgs.
+func (msgs Messages) BDraftHasNoFile() string {
+	return Catalog.Format(msgs.locale, "bDraftHasNoFile", nil)
+}
+
+// FManageTags says "管理标签…"
+// in the language the app shows.
+func FManageTags() string { return In(i18n.Locale()).FManageTags() }
+
+// FManageTags says "管理标签…"
+// in the language of msgs.
+func (msgs Messages) FManageTags() string {
+	return Catalog.Format(msgs.locale, "fManageTags", nil)
+}
+
+// FManageTagsTitle says "管理标签"
+// in the language the app shows.
+func FManageTagsTitle() string { return In(i18n.Locale()).FManageTagsTitle() }
+
+// FManageTagsTitle says "管理标签"
+// in the language of msgs.
+func (msgs Messages) FManageTagsTitle() string {
+	return Catalog.Format(msgs.locale, "fManageTagsTitle", nil)
+}
+
+// FAddTagPlaceholder says "输入标签后按回车添加…"
+// in the language the app shows.
+func FAddTagPlaceholder() string { return In(i18n.Locale()).FAddTagPlaceholder() }
+
+// FAddTagPlaceholder says "输入标签后按回车添加…"
+// in the language of msgs.
+func (msgs Messages) FAddTagPlaceholder() string {
+	return Catalog.Format(msgs.locale, "fAddTagPlaceholder", nil)
+}
+
+// FExistingTags says "已有标签"
+// in the language the app shows.
+func FExistingTags() string { return In(i18n.Locale()).FExistingTags() }
+
+// FExistingTags says "已有标签"
+// in the language of msgs.
+func (msgs Messages) FExistingTags() string {
+	return Catalog.Format(msgs.locale, "fExistingTags", nil)
+}
+
+// FSaveTags says "保存标签"
+// in the language the app shows.
+func FSaveTags() string { return In(i18n.Locale()).FSaveTags() }
+
+// FSaveTags says "保存标签"
+// in the language of msgs.
+func (msgs Messages) FSaveTags() string {
+	return Catalog.Format(msgs.locale, "fSaveTags", nil)
+}
+
+// FRemoveTag says "移除标签「{tag}」"
+// in the language the app shows.
+func FRemoveTag(tag string) string { return In(i18n.Locale()).FRemoveTag(tag) }
+
+// FRemoveTag says "移除标签「{tag}」"
+// in the language of msgs.
+func (msgs Messages) FRemoveTag(tag string) string {
+	return Catalog.Format(msgs.locale, "fRemoveTag", map[string]any{"tag": tag})
+}
+
+// FTagsSaved says "标签已更新"
+// in the language the app shows.
+func FTagsSaved() string { return In(i18n.Locale()).FTagsSaved() }
+
+// FTagsSaved says "标签已更新"
+// in the language of msgs.
+func (msgs Messages) FTagsSaved() string {
+	return Catalog.Format(msgs.locale, "fTagsSaved", nil)
+}
+
+// FNoTagsYet says "还没有标签。"
+// in the language the app shows.
+func FNoTagsYet() string { return In(i18n.Locale()).FNoTagsYet() }
+
+// FNoTagsYet says "还没有标签。"
+// in the language of msgs.
+func (msgs Messages) FNoTagsYet() string {
+	return Catalog.Format(msgs.locale, "fNoTagsYet", nil)
+}
+
+// BOpenFolder says "打开文件夹"
+// in the language the app shows.
+func BOpenFolder() string { return In(i18n.Locale()).BOpenFolder() }
+
+// BOpenFolder says "打开文件夹"
+// in the language of msgs.
+func (msgs Messages) BOpenFolder() string {
+	return Catalog.Format(msgs.locale, "bOpenFolder", nil)
+}
+
+// BMenuOpenFolder says "打开文件夹…"
+// in the language the app shows.
+func BMenuOpenFolder() string { return In(i18n.Locale()).BMenuOpenFolder() }
+
+// BMenuOpenFolder says "打开文件夹…"
+// in the language of msgs.
+func (msgs Messages) BMenuOpenFolder() string {
+	return Catalog.Format(msgs.locale, "bMenuOpenFolder", nil)
+}
+
+// BMenuQuickSwitch says "快速切换文稿…"
+// in the language the app shows.
+func BMenuQuickSwitch() string { return In(i18n.Locale()).BMenuQuickSwitch() }
+
+// BMenuQuickSwitch says "快速切换文稿…"
+// in the language of msgs.
+func (msgs Messages) BMenuQuickSwitch() string {
+	return Catalog.Format(msgs.locale, "bMenuQuickSwitch", nil)
+}
+
+// FOpenFolder says "打开文件夹…"
+// in the language the app shows.
+func FOpenFolder() string { return In(i18n.Locale()).FOpenFolder() }
+
+// FOpenFolder says "打开文件夹…"
+// in the language of msgs.
+func (msgs Messages) FOpenFolder() string {
+	return Catalog.Format(msgs.locale, "fOpenFolder", nil)
+}
+
+// FFolders says "文件夹"
+// in the language the app shows.
+func FFolders() string { return In(i18n.Locale()).FFolders() }
+
+// FFolders says "文件夹"
+// in the language of msgs.
+func (msgs Messages) FFolders() string {
+	return Catalog.Format(msgs.locale, "fFolders", nil)
+}
+
+// FRemoveFolder says "从侧栏移除文件夹"
+// in the language the app shows.
+func FRemoveFolder() string { return In(i18n.Locale()).FRemoveFolder() }
+
+// FRemoveFolder says "从侧栏移除文件夹"
+// in the language of msgs.
+func (msgs Messages) FRemoveFolder() string {
+	return Catalog.Format(msgs.locale, "fRemoveFolder", nil)
+}
+
+// FNewFileInFolder says "在文件夹中新建文稿"
+// in the language the app shows.
+func FNewFileInFolder() string { return In(i18n.Locale()).FNewFileInFolder() }
+
+// FNewFileInFolder says "在文件夹中新建文稿"
+// in the language of msgs.
+func (msgs Messages) FNewFileInFolder() string {
+	return Catalog.Format(msgs.locale, "fNewFileInFolder", nil)
+}
+
+// FNewFilePlaceholder says "输入文件名（默认 .md）"
+// in the language the app shows.
+func FNewFilePlaceholder() string { return In(i18n.Locale()).FNewFilePlaceholder() }
+
+// FNewFilePlaceholder says "输入文件名（默认 .md）"
+// in the language of msgs.
+func (msgs Messages) FNewFilePlaceholder() string {
+	return Catalog.Format(msgs.locale, "fNewFilePlaceholder", nil)
+}
+
+// FCreateFile says "新建"
+// in the language the app shows.
+func FCreateFile() string { return In(i18n.Locale()).FCreateFile() }
+
+// FCreateFile says "新建"
+// in the language of msgs.
+func (msgs Messages) FCreateFile() string {
+	return Catalog.Format(msgs.locale, "fCreateFile", nil)
+}
+
+// FFolderMissing says "文件夹已不在原位置。"
+// in the language the app shows.
+func FFolderMissing() string { return In(i18n.Locale()).FFolderMissing() }
+
+// FFolderMissing says "文件夹已不在原位置。"
+// in the language of msgs.
+func (msgs Messages) FFolderMissing() string {
+	return Catalog.Format(msgs.locale, "fFolderMissing", nil)
+}
+
+// FFolderTruncated says "仅显示前 2000 项。"
+// in the language the app shows.
+func FFolderTruncated() string { return In(i18n.Locale()).FFolderTruncated() }
+
+// FFolderTruncated says "仅显示前 2000 项。"
+// in the language of msgs.
+func (msgs Messages) FFolderTruncated() string {
+	return Catalog.Format(msgs.locale, "fFolderTruncated", nil)
+}
+
+// FFolderEmpty says "此文件夹内没有 Markdown 文稿。"
+// in the language the app shows.
+func FFolderEmpty() string { return In(i18n.Locale()).FFolderEmpty() }
+
+// FFolderEmpty says "此文件夹内没有 Markdown 文稿。"
+// in the language of msgs.
+func (msgs Messages) FFolderEmpty() string {
+	return Catalog.Format(msgs.locale, "fFolderEmpty", nil)
+}
+
+// FFolderOpened says "已在侧栏显示文件夹"
+// in the language the app shows.
+func FFolderOpened() string { return In(i18n.Locale()).FFolderOpened() }
+
+// FFolderOpened says "已在侧栏显示文件夹"
+// in the language of msgs.
+func (msgs Messages) FFolderOpened() string {
+	return Catalog.Format(msgs.locale, "fFolderOpened", nil)
+}
+
+// FFolderRemoved says "已从侧栏移除文件夹，磁盘文件未受影响"
+// in the language the app shows.
+func FFolderRemoved() string { return In(i18n.Locale()).FFolderRemoved() }
+
+// FFolderRemoved says "已从侧栏移除文件夹，磁盘文件未受影响"
+// in the language of msgs.
+func (msgs Messages) FFolderRemoved() string {
+	return Catalog.Format(msgs.locale, "fFolderRemoved", nil)
+}
+
+// BFolderNotFound says "文件夹不存在或无法打开。"
+// in the language the app shows.
+func BFolderNotFound() string { return In(i18n.Locale()).BFolderNotFound() }
+
+// BFolderNotFound says "文件夹不存在或无法打开。"
+// in the language of msgs.
+func (msgs Messages) BFolderNotFound() string {
+	return Catalog.Format(msgs.locale, "bFolderNotFound", nil)
+}
+
+// BFolderPathOutside says "只能打开已添加文件夹内的文稿。"
+// in the language the app shows.
+func BFolderPathOutside() string { return In(i18n.Locale()).BFolderPathOutside() }
+
+// BFolderPathOutside says "只能打开已添加文件夹内的文稿。"
+// in the language of msgs.
+func (msgs Messages) BFolderPathOutside() string {
+	return Catalog.Format(msgs.locale, "bFolderPathOutside", nil)
+}
+
+// BFileAlreadyExists says "同名文件已存在。"
+// in the language the app shows.
+func BFileAlreadyExists() string { return In(i18n.Locale()).BFileAlreadyExists() }
+
+// BFileAlreadyExists says "同名文件已存在。"
+// in the language of msgs.
+func (msgs Messages) BFileAlreadyExists() string {
+	return Catalog.Format(msgs.locale, "bFileAlreadyExists", nil)
+}
+
+// BInvalidFilename says "文件名无效，不能包含斜杠或控制字符。"
+// in the language the app shows.
+func BInvalidFilename() string { return In(i18n.Locale()).BInvalidFilename() }
+
+// BInvalidFilename says "文件名无效，不能包含斜杠或控制字符。"
+// in the language of msgs.
+func (msgs Messages) BInvalidFilename() string {
+	return Catalog.Format(msgs.locale, "bInvalidFilename", nil)
+}
+
+// BDesktopOnly says "此操作仅在桌面版可用。"
+// in the language the app shows.
+func BDesktopOnly() string { return In(i18n.Locale()).BDesktopOnly() }
+
+// BDesktopOnly says "此操作仅在桌面版可用。"
+// in the language of msgs.
+func (msgs Messages) BDesktopOnly() string {
+	return Catalog.Format(msgs.locale, "bDesktopOnly", nil)
+}
+
+// FTypewriterFocus says "专注模式打字机居中"
+// in the language the app shows.
+func FTypewriterFocus() string { return In(i18n.Locale()).FTypewriterFocus() }
+
+// FTypewriterFocus says "专注模式打字机居中"
+// in the language of msgs.
+func (msgs Messages) FTypewriterFocus() string {
+	return Catalog.Format(msgs.locale, "fTypewriterFocus", nil)
+}
+
+// FTypewriterFocusOn says "已开启专注模式打字机居中"
+// in the language the app shows.
+func FTypewriterFocusOn() string { return In(i18n.Locale()).FTypewriterFocusOn() }
+
+// FTypewriterFocusOn says "已开启专注模式打字机居中"
+// in the language of msgs.
+func (msgs Messages) FTypewriterFocusOn() string {
+	return Catalog.Format(msgs.locale, "fTypewriterFocusOn", nil)
+}
+
+// FTypewriterFocusOff says "已关闭专注模式打字机居中"
+// in the language the app shows.
+func FTypewriterFocusOff() string { return In(i18n.Locale()).FTypewriterFocusOff() }
+
+// FTypewriterFocusOff says "已关闭专注模式打字机居中"
+// in the language of msgs.
+func (msgs Messages) FTypewriterFocusOff() string {
+	return Catalog.Format(msgs.locale, "fTypewriterFocusOff", nil)
+}
+
+// FAddCjkSpacing says "中英文间加空格"
+// in the language the app shows.
+func FAddCjkSpacing() string { return In(i18n.Locale()).FAddCjkSpacing() }
+
+// FAddCjkSpacing says "中英文间加空格"
+// in the language of msgs.
+func (msgs Messages) FAddCjkSpacing() string {
+	return Catalog.Format(msgs.locale, "fAddCjkSpacing", nil)
+}
+
+// FCjkSpacingApplied says "已在 {count} 处添加中英文空格"
+// in the language the app shows.
+func FCjkSpacingApplied(count int) string { return In(i18n.Locale()).FCjkSpacingApplied(count) }
+
+// FCjkSpacingApplied says "已在 {count} 处添加中英文空格"
+// in the language of msgs.
+func (msgs Messages) FCjkSpacingApplied(count int) string {
+	return Catalog.Format(msgs.locale, "fCjkSpacingApplied", map[string]any{"count": count})
+}
+
+// FCjkSpacingNoChange says "没有需要添加中英文空格的地方"
+// in the language the app shows.
+func FCjkSpacingNoChange() string { return In(i18n.Locale()).FCjkSpacingNoChange() }
+
+// FCjkSpacingNoChange says "没有需要添加中英文空格的地方"
+// in the language of msgs.
+func (msgs Messages) FCjkSpacingNoChange() string {
+	return Catalog.Format(msgs.locale, "fCjkSpacingNoChange", nil)
+}
+
+// FCleanUnusedImages says "清理未引用的本地图片…"
+// in the language the app shows.
+func FCleanUnusedImages() string { return In(i18n.Locale()).FCleanUnusedImages() }
+
+// FCleanUnusedImages says "清理未引用的本地图片…"
+// in the language of msgs.
+func (msgs Messages) FCleanUnusedImages() string {
+	return Catalog.Format(msgs.locale, "fCleanUnusedImages", nil)
+}
+
+// FCleanUnusedImagesTitle says "清理未引用的本地图片"
+// in the language the app shows.
+func FCleanUnusedImagesTitle() string { return In(i18n.Locale()).FCleanUnusedImagesTitle() }
+
+// FCleanUnusedImagesTitle says "清理未引用的本地图片"
+// in the language of msgs.
+func (msgs Messages) FCleanUnusedImagesTitle() string {
+	return Catalog.Format(msgs.locale, "fCleanUnusedImagesTitle", nil)
+}
+
+// FCleanUnusedImagesSummary says "共 {count} 张未引用图片（{size}）"
+// in the language the app shows.
+func FCleanUnusedImagesSummary(count int, size string) string {
+	return In(i18n.Locale()).FCleanUnusedImagesSummary(count, size)
+}
+
+// FCleanUnusedImagesSummary says "共 {count} 张未引用图片（{size}）"
+// in the language of msgs.
+func (msgs Messages) FCleanUnusedImagesSummary(count int, size string) string {
+	return Catalog.Format(msgs.locale, "fCleanUnusedImagesSummary", map[string]any{"count": count, "size": size})
+}
+
+// FCleanUnusedImagesNote says "这些图片当前未被正文引用，将移至应用废纸篓目录并保留 30 天，不会永久删除。"
+// in the language the app shows.
+func FCleanUnusedImagesNote() string { return In(i18n.Locale()).FCleanUnusedImagesNote() }
+
+// FCleanUnusedImagesNote says "这些图片当前未被正文引用，将移至应用废纸篓目录并保留 30 天，不会永久删除。"
+// in the language of msgs.
+func (msgs Messages) FCleanUnusedImagesNote() string {
+	return Catalog.Format(msgs.locale, "fCleanUnusedImagesNote", nil)
+}
+
+// FMoveToTrash says "移至废纸篓"
+// in the language the app shows.
+func FMoveToTrash() string { return In(i18n.Locale()).FMoveToTrash() }
+
+// FMoveToTrash says "移至废纸篓"
+// in the language of msgs.
+func (msgs Messages) FMoveToTrash() string {
+	return Catalog.Format(msgs.locale, "fMoveToTrash", nil)
+}
+
+// FNoUnusedImages says "当前文稿没有未引用的本地图片"
+// in the language the app shows.
+func FNoUnusedImages() string { return In(i18n.Locale()).FNoUnusedImages() }
+
+// FNoUnusedImages says "当前文稿没有未引用的本地图片"
+// in the language of msgs.
+func (msgs Messages) FNoUnusedImages() string {
+	return Catalog.Format(msgs.locale, "fNoUnusedImages", nil)
+}
+
+// FCleanedUnusedImages says "已将 {count} 张图片移至废纸篓（释放 {size}）"
+// in the language the app shows.
+func FCleanedUnusedImages(count int, size string) string {
+	return In(i18n.Locale()).FCleanedUnusedImages(count, size)
+}
+
+// FCleanedUnusedImages says "已将 {count} 张图片移至废纸篓（释放 {size}）"
+// in the language of msgs.
+func (msgs Messages) FCleanedUnusedImages(count int, size string) string {
+	return Catalog.Format(msgs.locale, "fCleanedUnusedImages", map[string]any{"count": count, "size": size})
+}

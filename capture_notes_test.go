@@ -284,3 +284,51 @@ func TestCaptureTagsKeepAmpersandsAndAngleBrackets(t *testing.T) {
 		t.Fatalf("tags were escaped in the Markdown: %q", content)
 	}
 }
+
+func TestSetTagsAddReplaceRemoveAndGuards(t *testing.T) {
+	w := workspace(t)
+	d := edit(t, w, "正文第一行\n")
+
+	// Add tags to document without front matter.
+	r1, err := w.SetTags(d.ID, d.Revision, []string{"工作", "#随笔", "工作"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r1.Document.Content != "---\ntags: [\"工作\",\"随笔\"]\n---\n\n正文第一行\n" || !reflect.DeepEqual(r1.Summary.Tags, []string{"工作", "随笔"}) {
+		t.Fatalf("add tags = %+v", r1)
+	}
+
+	// Replace tags.
+	r2, err := w.SetTags(d.ID, r1.Document.Revision, []string{"阅读"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r2.Document.Content != "---\ntags: [\"阅读\"]\n---\n\n正文第一行\n" || !reflect.DeepEqual(r2.Summary.Tags, []string{"阅读"}) {
+		t.Fatalf("replace tags = %+v", r2)
+	}
+
+	// Remove all tags when tags was the only property -> removes front matter cleanly.
+	r3, err := w.SetTags(d.ID, r2.Document.Revision, []string{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r3.Document.Content != "正文第一行\n" || len(r3.Summary.Tags) != 0 {
+		t.Fatalf("remove sole tags = %+v", r3)
+	}
+
+	// Remove tags when other front matter keys & comments exist -> keeps them verbatim.
+	d2 := edit(t, w, "---\ntitle: 文档\ntags: [a, b]\n# 保留注释\nauthor: alice\n---\n\n正文\n")
+	r4, err := w.SetTags(d2.ID, d2.Revision, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "---\ntitle: 文档\n# 保留注释\nauthor: alice\n---\n\n正文\n"
+	if r4.Document.Content != want {
+		t.Fatalf("remove tags keep properties = %q, want %q", r4.Document.Content, want)
+	}
+
+	// Stale revision rejected.
+	if _, err := w.SetTags(d2.ID, d2.Revision, []string{"x"}); err == nil {
+		t.Fatal("stale revision accepted")
+	}
+}

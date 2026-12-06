@@ -1,10 +1,7 @@
 package main
 
 import (
-	"strings"
 	"time"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/egoist/mygo/i18n"
 )
@@ -108,20 +105,6 @@ func agentPick(docs []Document, ids []string) []Document {
 	return picked
 }
 
-// agentFilterArgs checks and cleans a query and a tag the way FilterDocuments
-// does, so that the same input is refused for the same reason.
-func agentFilterArgs(query, tag string) (string, string, error) {
-	query, err := normalizeSearchQuery(query)
-	if err != nil {
-		return "", "", err
-	}
-	tag = strings.TrimSpace(tag)
-	if !utf8.ValidString(tag) || utf8.RuneCountInString(tag) > 80 || strings.ContainsFunc(tag, unicode.IsControl) {
-		return "", "", messageError("bFilterInvalidTag", nil)
-	}
-	return query, tag, nil
-}
-
 // AgentList lists documents, newest first, optionally only those with a tag.
 // It is a search without text.
 func (w *Workspace) AgentList(tag string, limit int, locale string) (AgentList, error) {
@@ -130,9 +113,14 @@ func (w *Workspace) AgentList(tag string, limit int, locale string) (AgentList, 
 
 // AgentSearch finds documents by the rules and in the order of FilterDocuments.
 func (w *Workspace) AgentSearch(query, tag string, limit int, locale string) (AgentList, error) {
-	query, tag, err := agentFilterArgs(query, tag)
+	empty := AgentList{Items: []AgentItem{}}
+	query, err := normalizeSearchQuery(query)
 	if err != nil {
-		return AgentList{Items: []AgentItem{}}, err
+		return empty, err
+	}
+	tag, err = normalizeFilterTag(tag)
+	if err != nil {
+		return empty, err
 	}
 	locale = agentLocale(locale)
 	docs := w.searchSnapshot()
@@ -178,9 +166,9 @@ func (w *Workspace) AgentBacklinks(id string, limit int, locale string) (AgentLi
 	return list, nil
 }
 
-// AgentResolve lists the documents that [[title]] links to: there may be none
-// or several.
-func (w *Workspace) AgentResolve(title, locale string) (AgentList, error) {
+// AgentResolve lists the documents that [[title]] links to, as many as limit
+// allows: there may be none or several.
+func (w *Workspace) AgentResolve(title string, limit int, locale string) (AgentList, error) {
 	name, ok := wikiName(title)
 	if !ok {
 		return AgentList{Items: []AgentItem{}}, messageError("bWikiInvalidName", nil)
@@ -192,7 +180,7 @@ func (w *Workspace) AgentResolve(title, locale string) (AgentList, error) {
 		}
 	}
 	wikiSortDocuments(found)
-	return agentListOf(found, len(found), agentMaxLimit, agentLocale(locale)), nil
+	return agentListOf(found, len(found), limit, agentLocale(locale)), nil
 }
 
 // AgentRead returns the document id as the workspace holds it: for an opened

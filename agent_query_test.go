@@ -180,9 +180,10 @@ func TestAgentListSortsAndFiltersByTag(t *testing.T) {
 }
 
 func TestAgentListCapsAtOneHundred(t *testing.T) {
+	// All of them have the same title, so [[Note]] resolves to every one.
 	docs := make([]Document, 130)
 	for i := range docs {
-		docs[i] = Document{ID: fmt.Sprintf("doc-%03d", i), Title: fmt.Sprintf("Note %d", i), CustomTitle: true, Content: "needle", Updated: int64(i + 1)}
+		docs[i] = Document{ID: fmt.Sprintf("doc-%03d", i), Title: "Note", CustomTitle: true, Content: "needle", Updated: int64(i + 1)}
 	}
 	w := searchMemoryWorkspace(docs...)
 	for _, tc := range []struct{ limit, items int }{{0, 20}, {-4, 20}, {1, 1}, {100, 100}, {101, 100}, {math.MaxInt, 100}} {
@@ -194,7 +195,11 @@ func TestAgentListCapsAtOneHundred(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for name, got := range map[string]AgentList{"list": list, "search": search} {
+		resolve, err := w.AgentResolve("Note", tc.limit, "en")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for name, got := range map[string]AgentList{"list": list, "search": search, "resolve": resolve} {
 			if len(got.Items) != tc.items || got.Total != 130 || !got.Truncated {
 				t.Errorf("%s with limit %d: %d items, total %d, truncated %v", name, tc.limit, len(got.Items), got.Total, got.Truncated)
 				continue
@@ -289,6 +294,8 @@ func TestAgentSearchMatchesSidebarFilter(t *testing.T) {
 		{strings.Repeat("长", 129), "", "bSearchQueryTooLong"},
 		{"\xff", "", "bSearchInvalidQuery"},
 		{"苹果", "a\tb", "bFilterInvalidTag"},
+		{"苹果", "a\u0085b", "bFilterInvalidTag"},
+		{"苹果", " \xff ", "bFilterInvalidTag"},
 		{"苹果", strings.Repeat("签", 81), "bFilterInvalidTag"},
 	} {
 		got, err := w.AgentSearch(tc.query, tc.tag, 0, "en")
@@ -337,7 +344,7 @@ func TestAgentBacklinksAndResolve(t *testing.T) {
 	if data := agentTestJSON(t, backlinks); strings.Contains(string(data), "status") {
 		t.Fatalf("a ready list has no status: %s", data)
 	}
-	resolved, err := w.AgentResolve("周报", "en")
+	resolved, err := w.AgentResolve("周报", 0, "en")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -381,17 +388,36 @@ func TestAgentBacklinksAndResolve(t *testing.T) {
 		}
 	}
 	for _, title := range []string{"周报", "  周报  ", "\u3000周报\u00a0"} {
-		resolved, err = w.AgentResolve(title, "en")
+		resolved, err = w.AgentResolve(title, 0, "en")
 		if err != nil || !reflect.DeepEqual(agentTestIDs(resolved), []string{c.ID, a.ID}) || resolved.Total != 2 || resolved.Truncated {
 			t.Fatalf("resolve %q = %+v (%v), want %s then %s", title, resolved, err, c.ID, a.ID)
 		}
 	}
-	if resolved, err = w.AgentResolve("没有这篇", "en"); err != nil || resolved.Items == nil || len(resolved.Items) != 0 || resolved.Total != 0 {
+	// Like the other lists, resolve shows as many as the limit allows and keeps its total.
+	e := agentTestDoc(t, w, "周报", "第三篇周报")
+	agentTestSetUpdated(t, w, e.ID, 5000)
+	for _, tc := range []struct {
+		limit int
+		ids   []string
+		cut   bool
+	}{
+		{0, []string{e.ID, c.ID, a.ID}, false},
+		{-1, []string{e.ID, c.ID, a.ID}, false},
+		{2, []string{e.ID, c.ID}, true},
+		{3, []string{e.ID, c.ID, a.ID}, false},
+		{1, []string{e.ID}, true},
+	} {
+		got, err := w.AgentResolve("周报", tc.limit, "en")
+		if err != nil || !reflect.DeepEqual(agentTestIDs(got), tc.ids) || got.Total != 3 || got.Truncated != tc.cut {
+			t.Fatalf("resolve with limit %d = %+v (%v), want %v of 3", tc.limit, got, err, tc.ids)
+		}
+	}
+	if resolved, err = w.AgentResolve("没有这篇", 0, "en"); err != nil || resolved.Items == nil || len(resolved.Items) != 0 || resolved.Total != 0 {
 		t.Fatalf("resolve of an unknown title = %+v (%v)", resolved, err)
 	}
 
 	for _, title := range []string{"a|b", "a[b", "", "  ", "a\nb"} {
-		got, err := w.AgentResolve(title, "en")
+		got, err := w.AgentResolve(title, 0, "en")
 		if agentTestErrorKey(err) != "bWikiInvalidName" || got.Items == nil {
 			t.Errorf("resolve %q: result %+v, error %v, want bWikiInvalidName", title, got, err)
 		}

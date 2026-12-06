@@ -146,6 +146,13 @@ func summaryOf(d *Document) Summary {
 	return s
 }
 
+// validTagName reports whether tag, once trimmed, can be a tag: valid UTF-8, at
+// most 80 characters and no control characters. The tags in documents and the
+// tag a filter asks for follow the same rule.
+func validTagName(tag string) bool {
+	return utf8.ValidString(tag) && utf8.RuneCountInString(tag) <= 80 && !strings.ContainsFunc(tag, unicode.IsControl)
+}
+
 func normalizeTags(tags []string) ([]string, error) {
 	result := []string{}
 	seen := map[string]bool{}
@@ -154,7 +161,7 @@ func normalizeTags(tags []string) ([]string, error) {
 		if tag == "" {
 			continue
 		}
-		if !utf8.ValidString(tag) || utf8.RuneCountInString(tag) > 80 || strings.ContainsFunc(tag, unicode.IsControl) {
+		if !validTagName(tag) {
 			return nil, messageError("bCaptureInvalidTags", nil)
 		}
 		if !seen[tag] {

@@ -4,8 +4,6 @@ import (
 	"slices"
 	"sort"
 	"strings"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/egoist/mygo/i18n"
 )
@@ -40,14 +38,24 @@ func (w *Workspace) FilterDocuments(request DocumentFilterRequest, locale string
 	if err != nil {
 		return empty, err
 	}
-	tag := strings.TrimSpace(request.Tag)
-	if !utf8.ValidString(tag) || utf8.RuneCountInString(tag) > 80 || strings.ContainsFunc(tag, unicode.IsControl) {
-		return empty, messageError("bFilterInvalidTag", nil)
+	tag, err := normalizeFilterTag(request.Tag)
+	if err != nil {
+		return empty, err
 	}
 	if locale == "" {
 		locale = i18n.Locale()
 	}
 	return filterDocuments(w.searchSnapshot(), query, tag, locale), nil
+}
+
+// normalizeFilterTag trims the tag a filter asks for and checks that it can be
+// a tag.
+func normalizeFilterTag(tag string) (string, error) {
+	tag = strings.TrimSpace(tag)
+	if !validTagName(tag) {
+		return "", messageError("bFilterInvalidTag", nil)
+	}
+	return tag, nil
 }
 
 func filterDocuments(docs []Document, query, tag, locale string) DocumentFilterResponse {

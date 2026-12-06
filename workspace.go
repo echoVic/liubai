@@ -411,21 +411,36 @@ func (w *Workspace) trash(d *Document) (string, error) {
 // untrash moves the draft and the pictures of document id back from
 // trash/<folder>, where trash put them, and removes the folder: it is named
 // to the second, so the document could not go to the trash again within that
-// second while the folder is there. moved says whether the draft is back; an
-// error that comes with it is about the pictures or the folder.
+// second while the folder is there. The pictures go first, and go back when
+// the draft cannot follow, so when moved is false the folder holds both as it
+// did; should the pictures not go back either, the error says so too, and
+// they are where the next untrash would put them. When moved is true, the
+// draft and the pictures are back, and an error only says the emptied folder
+// could not be removed.
 func (w *Workspace) untrash(folder, id string) (moved bool, err error) {
 	dir := filepath.Join(w.root, "trash", folder)
-	if err = renameFile(filepath.Join(dir, "draft.json"), filepath.Join(w.root, "drafts", id+".json")); err != nil {
-		return false, err
-	}
-	err = renameFile(filepath.Join(dir, "assets"), filepath.Join(w.root, "assets", id))
-	if errors.Is(err, os.ErrNotExist) {
+	pictures, assets := filepath.Join(dir, "assets"), filepath.Join(w.root, "assets", id)
+	// Looked for first, unlike in trash: without the assets folder, the move
+	// would fail as if there were no pictures.
+	_, err = os.Lstat(pictures)
+	hasPictures := err == nil
+	if hasPictures {
+		if err = os.MkdirAll(filepath.Dir(assets), 0700); err == nil {
+			err = renameFile(pictures, assets)
+		}
+	} else if errors.Is(err, os.ErrNotExist) {
 		err = nil
 	}
-	if err == nil {
-		err = os.Remove(dir)
+	if err != nil {
+		return false, err
 	}
-	return true, err
+	if err = renameFile(filepath.Join(dir, "draft.json"), filepath.Join(w.root, "drafts", id+".json")); err != nil {
+		if hasPictures {
+			err = errors.Join(err, renameFile(assets, pictures))
+		}
+		return false, err
+	}
+	return true, os.Remove(dir)
 }
 
 // discard removes a document that was never shown, with its pictures; unlike

@@ -140,8 +140,10 @@ func (w *Workspace) undoRevise(c agentChange, result *AgentResult, locale string
 }
 
 // undoDelete brings a document an agent deleted back from the trash, with its
-// pictures. One the trash no longer has is "missing"; an opened file comes
-// back to the sidebar even when it is no longer on disk ("file-missing").
+// pictures. One whose draft the trash no longer has is "missing". One that
+// cannot come back is an error, and stays in the trash with its pictures, to
+// be undone later. An opened file comes back to the sidebar even when it is no
+// longer on disk ("file-missing").
 func (w *Workspace) undoDelete(doc agentChangeDoc, result *AgentResult, locale string) (AgentUndoDoc, error) {
 	d, err := w.restoreTrashed(doc.Trash, doc.ID)
 	if d == nil {
@@ -150,8 +152,8 @@ func (w *Workspace) undoDelete(doc agentChangeDoc, result *AgentResult, locale s
 		}
 		return AgentUndoDoc{}, err
 	}
-	// An error that comes with the document is about its pictures or its
-	// folder in the trash: the document is back all the same.
+	// The only error that comes with the document is that its emptied folder
+	// in the trash could not be removed: the document is back all the same.
 	shown := documentIn(*d, locale)
 	result.Recent = append(result.Recent, summaryOf(&shown))
 	if d.Path != "" {
@@ -197,10 +199,11 @@ func (w *Workspace) undoRename(c agentChange, result *AgentResult, locale string
 
 // restoreTrashed brings the document id back from the folder in the trash
 // that deleteLocked moved it to, with its pictures, and lists it again. A
-// document that is listed already stays as it is. An error that comes with
-// the document is about its pictures or the folder; one that wraps
-// os.ErrNotExist says the trash no longer has the document. The caller holds
-// w.mu.
+// document that is listed already stays as it is. Without the document, an
+// error that wraps os.ErrNotExist says the trash no longer has its draft, and
+// any other says it could not come back: the folder then holds the draft and
+// the pictures as it did. The only error that comes with the document is that
+// the emptied folder could not be removed. The caller holds w.mu.
 func (w *Workspace) restoreTrashed(folder, id string) (*Document, error) {
 	if d := w.docs[id]; d != nil {
 		return d, nil
@@ -215,7 +218,7 @@ func (w *Workspace) restoreTrashed(folder, id string) (*Document, error) {
 	}
 	d := &Document{}
 	if json.Unmarshal(b, d) != nil || d.ID != id || len(d.Content) > maxDocument {
-		return nil, fmt.Errorf("trash folder %q holds no draft of %s: %w", folder, id, os.ErrNotExist)
+		return nil, fmt.Errorf("trash folder %q holds no draft of %s that can be read", folder, id)
 	}
 	moved, err := w.untrash(folder, id)
 	if !moved {

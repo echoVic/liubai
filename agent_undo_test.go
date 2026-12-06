@@ -56,6 +56,26 @@ func agentTestPicture(t *testing.T, w *Workspace, id string) (markdown, file str
 	return "![图](" + im.Destination + ")", filepath.Join(w.root, "assets", id, strings.TrimPrefix(im.Destination, "liubai-asset:"))
 }
 
+// agentTestTrashed has an agent delete a draft with a picture in it. It
+// returns the draft as it was, the file the picture had, the change, and the
+// folder in the trash that now holds both.
+func agentTestTrashed(t *testing.T, w *Workspace) (d Document, file, change, folder string) {
+	t.Helper()
+	d = agentTestDoc(t, w, "第二篇", "")
+	var picture string
+	picture, file = agentTestPicture(t, w, d.ID)
+	if _, err := w.Update(Edit{ID: d.ID, Revision: d.Revision, Content: "正文\n\n" + picture}); err != nil {
+		t.Fatal(err)
+	}
+	d = agentTestGet(t, w, d.ID)
+	change = agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "delete", Args: AgentArgs{ID: d.ID}}).Reply.Change
+	folder = filepath.Join(w.root, "trash", w.agentLog[len(w.agentLog)-1].Docs[0].Trash)
+	if _, err := os.Stat(file); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("the picture did not go to the trash: %v", err)
+	}
+	return d, file, change, folder
+}
+
 func TestUndoRestoresUntouchedDocuments(t *testing.T) {
 	const original = "---\ntags: [读书]\n---\n# 读书笔记\n\n第一段"
 	for _, command := range []string{"append", "write", "tag"} {
@@ -145,21 +165,10 @@ func TestUndoRestoresUntouchedDocuments(t *testing.T) {
 
 	t.Run("delete", func(t *testing.T) {
 		w := agentTestWorkspace(t)
-		d := agentTestDoc(t, w, "第二篇", "")
-		picture, file := agentTestPicture(t, w, d.ID)
-		if _, err := w.Update(Edit{ID: d.ID, Revision: d.Revision, Content: "正文\n\n" + picture}); err != nil {
-			t.Fatal(err)
-		}
-		before := agentTestGet(t, w, d.ID)
-		remove := AgentApplyRequest{Agent: "Codex", Command: "delete", Args: AgentArgs{ID: d.ID}}
-		change := agentTestApply(t, w, remove)
-		folder := filepath.Join(w.root, "trash", w.agentLog[0].Docs[0].Trash)
-		if _, err := os.Stat(file); !errors.Is(err, os.ErrNotExist) {
-			t.Fatalf("the picture did not go to the trash: %v", err)
-		}
-		result := agentTestUndo(t, w, change.Reply.Change)
-		if got := agentTestGet(t, w, d.ID); got.Title != before.Title || got.Content != before.Content || got.Revision != before.Revision {
-			t.Fatalf("back = %+v, want %+v", got, before)
+		d, file, change, folder := agentTestTrashed(t, w)
+		result := agentTestUndo(t, w, change)
+		if got := agentTestGet(t, w, d.ID); got.Title != d.Title || got.Content != d.Content || got.Revision != d.Revision {
+			t.Fatalf("back = %+v, want %+v", got, d)
 		}
 		for _, path := range []string{file, filepath.Join(w.root, "drafts", d.ID+".json")} {
 			if _, err := os.Stat(path); err != nil {
@@ -181,7 +190,7 @@ func TestUndoRestoresUntouchedDocuments(t *testing.T) {
 		}
 		// The trash folder is named to the second, so the document can go to
 		// the trash again within it only once the folder is gone.
-		agentTestApply(t, w, remove)
+		agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "delete", Args: AgentArgs{ID: d.ID}})
 	})
 }
 
@@ -632,6 +641,136 @@ func TestUndoKeepsDocumentsWhenTheMarkCannotBeWritten(t *testing.T) {
 	}
 	if _, err := w.UndoAgentChange(change.Reply.Change, "en"); agentTestErrorKey(err) != "bAgentAlreadyUndone" {
 		t.Fatalf("a second undo: %v, want bAgentAlreadyUndone", err)
+	}
+}
+
+// A deleted document comes back with its pictures or not at all: an undo
+// that cannot finish leaves both in the trash, to undo later.
+func TestUndoDeleteThatCannotFinishLeavesTheTrashAsItWas(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		// obstacle keeps the document id from coming back, and returns what
+		// takes it away again.
+		obstacle func(t *testing.T, w *Workspace, id, folder string) (clear func())
+	}{
+		{"a folder where the pictures go", func(t *testing.T, w *Workspace, id, folder string) func() {
+			return agentTestFolderAt(t, filepath.Join(w.root, "assets", id))
+		}},
+		// The pictures move first, so they go back to the trash.
+		{"a folder where the draft goes", func(t *testing.T, w *Workspace, id, folder string) func() {
+			return agentTestFolderAt(t, filepath.Join(w.root, "drafts", id+".json"))
+		}},
+		// The draft is there, so the document is not "missing".
+		{"a draft that cannot be read", func(t *testing.T, w *Workspace, id, folder string) func() {
+			draft := filepath.Join(folder, "draft.json")
+			b, err := os.ReadFile(draft)
+			if err == nil {
+				err = os.WriteFile(draft, []byte("{"), 0600)
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			return func() {
+				if err := os.WriteFile(draft, b, 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := agentTestWorkspace(t)
+			d, file, change, folder := agentTestTrashed(t, w)
+			clear := tc.obstacle(t, w, d.ID, folder)
+			if result, err := w.UndoAgentChange(change, "en"); err == nil {
+				t.Fatalf("an undo that could not bring the document back succeeded: %+v", result)
+			}
+			if _, ok := w.docs[d.ID]; ok {
+				t.Fatal("the document is listed")
+			}
+			for _, path := range []string{filepath.Join(folder, "draft.json"), filepath.Join(folder, "assets", filepath.Base(file))} {
+				if _, err := os.Stat(path); err != nil {
+					t.Fatalf("not in the trash: %v", err)
+				}
+			}
+			if _, err := os.Stat(file); !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("the picture left the trash without its draft: %v", err)
+			}
+			if agentTestUndone(w, change) {
+				t.Fatal("a failed undo marked the change undone")
+			}
+			clear()
+			result := agentTestUndo(t, w, change)
+			if want := []AgentUndoDoc{{ID: d.ID, Title: "第二篇", Result: "restored"}}; !reflect.DeepEqual(result.Undo, want) {
+				t.Fatalf("undo = %+v, want %+v", result.Undo, want)
+			}
+			if got := agentTestGet(t, w, d.ID); got.Content != d.Content {
+				t.Fatalf("document = %q, want %q", got.Content, d.Content)
+			}
+			if _, err := os.Stat(file); err != nil {
+				t.Fatalf("the picture is not back: %v", err)
+			}
+			if _, err := os.Stat(folder); !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("the trash folder is still there: %v", err)
+			}
+		})
+	}
+}
+
+// A deleted document comes back with its pictures even when the assets
+// folder went with the last of them, and when its trash folder cannot be
+// removed for what else is in it.
+func TestUndoDeleteBringsThePicturesBack(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		// before changes the workspace once the document is in the trash, and
+		// says whether its folder stays there after the undo.
+		before func(t *testing.T, w *Workspace, folder string) (stays bool)
+	}{
+		{"without the assets folder", func(t *testing.T, w *Workspace, folder string) bool {
+			if err := os.Remove(filepath.Join(w.root, "assets")); err != nil {
+				t.Fatal(err)
+			}
+			return false
+		}},
+		{"with something else in the trash folder", func(t *testing.T, w *Workspace, folder string) bool {
+			if err := os.WriteFile(filepath.Join(folder, "note.txt"), nil, 0600); err != nil {
+				t.Fatal(err)
+			}
+			return true
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := agentTestWorkspace(t)
+			d, file, change, folder := agentTestTrashed(t, w)
+			stays := tc.before(t, w, folder)
+			result := agentTestUndo(t, w, change)
+			if want := []AgentUndoDoc{{ID: d.ID, Title: "第二篇", Result: "restored"}}; !reflect.DeepEqual(result.Undo, want) {
+				t.Fatalf("undo = %+v, want %+v", result.Undo, want)
+			}
+			if _, err := os.Stat(file); err != nil {
+				t.Fatalf("the picture is not back: %v", err)
+			}
+			if !agentTestUndone(w, change) {
+				t.Fatal("the change is not marked undone")
+			}
+			if _, err := os.Stat(folder); stays != (err == nil) {
+				t.Fatalf("the trash folder: %v, want it there %v", err, stays)
+			}
+		})
+	}
+}
+
+// agentTestFolderAt puts a folder that is not empty at path, and returns what
+// removes it.
+func agentTestFolderAt(t *testing.T, path string) (clear func()) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Join(path, "x"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	return func() {
+		if err := os.RemoveAll(path); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
 

@@ -7,10 +7,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net"
 	"os"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"sync"
 	"syscall"
 	"time"
@@ -154,7 +156,7 @@ func (s *agentServer) answer(conn net.Conn, handle func(agentRequest) agentRespo
 		if json.Unmarshal(line, &req) != nil {
 			resp = reject(messageError("bAgentUsage", map[string]any{"usage": "liubai help"}))
 		} else {
-			resp = handle(req)
+			resp = agentAnswer(req, handle, reject)
 		}
 	}
 	b, err := agentLine(resp)
@@ -162,6 +164,21 @@ func (s *agentServer) answer(conn net.Conn, handle func(agentRequest) agentRespo
 		b, _ = agentLine(reject(err))
 	}
 	_, _ = conn.Write(b)
+}
+
+// agentAnswer is handle's answer to req. A panic in handle, a bug the request
+// reached, is logged and answered with reject's failure rather than ending
+// Liubai, as MyGo does with a bound call's and the -web server with a
+// request's. Like theirs, this trusts handle to unlock with defer what it
+// locks.
+func agentAnswer(req agentRequest, handle func(agentRequest) agentResponse, reject func(error) agentResponse) (resp agentResponse) {
+	defer func() {
+		if r := recover(); r != nil {
+			log.Printf("agent request %q: panic: %v\n%s", req.Command, r, debug.Stack())
+			resp = reject(fmt.Errorf("panic: %v", r))
+		}
+	}()
+	return handle(req)
 }
 
 // errAgentTooLong is a request line longer than the server reads.

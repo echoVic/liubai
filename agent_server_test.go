@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net"
 	"os"
 	"path/filepath"
@@ -353,6 +354,49 @@ func TestAgentServerAcceptsLargeRequest(t *testing.T) {
 	var doc AgentDocument
 	if r := agentTestParse(t, reply); !r.OK || json.Unmarshal(r.Result, &doc) != nil || doc.ID != "abc" || doc.Content != text {
 		t.Errorf("the reply carried %d bytes of text, want %d", len(doc.Content), len(text))
+	}
+}
+
+// agentTestLog is a log the server's goroutines write while the test reads it.
+type agentTestLog struct {
+	mu sync.Mutex
+	b  strings.Builder
+}
+
+func (l *agentTestLog) Write(p []byte) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.b.Write(p)
+}
+
+func (l *agentTestLog) String() string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.b.String()
+}
+
+func TestAgentServerSurvivesAPanickingHandler(t *testing.T) {
+	logged := &agentTestLog{}
+	defer log.SetOutput(log.Writer())
+	log.SetOutput(logged)
+	path := agentTestSocket(t)
+	agentTestListen(t, path, func(req agentRequest) agentResponse {
+		if req.Command == "read" {
+			panic("a bug the request reached")
+		}
+		return agentTestEcho(req)
+	})
+	want := AgentFailure{Code: "failed", Message: "panic: a bug the request reached"}
+	if r := agentTestParse(t, agentTestCall(t, path, `{"v":1,"command":"read"}`+"\n")); r.OK || r.Error == nil || *r.Error != want {
+		t.Errorf("a request whose handler panics: %+v, want %+v", r, want)
+	}
+	// The log says what went wrong, and where.
+	if got := logged.String(); !strings.Contains(got, `"read": panic: a bug the request reached`) || !strings.Contains(got, "TestAgentServerSurvivesAPanickingHandler") {
+		t.Errorf("the log of the panic = %q, want its value and its stack", got)
+	}
+	// The same server goes on answering.
+	if r := agentTestParse(t, agentTestCall(t, path, `{"v":1,"command":"list"}`+"\n")); !r.OK {
+		t.Errorf("the next request: %+v", r)
 	}
 }
 

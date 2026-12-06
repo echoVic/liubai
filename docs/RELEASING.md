@@ -50,8 +50,10 @@
 6. 通过 GitHub API 核对草稿：
 
    ```sh
-   gh release view v<版本> --json assets --jq '.assets[] | [.name, .state, .size, .digest] | @tsv'
+   gh api repos/echoVic/liubai/releases --jq '.[] | select(.tag_name == "v<版本>") | .assets[] | [.name, .state, .size, .digest] | @tsv'
    ```
+
+   `gh release view v<版本> --json assets` 也列出文件，但 gh 2.73 读出的 `digest` 是空的。按标签取单个 Release 的接口（`releases/tags/…`）不返回草稿，所以从列表里筛。
 
    每个文件的状态应为 `uploaded`，字节数和 `sha256:` 摘要与本地文件（`shasum -a 256`）一致。
 

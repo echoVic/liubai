@@ -408,6 +408,26 @@ func (w *Workspace) trash(d *Document) (string, error) {
 	return folder, nil
 }
 
+// untrash moves the draft and the pictures of document id back from
+// trash/<folder>, where trash put them, and removes the folder: it is named
+// to the second, so the document could not go to the trash again within that
+// second while the folder is there. moved says whether the draft is back; an
+// error that comes with it is about the pictures or the folder.
+func (w *Workspace) untrash(folder, id string) (moved bool, err error) {
+	dir := filepath.Join(w.root, "trash", folder)
+	if err = renameFile(filepath.Join(dir, "draft.json"), filepath.Join(w.root, "drafts", id+".json")); err != nil {
+		return false, err
+	}
+	err = renameFile(filepath.Join(dir, "assets"), filepath.Join(w.root, "assets", id))
+	if errors.Is(err, os.ErrNotExist) {
+		err = nil
+	}
+	if err == nil {
+		err = os.Remove(dir)
+	}
+	return true, err
+}
+
 // discard removes a document that was never shown, with its pictures; unlike
 // trash it keeps nothing.
 func (w *Workspace) discard(d *Document) {
@@ -1078,23 +1098,9 @@ func (w *Workspace) Reload(id string) (WorkspaceState, error) {
 		return WorkspaceState{}, err
 	}
 	if digest([]byte(d.Content)) != d.DiskContentHash {
-		backup := *d
-		backup.ID = uid()
-		backup.Path = ""
-		backup.Title = d.Title + locales.BRecoverySuffix()
-		backup.GeneratedTitleSuffix = "recovery"
-		backup.DiskHash, backup.DiskContentHash = "", ""
-		backup.recordDiskInfo(nil)
-		backup.Conflict = false
-		backup.setStatus("draftSaved")
-		backup.Updated = time.Now().UnixMilli()
-		if err = w.copyAssets(d, &backup); err != nil {
+		if _, err = w.recoveryCopy(d, d.Title, d.Content); err != nil {
 			return WorkspaceState{}, err
 		}
-		if err = w.persist(&backup); err != nil {
-			return WorkspaceState{}, err
-		}
-		w.docs[backup.ID] = &backup
 	}
 	d.Content = content
 	d.ImageAliases = nil
@@ -1111,6 +1117,39 @@ func (w *Workspace) Reload(id string) (WorkspaceState, error) {
 		return WorkspaceState{}, err
 	}
 	return w.snapshot(), nil
+}
+
+// recoveryCopy keeps content, a text of d, in a new draft titled title with
+// the recovery suffix, which the sidebar lists. The pictures the text shows
+// are copied from where d has them, so that the copy keeps them whatever
+// becomes of d. When d is gone (nil), the copy has the text alone.
+func (w *Workspace) recoveryCopy(d *Document, title, content string) (*Document, error) {
+	var backup Document
+	if d != nil {
+		backup = *d
+	}
+	backup.ID = uid()
+	backup.Path = ""
+	backup.Title = title + locales.BRecoverySuffix()
+	backup.GeneratedTitleSuffix = "recovery"
+	backup.Content = content
+	backup.DiskHash, backup.DiskContentHash = "", ""
+	backup.recordDiskInfo(nil)
+	backup.Conflict = false
+	backup.setStatus("draftSaved")
+	backup.Updated = time.Now().UnixMilli()
+	if d != nil {
+		source := *d
+		source.Content = content
+		if err := w.copyAssets(&source, &backup); err != nil {
+			return nil, err
+		}
+	}
+	if err := w.persist(&backup); err != nil {
+		return nil, err
+	}
+	w.docs[backup.ID] = &backup
+	return &backup, nil
 }
 func (w *Workspace) Overwrite(id string) (WorkspaceState, error) {
 	w.mu.Lock()

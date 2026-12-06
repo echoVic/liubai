@@ -540,7 +540,7 @@ func TestAgentChangeIsNotKeptWhenItCannotBeWritten(t *testing.T) {
 	})
 
 	// With the log folder replaced by a file, an entry that is already there
-	// cannot be written again, and it must stay as it was in memory too.
+	// cannot be written again.
 	blockLog := func(t *testing.T, w *Workspace) {
 		t.Helper()
 		if err := os.RemoveAll(filepath.Join(w.root, "agent")); err != nil {
@@ -560,6 +560,7 @@ func TestAgentChangeIsNotKeptWhenItCannotBeWritten(t *testing.T) {
 		if got, err := w.recordAgentChange(agentTestChange("append", "Codex", "d1", "s1", "s2"), map[string]string{"d1": "s1 text"}); err == nil {
 			t.Fatalf("merged into %s without a place to keep it", got)
 		}
+		// The append is undone then, so the entry stays as it was in memory too.
 		got := w.AgentChanges()
 		if len(got) != 1 || got[0].ID != id || got[0].Count != 1 || !got[0].Time.Equal(base) || w.agentLog[0].Docs[0].After != agentTestState("s1") {
 			t.Fatalf("the entry changed although its write failed: %+v, %+v", got, w.agentLog)
@@ -569,11 +570,14 @@ func TestAgentChangeIsNotKeptWhenItCannotBeWritten(t *testing.T) {
 		w := agentTestWorkspace(t)
 		id := agentTestRecord(t, w, agentTestChange("write", "Codex", "d1", "a", "b"), map[string]string{"d1": "旧内容"})
 		blockLog(t, w)
-		if err := w.markAgentUndone(id, time.Now()); err == nil {
+		at := time.Now().Truncate(time.Millisecond)
+		if err := w.markAgentUndone(id, at); err == nil {
 			t.Fatal("marked a change as undone without a place to keep that")
 		}
-		if got := w.AgentChanges(); len(got) != 1 || !got[0].Undone.IsZero() {
-			t.Fatalf("the entry says it was undone although its write failed: %+v", got)
+		// The documents are back by then, so the entry says so in memory,
+		// and the change is not undone twice.
+		if got := w.AgentChanges(); len(got) != 1 || !got[0].Undone.Equal(at) {
+			t.Fatalf("the entry does not say it was undone: %+v", got)
 		}
 	})
 }

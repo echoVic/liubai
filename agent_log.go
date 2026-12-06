@@ -41,8 +41,9 @@ type agentChangeDoc struct {
 	Trash        string `json:"trash,omitempty"` // folder under trash/, for delete
 	BeforeTitle  string `json:"beforeTitle,omitempty"`
 	BeforeCustom bool   `json:"beforeCustom,omitempty"`
-	Before       string `json:"before,omitempty"` // agentStateHash before
-	After        string `json:"after,omitempty"`  // agentStateHash after
+	BeforeSuffix string `json:"beforeSuffix,omitempty"` // GeneratedTitleSuffix before, for rename
+	Before       string `json:"before,omitempty"`       // agentStateHash before
+	After        string `json:"after,omitempty"`        // agentStateHash after
 }
 
 // AgentChangeView is an entry of the log as the Agent page lists it. Undone is
@@ -80,11 +81,7 @@ func (w *Workspace) recordAgentChange(c agentChange, before map[string]string) (
 	if len(c.Docs) == 0 {
 		return "", errors.New("an agent change must name a document")
 	}
-	now := time.Now()
-	if w.now != nil {
-		now = w.now()
-	}
-	ms := now.UnixMilli()
+	ms := w.clock().UnixMilli()
 	if n := len(w.agentLog); n > 0 && continuesAgentChange(w.agentLog[n-1], c, ms) {
 		merged := w.agentLog[n-1]
 		merged.Docs = slices.Clone(merged.Docs) // the entry stays as it was if the write fails
@@ -154,20 +151,33 @@ func (w *Workspace) agentBefore(change, doc string) (string, bool) {
 	return string(b), true
 }
 
-// markAgentUndone marks the entry id as undone at the time at, so that it is
-// not undone twice. The caller holds w.mu.
-func (w *Workspace) markAgentUndone(id string, at time.Time) error {
-	i := slices.IndexFunc(w.agentLog, func(c agentChange) bool { return c.ID == id })
-	if i < 0 {
-		return fmt.Errorf("agent change %s: %w", id, os.ErrNotExist)
+// agentChangeIndex is where the entry id is in the log. The caller holds w.mu.
+func (w *Workspace) agentChangeIndex(id string) (int, error) {
+	if i := slices.IndexFunc(w.agentLog, func(c agentChange) bool { return c.ID == id }); i >= 0 {
+		return i, nil
 	}
-	c := w.agentLog[i]
-	c.Undone = at.UnixMilli()
-	if err := w.writeAgentChange(c); err != nil {
+	return -1, fmt.Errorf("agent change %s: %w", id, os.ErrNotExist)
+}
+
+// markAgentUndone marks the entry id as undone at the time at, so that it is
+// not undone twice. The entry is marked in memory even when its file cannot
+// be written, since the undo stands by then (see UndoAgentChange). The
+// caller holds w.mu.
+func (w *Workspace) markAgentUndone(id string, at time.Time) error {
+	i, err := w.agentChangeIndex(id)
+	if err != nil {
 		return err
 	}
-	w.agentLog[i] = c
-	return nil
+	w.agentLog[i].Undone = at.UnixMilli()
+	return w.writeAgentChange(w.agentLog[i])
+}
+
+// clock is the time by the clock of the log: w.now, or time.Now when it is nil.
+func (w *Workspace) clock() time.Time {
+	if w.now != nil {
+		return w.now()
+	}
+	return time.Now()
 }
 
 // loadAgentChanges reads the log from the data folder root, oldest first. A

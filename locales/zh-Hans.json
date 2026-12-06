@@ -2413,5 +2413,9 @@
         "type": "String"
       }
     }
+  },
+  "bAgentAlreadyUndone": "这条改动已经撤回过了",
+  "@bAgentAlreadyUndone": {
+    "description": "Error when the user undoes a change an agent made to their documents, but that change was already undone."
   }
 }

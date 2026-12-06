@@ -3491,6 +3491,12 @@ export interface Messages {
    * `已经有文稿叫「{title}」`
    */
   bAgentTitleTaken(title: string): string;
+  /**
+   * Error when the user undoes a change an agent made to their documents, but that change was already undone.
+   *
+   * `这条改动已经撤回过了`
+   */
+  bAgentAlreadyUndone(): string;
 }
 
 const catalog = createCatalog<Messages>({
@@ -4104,6 +4110,7 @@ const catalog = createCatalog<Messages>({
     "bAgentRevisionRequired": [],
     "bAgentNoContent": [],
     "bAgentTitleTaken": ["title"],
+    "bAgentAlreadyUndone": [],
   },
   messages: {
     "zh-Hans": {
@@ -4710,6 +4717,7 @@ const catalog = createCatalog<Messages>({
       "bAgentRevisionRequired": "改写要带上 --revision，版本号用 liubai read 读出",
       "bAgentNoContent": "正文从标准输入或 --file 传入",
       "bAgentTitleTaken": "已经有文稿叫「{title}」",
+      "bAgentAlreadyUndone": "这条改动已经撤回过了",
     },
     "en": {
       "fPaper": "Paper",
@@ -5315,6 +5323,7 @@ const catalog = createCatalog<Messages>({
       "bAgentRevisionRequired": "write needs --revision; get it from liubai read.",
       "bAgentNoContent": "Pass the text on standard input or with --file.",
       "bAgentTitleTaken": "Another document is already titled “{title}”.",
+      "bAgentAlreadyUndone": "This change has already been undone.",
     },
   },
 });

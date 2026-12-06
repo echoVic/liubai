@@ -2,8 +2,6 @@ package main
 
 import (
 	"errors"
-	"os"
-	"path/filepath"
 	"strings"
 	"unicode/utf8"
 )
@@ -59,6 +57,7 @@ type AgentFailure struct {
 // AgentResult is what a change did, for the command and for the page.
 type AgentResult struct {
 	Reply   *AgentReply     `json:"reply,omitempty"`
+	Undo    []AgentUndoDoc  `json:"undo,omitempty"`  // what an undo did, document by document
 	Error   *AgentFailure   `json:"error,omitempty"` // set by Desktop, never by Workspace
 	Edits   []AgentEdit     `json:"edits"`
 	Recent  []Summary       `json:"recent"` // created or changed documents, for the sidebar
@@ -298,8 +297,8 @@ func (w *Workspace) agentRestore(d *Document, before Document) error {
 // and the document that was current. When d was the last document, the empty
 // draft that stood in for it goes.
 func (w *Workspace) agentUndelete(d *Document, folder, current string, last, positioned bool) error {
-	dir := filepath.Join(w.root, "trash", folder)
-	if err := renameFile(filepath.Join(dir, "draft.json"), filepath.Join(w.root, "drafts", d.ID+".json")); err != nil {
+	moved, err := w.untrash(folder, d.ID)
+	if !moved {
 		return err
 	}
 	if standIn := w.docs[w.current]; last && standIn != nil {
@@ -311,15 +310,6 @@ func (w *Workspace) agentUndelete(d *Document, folder, current string, last, pos
 		w.positionsDirty = true
 	}
 	w.current = current
-	err := renameFile(filepath.Join(dir, "assets"), filepath.Join(w.root, "assets", d.ID))
-	if errors.Is(err, os.ErrNotExist) {
-		err = nil
-	}
-	if err == nil {
-		// The folder is named to the second, so a second delete within it
-		// would fail while the folder is there.
-		err = os.Remove(dir)
-	}
 	return errors.Join(err, w.flushPositions(), w.saveIndex())
 }
 

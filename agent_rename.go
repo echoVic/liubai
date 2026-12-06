@@ -88,20 +88,10 @@ func (w *Workspace) agentRename(req AgentApplyRequest, locale string) (AgentResu
 		edits, links, texts = w.relinkLocked(before.Title, title, locale)
 	}
 	shown := documentIn(*d, locale)
-	// The page retitles the draft by its edit, which changes no text unless
-	// the draft links to itself.
-	own := AgentEdit{ID: d.ID, Changes: []TextChange{}, Document: shown}
-	var others []AgentEdit
-	for _, edit := range edits {
-		if edit.ID == d.ID {
-			own.Changes = edit.Changes
-		} else {
-			others = append(others, edit)
-		}
-	}
+	own, others := retitleEdits(shown, edits)
 	docs := []agentChangeDoc{{
 		ID: d.ID, Title: shown.Title, BeforeTitle: before.Title, BeforeCustom: before.CustomTitle,
-		Before: agentStateHash(&before), After: agentStateHash(d),
+		BeforeSuffix: before.GeneratedTitleSuffix, Before: agentStateHash(&before), After: agentStateHash(d),
 	}}
 	for _, edit := range others {
 		doc, prev := w.docs[edit.ID], linked[edit.ID]
@@ -124,12 +114,35 @@ func (w *Workspace) agentRename(req AgentApplyRequest, locale string) (AgentResu
 	}
 	result := newAgentResult()
 	result.Reply = &AgentReply{ID: d.ID, Title: shown.Title, Revision: d.Revision, Change: change, Links: &links}
-	result.Edits = append(append(result.Edits, own), others...)
-	result.Recent = append(result.Recent, summaryOf(&shown))
-	for _, edit := range others {
-		result.Recent = append(result.Recent, summaryOf(&edit.Document))
-	}
+	result.addRetitled(own, others)
 	return result, nil
+}
+
+// retitleEdits splits the edits relinkLocked made when the draft shown was
+// retitled. own comes first: the page retitles the draft by it, and it
+// changes no text unless the draft links to itself. others are the edits of
+// the other documents.
+func retitleEdits(shown Document, edits []AgentEdit) (own AgentEdit, others []AgentEdit) {
+	own = AgentEdit{ID: shown.ID, Changes: []TextChange{}, Document: shown}
+	for _, edit := range edits {
+		if edit.ID == shown.ID {
+			own.Changes = edit.Changes
+		} else {
+			others = append(others, edit)
+		}
+	}
+	return own, others
+}
+
+// addRetitled adds the edits of a rename, or of its undo, for the page, and
+// lists the documents they change for the sidebar: first the draft, then the
+// documents whose links followed.
+func (r *AgentResult) addRetitled(own AgentEdit, others []AgentEdit) {
+	r.Edits = append(append(r.Edits, own), others...)
+	r.Recent = append(r.Recent, summaryOf(&own.Document))
+	for _, edit := range others {
+		r.Recent = append(r.Recent, summaryOf(&edit.Document))
+	}
 }
 
 // relinkNote says why the links to d cannot follow when d is retitled title:

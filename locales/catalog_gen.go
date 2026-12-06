@@ -8395,3 +8395,19 @@ func BAgentTitleTaken(title string) string { return In(i18n.Locale()).BAgentTitl
 func (msgs Messages) BAgentTitleTaken(title string) string {
 	return Catalog.Format(msgs.locale, "bAgentTitleTaken", map[string]any{"title": title})
 }
+
+// BAgentAlreadyUndone says "这条改动已经撤回过了"
+// in the language the app shows.
+//
+// Error when the user undoes a change an agent made to their documents, but
+// that change was already undone.
+func BAgentAlreadyUndone() string { return In(i18n.Locale()).BAgentAlreadyUndone() }
+
+// BAgentAlreadyUndone says "这条改动已经撤回过了"
+// in the language of msgs.
+//
+// Error when the user undoes a change an agent made to their documents, but
+// that change was already undone.
+func (msgs Messages) BAgentAlreadyUndone() string {
+	return Catalog.Format(msgs.locale, "bAgentAlreadyUndone", nil)
+}

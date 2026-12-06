@@ -125,6 +125,8 @@ type Workspace struct {
 	notices          []localeMessage
 	localePreference string
 	quarantineDir    string
+	agentLog         []agentChange    // what agents changed, oldest first
+	now              func() time.Time // the clock of the agent log; time.Now when nil
 }
 
 func uid() string {
@@ -325,6 +327,8 @@ func openWorkspace(root string) (*Workspace, error) {
 	}
 	// Cleanup is best effort: it must never keep the app from starting.
 	_ = w.purgeTrash()
+	_ = purgeAgentChanges(root, time.Now())
+	w.agentLog = loadAgentChanges(root)
 	for id, d := range w.docs {
 		if id != w.current && disposable(d) {
 			_ = w.trash(d)

@@ -331,7 +331,7 @@ func openWorkspace(root string) (*Workspace, error) {
 	w.agentLog = loadAgentChanges(root)
 	for id, d := range w.docs {
 		if id != w.current && disposable(d) {
-			_ = w.trash(d)
+			_, _ = w.trash(d)
 		}
 	}
 	if err := errors.Join(w.flushPositions(), w.saveIndex()); err != nil {
@@ -374,14 +374,18 @@ func (w *Workspace) purgeTrash() error {
 	}
 	return nil
 }
-func (w *Workspace) trash(d *Document) error {
+
+// trash moves d with its pictures to a folder of its own under trash/ and
+// returns the folder's name.
+func (w *Workspace) trash(d *Document) (string, error) {
 	dir := filepath.Join(w.root, "trash")
 	if err := os.MkdirAll(dir, 0700); err != nil {
-		return err
+		return "", err
 	}
-	target := filepath.Join(dir, time.Now().Format("20060102-150405")+"-"+d.ID)
+	folder := time.Now().Format("20060102-150405") + "-" + d.ID
+	target := filepath.Join(dir, folder)
 	if err := os.Mkdir(target, 0700); err != nil {
-		return err
+		return "", err
 	}
 	assets := filepath.Join(w.root, "assets", d.ID)
 	movedAssets := false
@@ -389,19 +393,19 @@ func (w *Workspace) trash(d *Document) error {
 		movedAssets = true
 	} else if !errors.Is(err, os.ErrNotExist) {
 		_ = os.Remove(target)
-		return err
+		return "", err
 	}
 	if err := renameFile(filepath.Join(w.root, "drafts", d.ID+".json"), filepath.Join(target, "draft.json")); err != nil {
 		if movedAssets {
 			err = errors.Join(err, renameFile(filepath.Join(target, "assets"), assets))
 		}
 		_ = os.Remove(target)
-		return err
+		return "", err
 	}
 	delete(w.docs, d.ID)
 	delete(w.positions, d.ID)
 	w.positionsDirty = true
-	return nil
+	return folder, nil
 }
 
 // discard removes a document that was never shown, with its pictures; unlike
@@ -413,7 +417,7 @@ func (w *Workspace) discard(d *Document) {
 }
 func (w *Workspace) activate(d *Document) (WorkspaceState, error) {
 	if current := w.docs[w.current]; current != nil && current.ID != d.ID && disposable(current) {
-		_ = w.trash(current) // best effort: an empty draft that cannot move stays listed
+		_, _ = w.trash(current) // best effort: an empty draft that cannot move stays listed
 	}
 	return w.selectDocument(d)
 }
@@ -654,25 +658,38 @@ func (w *Workspace) Delete(id string) (WorkspaceState, error) {
 	if d == nil {
 		return WorkspaceState{}, messageError("bDocumentMissing", nil)
 	}
+	folder, err := w.deleteLocked(d)
+	if folder == "" {
+		return WorkspaceState{}, err
+	}
+	return w.snapshot(), err
+}
+
+// deleteLocked moves d to the trash and returns the name of its folder there.
+// An empty draft stands in for the last document, and the latest other one
+// becomes current in place of d. An error that comes with a folder means d is
+// in the trash, but the positions or the index could not be saved. The caller
+// holds w.mu.
+func (w *Workspace) deleteLocked(d *Document) (string, error) {
 	var replacement *Document
 	if len(w.docs) == 1 {
 		var err error
 		if replacement, err = w.newLocked(""); err != nil {
-			return WorkspaceState{}, err
+			return "", err
 		}
 	}
-	if err := w.trash(d); err != nil {
+	folder, err := w.trash(d)
+	if err != nil {
 		if replacement != nil {
 			w.discard(replacement)
 		}
-		return WorkspaceState{}, err
+		return "", err
 	}
-	if w.current == id {
+	if w.current == d.ID {
 		w.current = w.latest().ID
 		w.check(w.docs[w.current], true)
 	}
-	err := errors.Join(w.flushPositions(), w.saveIndex())
-	return w.snapshot(), err
+	return folder, errors.Join(w.flushPositions(), w.saveIndex())
 }
 func (w *Workspace) Activate(id string) (WorkspaceState, error) {
 	w.mu.Lock()

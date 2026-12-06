@@ -8313,3 +8313,69 @@ func FWikiMissing(title string) string { return In(i18n.Locale()).FWikiMissing(t
 func (msgs Messages) FWikiMissing(title string) string {
 	return Catalog.Format(msgs.locale, "fWikiMissing", map[string]any{"title": title})
 }
+
+// BAgentBusy says "用户正在编辑「{title}」，过几秒再试"
+// in the language the app shows.
+//
+// liubai command error: the user is typing in the document an agent wants
+// to change.
+func BAgentBusy(title string) string { return In(i18n.Locale()).BAgentBusy(title) }
+
+// BAgentBusy says "用户正在编辑「{title}」，过几秒再试"
+// in the language of msgs.
+//
+// liubai command error: the user is typing in the document an agent wants
+// to change.
+func (msgs Messages) BAgentBusy(title string) string {
+	return Catalog.Format(msgs.locale, "bAgentBusy", map[string]any{"title": title})
+}
+
+// BAgentUnknownCommand says "没有这个命令：{command}。运行 liubai help 查看全部命令"
+// in the language the app shows.
+//
+// liubai command error: an agent ran a command the liubai command does not
+// have.
+func BAgentUnknownCommand(command string) string {
+	return In(i18n.Locale()).BAgentUnknownCommand(command)
+}
+
+// BAgentUnknownCommand says "没有这个命令：{command}。运行 liubai help 查看全部命令"
+// in the language of msgs.
+//
+// liubai command error: an agent ran a command the liubai command does not
+// have.
+func (msgs Messages) BAgentUnknownCommand(command string) string {
+	return Catalog.Format(msgs.locale, "bAgentUnknownCommand", map[string]any{"command": command})
+}
+
+// BAgentRevisionRequired says "改写要带上 --revision，版本号用 liubai read 读出"
+// in the language the app shows.
+//
+// liubai command error: liubai write needs the revision that liubai read
+// reports.
+func BAgentRevisionRequired() string { return In(i18n.Locale()).BAgentRevisionRequired() }
+
+// BAgentRevisionRequired says "改写要带上 --revision，版本号用 liubai read 读出"
+// in the language of msgs.
+//
+// liubai command error: liubai write needs the revision that liubai read
+// reports.
+func (msgs Messages) BAgentRevisionRequired() string {
+	return Catalog.Format(msgs.locale, "bAgentRevisionRequired", nil)
+}
+
+// BAgentNoContent says "正文从标准输入或 --file 传入"
+// in the language the app shows.
+//
+// liubai command error: the text for new, append or write is missing; it
+// comes on standard input or from a file given with --file.
+func BAgentNoContent() string { return In(i18n.Locale()).BAgentNoContent() }
+
+// BAgentNoContent says "正文从标准输入或 --file 传入"
+// in the language of msgs.
+//
+// liubai command error: the text for new, append or write is missing; it
+// comes on standard input or from a file given with --file.
+func (msgs Messages) BAgentNoContent() string {
+	return Catalog.Format(msgs.locale, "bAgentNoContent", nil)
+}

@@ -2378,5 +2378,31 @@
   "fWikiChoose": "选择引用的文稿",
   "fWikiChooseNote": "有多篇文稿使用相同标题，请选择要打开的一篇。",
   "fWikiMissing": "没有找到标题为「{title}」的已登记文稿。",
-  "@fWikiMissing": {"placeholders": {"title": {"type": "String"}}}
+  "@fWikiMissing": {"placeholders": {"title": {"type": "String"}}},
+  "bAgentBusy": "用户正在编辑「{title}」，过几秒再试",
+  "@bAgentBusy": {
+    "description": "liubai command error: the user is typing in the document an agent wants to change.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "bAgentUnknownCommand": "没有这个命令：{command}。运行 liubai help 查看全部命令",
+  "@bAgentUnknownCommand": {
+    "description": "liubai command error: an agent ran a command the liubai command does not have.",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "bAgentRevisionRequired": "改写要带上 --revision，版本号用 liubai read 读出",
+  "@bAgentRevisionRequired": {
+    "description": "liubai command error: liubai write needs the revision that liubai read reports."
+  },
+  "bAgentNoContent": "正文从标准输入或 --file 传入",
+  "@bAgentNoContent": {
+    "description": "liubai command error: the text for new, append or write is missing; it comes on standard input or from a file given with --file."
+  }
 }

@@ -3461,6 +3461,30 @@ export interface Messages {
    * `没有找到标题为「{title}」的已登记文稿。`
    */
   fWikiMissing(title: string): string;
+  /**
+   * liubai command error: the user is typing in the document an agent wants to change.
+   *
+   * `用户正在编辑「{title}」，过几秒再试`
+   */
+  bAgentBusy(title: string): string;
+  /**
+   * liubai command error: an agent ran a command the liubai command does not have.
+   *
+   * `没有这个命令：{command}。运行 liubai help 查看全部命令`
+   */
+  bAgentUnknownCommand(command: string): string;
+  /**
+   * liubai command error: liubai write needs the revision that liubai read reports.
+   *
+   * `改写要带上 --revision，版本号用 liubai read 读出`
+   */
+  bAgentRevisionRequired(): string;
+  /**
+   * liubai command error: the text for new, append or write is missing; it comes on standard input or from a file given with --file.
+   *
+   * `正文从标准输入或 --file 传入`
+   */
+  bAgentNoContent(): string;
 }
 
 const catalog = createCatalog<Messages>({
@@ -4069,6 +4093,10 @@ const catalog = createCatalog<Messages>({
     "fWikiChoose": [],
     "fWikiChooseNote": [],
     "fWikiMissing": ["title"],
+    "bAgentBusy": ["title"],
+    "bAgentUnknownCommand": ["command"],
+    "bAgentRevisionRequired": [],
+    "bAgentNoContent": [],
   },
   messages: {
     "zh-Hans": {
@@ -4670,6 +4698,10 @@ const catalog = createCatalog<Messages>({
       "fWikiChoose": "选择引用的文稿",
       "fWikiChooseNote": "有多篇文稿使用相同标题，请选择要打开的一篇。",
       "fWikiMissing": "没有找到标题为「{title}」的已登记文稿。",
+      "bAgentBusy": "用户正在编辑「{title}」，过几秒再试",
+      "bAgentUnknownCommand": "没有这个命令：{command}。运行 liubai help 查看全部命令",
+      "bAgentRevisionRequired": "改写要带上 --revision，版本号用 liubai read 读出",
+      "bAgentNoContent": "正文从标准输入或 --file 传入",
     },
     "en": {
       "fPaper": "Paper",
@@ -5270,6 +5302,10 @@ const catalog = createCatalog<Messages>({
       "fWikiChoose": "Choose Referenced Document",
       "fWikiChooseNote": "Several documents have this title. Choose the one to open.",
       "fWikiMissing": "No registered document has the title “{title}”.",
+      "bAgentBusy": "The user is editing “{title}”. Try again in a few seconds.",
+      "bAgentUnknownCommand": "Unknown command: {command}. Run liubai help to see all commands.",
+      "bAgentRevisionRequired": "write needs --revision; get it from liubai read.",
+      "bAgentNoContent": "Pass the text on standard input or with --file.",
     },
   },
 });

@@ -3,6 +3,9 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
+	"runtime"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/i18n"
@@ -205,6 +208,52 @@ func (d *Desktop) agentError() error {
 	d.agentMu.Lock()
 	defer d.agentMu.Unlock()
 	return d.agentErr
+}
+
+// agentInstaller installs the liubai command and the skills for this Liubai:
+// into the user's home folder, for this program, links resolved as when the
+// command opens Liubai. Tests give the home folder and the program instead.
+func (d *Desktop) agentInstaller() agentInstaller {
+	i := agentInstaller{Home: d.agentHome, Exe: d.agentExe, GOOS: runtime.GOOS, Version: mygo.App.Version()}
+	if i.Home == "" {
+		i.Home, _ = os.UserHomeDir()
+	}
+	if i.Exe == "" {
+		if exe, err := os.Executable(); err == nil {
+			if resolved, err := filepath.EvalSymlinks(exe); err == nil {
+				exe = resolved
+			}
+			i.Exe = exe
+		}
+	}
+	return i
+}
+
+// installAgent installs the liubai command and the skills, lets agents in, and
+// opens the socket: what the Agent page of the settings does to install. An
+// installation that fails lets no agent in.
+func (d *Desktop) installAgent() (AgentInstallStatus, error) {
+	status, err := d.agentInstaller().Install()
+	if err != nil {
+		return status, err
+	}
+	if err := d.w.SetAgentEnabled(true); err != nil {
+		return status, err
+	}
+	d.startAgent()
+	return status, nil
+}
+
+// removeAgent turns agents away, closes the socket, and removes the liubai
+// command and the skills Liubai installed; the log of their changes stays.
+// The setting goes first: a page that reloads meanwhile then opens no socket
+// again. When it cannot be saved, nothing else changes.
+func (d *Desktop) removeAgent() error {
+	if err := d.w.SetAgentEnabled(false); err != nil {
+		return err
+	}
+	d.stopAgent()
+	return d.agentInstaller().Remove()
 }
 
 // agentChangeResponse is the response to a change, from what making it gave:

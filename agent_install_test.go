@@ -1,0 +1,657 @@
+package main
+
+import (
+	"errors"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"slices"
+	"strings"
+	"testing"
+
+	"gopkg.in/yaml.v3"
+)
+
+// agentTestApp is the program of the Liubai that the tests install for.
+const agentTestApp = "/Applications/Liubai.app/Contents/MacOS/Liubai"
+
+// agentTestNote follows "# " or "rem " on the second line of each launcher.
+const agentTestNote = "liubai-launcher: written by Liubai and rewritten each time it starts; edits are lost."
+
+// agentTestDescription says when an agent uses the skill.
+const agentTestDescription = `Use when the user wants to search, read, write down or organize notes in Liubai (留白), their Markdown notes app and personal knowledge base, e.g. "查一下我在留白里的笔记", "记到留白里", "整理我的知识库", "search my notes", "save this to my notes". Keywords: 留白, Liubai, 笔记, 知识库, 草稿, 标签, 双链.`
+
+// agentTestSkill is the SKILL.md that has an agent run command. The
+// description is in single quotes: a plain YAML value may not hold ": ".
+func agentTestSkill(command string) string {
+	return "---\nname: liubai\ndescription: '" + agentTestDescription + "'\n---\n\n# Liubai\n\n" +
+		"Liubai keeps the user's notes. Before anything else, run\n\n    " + command + " skill\n\n" +
+		"and follow the guide it prints. Always run the command exactly as written above.\n"
+}
+
+// agentTestInstaller installs for Liubai 0.8.0 on macOS into a home folder of
+// the test's own, which holds the folders named, such as ".claude".
+func agentTestInstaller(t *testing.T, folders ...string) agentInstaller {
+	t.Helper()
+	home := t.TempDir()
+	for _, f := range folders {
+		if err := os.MkdirAll(filepath.Join(home, f), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return agentInstaller{Home: home, Exe: agentTestApp, GOOS: "darwin", Version: "0.8.0"}
+}
+
+// agentTestPlaces are where the installer writes in i's home folder: the sh
+// launcher, and the skill folders of Claude Code and Codex.
+func agentTestPlaces(i agentInstaller) (launcher, claude, codex string) {
+	return filepath.Join(i.Home, ".local", "bin", "liubai"),
+		filepath.Join(i.Home, ".claude", "skills", "liubai"),
+		filepath.Join(i.Home, ".agents", "skills", "liubai")
+}
+
+// agentTestShWord is how a skill names the sh launcher at path. A path of
+// this system is a plain word of sh but on Windows, whose paths have
+// backslashes: the tests install for macOS there too.
+func agentTestShWord(path string) string {
+	if runtime.GOOS == "windows" {
+		return shWord(path)
+	}
+	return path
+}
+
+// agentTestRead is the content of the file at path.
+func agentTestRead(t *testing.T, path string) string {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// agentTestWrite puts content at path, making the folders on the way.
+func agentTestWrite(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o755); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// agentTestGone fails the test when anything is at path.
+func agentTestGone(t *testing.T, path string) {
+	t.Helper()
+	if _, err := os.Lstat(path); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("%s is there (%v)", path, err)
+	}
+}
+
+// agentTestNames are the names in the folder dir.
+func agentTestNames(t *testing.T, dir string) []string {
+	t.Helper()
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, e := range entries {
+		names = append(names, e.Name())
+	}
+	return names
+}
+
+// agentTestTree is everything under root: a folder as "/", a file as its
+// content.
+func agentTestTree(t *testing.T, root string) map[string]string {
+	t.Helper()
+	tree := map[string]string{}
+	err := filepath.WalkDir(root, func(path string, e fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(root, path)
+		if err != nil || e.IsDir() {
+			tree[rel] = "/"
+			return err
+		}
+		b, err := os.ReadFile(path)
+		tree[rel] = string(b)
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return tree
+}
+
+// agentTestSymlink makes a link at link to target, or skips the test where
+// the system does not let it.
+func agentTestSymlink(t *testing.T, target, link string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(link), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, link); err != nil {
+		t.Skipf("no symbolic links here: %v", err)
+	}
+}
+
+func TestAgentInstallForDetectedAgents(t *testing.T) {
+	i := agentTestInstaller(t, ".claude")
+	launcher, claude, codex := agentTestPlaces(i)
+	status, err := i.Install()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "#!/bin/sh\n# " + agentTestNote + "\nexec '" + agentTestApp + "' --cli \"$@\"\n"
+	if got := agentTestRead(t, launcher); got != want {
+		t.Errorf("launcher:\n%s\nwant:\n%s", got, want)
+	}
+	if runtime.GOOS != "windows" {
+		if info, err := os.Stat(launcher); err != nil || info.Mode().Perm() != 0o755 {
+			t.Errorf("launcher mode: %v, %v; want 0755", info.Mode(), err)
+		}
+	}
+	// The skill runs the launcher, by its whole path, which needs no quotes.
+	skill := agentTestRead(t, filepath.Join(claude, "SKILL.md"))
+	if want := agentTestSkill(agentTestShWord(launcher)); skill != want {
+		t.Errorf("Claude Code's skill:\n%s\nwant:\n%s", skill, want)
+	}
+	// Agents read its front matter as YAML.
+	front, _, _ := strings.Cut(strings.TrimPrefix(skill, "---\n"), "\n---\n")
+	var meta struct{ Name, Description string }
+	if err := yaml.Unmarshal([]byte(front), &meta); err != nil || meta.Name != "liubai" || meta.Description != agentTestDescription {
+		t.Errorf("front matter as YAML: %+v, %v", meta, err)
+	}
+	if got := agentTestRead(t, filepath.Join(claude, ".liubai-managed")); got != "0.8.0" {
+		t.Errorf("the skill's mark says %q, want 0.8.0", got)
+	}
+	// What was written went in place whole: nothing is left beside it.
+	if got := agentTestNames(t, claude); !slices.Equal(got, []string{".liubai-managed", "SKILL.md"}) {
+		t.Errorf("the skill's folder holds %q", got)
+	}
+	if got := agentTestNames(t, filepath.Dir(launcher)); !slices.Equal(got, []string{"liubai"}) {
+		t.Errorf("the launcher's folder holds %q", got)
+	}
+	// Codex is not there: nothing of it is made.
+	agentTestGone(t, filepath.Join(i.Home, ".agents"))
+	if want := (AgentInstallStatus{Command: launcher, Agents: []string{"Claude Code"}}); !reflect.DeepEqual(status, want) {
+		t.Errorf("status %+v, want %+v", status, want)
+	}
+	if got := i.Status(); !reflect.DeepEqual(got, status) {
+		t.Errorf("Status() = %+v, Install gave %+v", got, status)
+	}
+
+	// Codex comes later: installing again gives it the skill too, making the
+	// folder it reads skills from.
+	if err := os.Mkdir(filepath.Join(i.Home, ".codex"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if status, err = i.Install(); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := agentTestRead(t, filepath.Join(codex, "SKILL.md")), agentTestSkill(agentTestShWord(launcher)); got != want {
+		t.Errorf("Codex's skill:\n%s\nwant:\n%s", got, want)
+	}
+	if !slices.Equal(status.Agents, []string{"Claude Code", "Codex"}) || status.Command != launcher || status.CommandTaken != "" {
+		t.Errorf("status %+v, want both agents", status)
+	}
+}
+
+// Installing and removing go through the desktop, which lets agents in and
+// turns them away with them.
+func TestAgentInstallTurnsAgentsOnAndRemoveOff(t *testing.T) {
+	home := t.TempDir()
+	if err := os.Mkdir(filepath.Join(home, ".claude"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	d := &Desktop{w: agentTestWorkspace(t), agentHome: home, agentExe: agentTestApp}
+	launcher, claude, _ := agentTestPlaces(agentInstaller{Home: home})
+	status, err := d.installAgent()
+	if err != nil || !d.w.AgentEnabled() || !slices.Equal(status.Agents, []string{"Claude Code"}) {
+		t.Fatalf("install: %+v, %v; agents let in: %v", status, err, d.w.AgentEnabled())
+	}
+	if got := agentTestRead(t, launcher); !strings.Contains(got, "exec '"+agentTestApp+"' --cli") {
+		t.Errorf("launcher:\n%s", got)
+	}
+	if err := d.removeAgent(); err != nil || d.w.AgentEnabled() {
+		t.Fatalf("remove: %v; agents let in: %v", err, d.w.AgentEnabled())
+	}
+	agentTestGone(t, launcher)
+	agentTestGone(t, claude)
+
+	// Agents are turned away first: when that cannot be saved, nothing is
+	// removed and they are still let in.
+	if _, err := d.installAgent(); err != nil {
+		t.Fatal(err)
+	}
+	index := filepath.Join(d.w.root, "workspace.json")
+	if err := os.RemoveAll(index); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(index, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.removeAgent(); err == nil {
+		t.Fatal("removed with a setting that could not be saved")
+	}
+	if !d.w.AgentEnabled() {
+		t.Error("agents were turned away though that could not be saved")
+	}
+	agentTestRead(t, launcher)
+	agentTestRead(t, filepath.Join(claude, "SKILL.md"))
+}
+
+func TestAgentInstallLeavesForeignFiles(t *testing.T) {
+	t.Run("launcher", func(t *testing.T) {
+		i := agentTestInstaller(t, ".claude")
+		launcher, claude, _ := agentTestPlaces(i)
+		const theirs = "#!/bin/sh\n# another liubai\nexec /opt/liubai/bin/liubai \"$@\"\n"
+		agentTestWrite(t, launcher, theirs)
+		status, err := i.Install()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := agentTestRead(t, launcher); got != theirs {
+			t.Errorf("the other program's launcher became:\n%s", got)
+		}
+		if status.Command != "" || status.CommandTaken != launcher {
+			t.Errorf("status %+v, want the launcher's place taken", status)
+		}
+		// The skill runs Liubai's program itself, whose path needs no quotes.
+		if got, want := agentTestRead(t, filepath.Join(claude, "SKILL.md")), agentTestSkill(agentTestApp+" --cli"); got != want {
+			t.Errorf("skill:\n%s\nwant:\n%s", got, want)
+		}
+		// Starting Liubai leaves it alone too.
+		if err := i.Refresh(); err != nil {
+			t.Fatal(err)
+		}
+		if got := agentTestRead(t, launcher); got != theirs {
+			t.Errorf("starting rewrote the other program's launcher:\n%s", got)
+		}
+	})
+	t.Run("skill", func(t *testing.T) {
+		i := agentTestInstaller(t, ".claude")
+		_, claude, _ := agentTestPlaces(i)
+		const theirs = "---\nname: liubai\ndescription: the user's own\n---\n"
+		agentTestWrite(t, filepath.Join(claude, "SKILL.md"), theirs)
+		status, err := i.Install()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := i.Refresh(); err != nil {
+			t.Fatal(err)
+		}
+		if got := agentTestRead(t, filepath.Join(claude, "SKILL.md")); got != theirs {
+			t.Errorf("the user's skill became:\n%s", got)
+		}
+		agentTestGone(t, filepath.Join(claude, ".liubai-managed"))
+		if slices.Contains(status.Agents, "Claude Code") || slices.Contains(i.Status().Agents, "Claude Code") {
+			t.Errorf("status %+v lists the user's skill as Liubai's", status)
+		}
+	})
+}
+
+// A skill folder that is a link is not Liubai's, wherever it leads. A skills
+// folder may be a link, as dotfiles make them, but Liubai writes and deletes
+// through it only when it leads into the home folder.
+func TestAgentSkillFoldersBehindLinks(t *testing.T) {
+	t.Run("skill folder", func(t *testing.T) {
+		i := agentTestInstaller(t, ".claude")
+		_, claude, _ := agentTestPlaces(i)
+		elsewhere := filepath.Join(t.TempDir(), "liubai")
+		agentTestWrite(t, filepath.Join(elsewhere, "SKILL.md"), "elsewhere")
+		agentTestWrite(t, filepath.Join(elsewhere, ".liubai-managed"), "0.1.0")
+		agentTestSymlink(t, elsewhere, claude)
+		before := agentTestTree(t, elsewhere)
+		status, err := i.Install()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := i.Refresh(); err != nil {
+			t.Fatal(err)
+		}
+		if err := i.Remove(); err != nil {
+			t.Fatal(err)
+		}
+		if info, err := os.Lstat(claude); err != nil || info.Mode().Type() != fs.ModeSymlink {
+			t.Errorf("the link is gone or changed: %v", err)
+		}
+		if after := agentTestTree(t, elsewhere); !reflect.DeepEqual(after, before) {
+			t.Errorf("what the link leads to changed: %q, was %q", after, before)
+		}
+		if len(status.Agents) != 0 {
+			t.Errorf("status %+v lists a skill behind a link", status)
+		}
+	})
+	t.Run("skills folder in the home folder", func(t *testing.T) {
+		i := agentTestInstaller(t, ".claude", "dotfiles/claude-skills")
+		_, claude, _ := agentTestPlaces(i)
+		agentTestSymlink(t, filepath.Join(i.Home, "dotfiles", "claude-skills"), filepath.Dir(claude))
+		status, err := i.Install()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(status.Agents, []string{"Claude Code"}) {
+			t.Errorf("status %+v, want Claude Code's skill installed through the link", status)
+		}
+		agentTestRead(t, filepath.Join(i.Home, "dotfiles", "claude-skills", "liubai", "SKILL.md"))
+		if err := i.Remove(); err != nil {
+			t.Fatal(err)
+		}
+		agentTestGone(t, filepath.Join(i.Home, "dotfiles", "claude-skills", "liubai"))
+		if info, err := os.Lstat(filepath.Dir(claude)); err != nil || info.Mode().Type() != fs.ModeSymlink {
+			t.Errorf("the link to the skills folder is gone or changed: %v", err)
+		}
+	})
+	t.Run("skills folder out of the home folder", func(t *testing.T) {
+		i := agentTestInstaller(t, ".claude")
+		_, claude, _ := agentTestPlaces(i)
+		shared := t.TempDir()
+		agentTestSymlink(t, shared, filepath.Dir(claude))
+		status, err := i.Install()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if names := agentTestNames(t, shared); len(names) != 0 || len(status.Agents) != 0 {
+			t.Errorf("installed out of the home folder: %q, status %+v", names, status)
+		}
+		// A skill of Liubai's there, as another user's Liubai may have put it,
+		// is not this one's to delete.
+		agentTestWrite(t, filepath.Join(shared, "liubai", "SKILL.md"), "another user's")
+		agentTestWrite(t, filepath.Join(shared, "liubai", ".liubai-managed"), "0.8.0")
+		if err := i.Remove(); err != nil {
+			t.Fatal(err)
+		}
+		if got := agentTestRead(t, filepath.Join(shared, "liubai", "SKILL.md")); got != "another user's" {
+			t.Errorf("the skill out of the home folder became %q", got)
+		}
+	})
+}
+
+func TestAgentSkillQuotesOnlyWhenNeeded(t *testing.T) {
+	i := agentTestInstaller(t, ".claude")
+	i.Exe = "/Users/a/My Apps/Liubai.app/Contents/MacOS/Liubai"
+	launcher, claude, _ := agentTestPlaces(i)
+	agentTestWrite(t, launcher, "#!/bin/sh\necho another program\n")
+	if _, err := i.Install(); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := agentTestRead(t, filepath.Join(claude, "SKILL.md")), agentTestSkill("'/Users/a/My Apps/Liubai.app/Contents/MacOS/Liubai' --cli"); got != want {
+		t.Errorf("skill:\n%s\nwant:\n%s", got, want)
+	}
+	// The launcher always quotes the program, a ' of its path written '\''.
+	i = agentTestInstaller(t)
+	i.Exe = "/Users/o'neil/Applications/Liubai.app/Contents/MacOS/Liubai"
+	launcher, _, _ = agentTestPlaces(i)
+	if _, err := i.Install(); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := agentTestRead(t, launcher), "#!/bin/sh\n# "+agentTestNote+"\nexec '/Users/o'\\''neil/Applications/Liubai.app/Contents/MacOS/Liubai' --cli \"$@\"\n"; got != want {
+		t.Errorf("launcher:\n%s\nwant:\n%s", got, want)
+	}
+
+	// sh: Claude Code everywhere, and Codex off Windows.
+	for _, tc := range []struct{ path, want string }{
+		{"/Users/a/.local/bin/liubai", "/Users/a/.local/bin/liubai"},
+		{"C:/Users/张三/.local/bin/liubai", "C:/Users/张三/.local/bin/liubai"},
+		{"/Users/a/My Apps/Liubai", "'/Users/a/My Apps/Liubai'"},
+		{"/Users/o'neil/bin/liubai", `'/Users/o'\''neil/bin/liubai'`},
+		{"/Users/a/$HOME/liubai", "'/Users/a/$HOME/liubai'"},
+		{"/opt/[x]*/liubai", "'/opt/[x]*/liubai'"},
+		{"C:/Users/RUNNER~1/liubai", "'C:/Users/RUNNER~1/liubai'"}, // ~ is a pattern in zsh's extended globs
+	} {
+		if got := shWord(tc.path); got != tc.want {
+			t.Errorf("shWord(%q) = %q, want %q", tc.path, got, tc.want)
+		}
+	}
+	// PowerShell: Codex on Windows.
+	for _, tc := range []struct{ path, want string }{
+		{`C:\Users\a\.local\bin\liubai.cmd`, `C:\Users\a\.local\bin\liubai.cmd`},
+		{`C:\Users\张三\.local\bin\liubai.cmd`, `C:\Users\张三\.local\bin\liubai.cmd`},
+		{`C:\Users\a b\.local\bin\liubai.cmd`, `& 'C:\Users\a b\.local\bin\liubai.cmd'`},
+		{`C:\Users\o'neil\.local\bin\liubai.cmd`, `& 'C:\Users\o''neil\.local\bin\liubai.cmd'`},
+		{`C:\Users\o’neil\.local\bin\liubai.cmd`, `& 'C:\Users\o’’neil\.local\bin\liubai.cmd'`},
+		{`C:\Users\a,b\.local\bin\liubai.cmd`, `& 'C:\Users\a,b\.local\bin\liubai.cmd'`},
+		{`C:\Users\$a\.local\bin\liubai.cmd`, `& 'C:\Users\$a\.local\bin\liubai.cmd'`},
+	} {
+		if got := psWord(tc.path); got != tc.want {
+			t.Errorf("psWord(%q) = %q, want %q", tc.path, got, tc.want)
+		}
+	}
+}
+
+func TestAgentRefreshUpdatesOnlyOlderManagedSkills(t *testing.T) {
+	i := agentTestInstaller(t, ".claude", ".codex")
+	launcher, claude, codex := agentTestPlaces(i)
+	i.Version = "0.7.0"
+	if _, err := i.Install(); err != nil {
+		t.Fatal(err)
+	}
+	// A newer Liubai wrote Codex's skill since.
+	agentTestWrite(t, filepath.Join(codex, "SKILL.md"), "from 0.9.0")
+	agentTestWrite(t, filepath.Join(codex, ".liubai-managed"), "0.9.0")
+	agentTestWrite(t, filepath.Join(claude, "SKILL.md"), "from 0.7.0")
+
+	// Liubai 0.8.0 starts, from another place.
+	i.Version = "0.8.0"
+	i.Exe = "/Users/a/Applications/Liubai.app/Contents/MacOS/Liubai"
+	if err := i.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := agentTestRead(t, launcher), "#!/bin/sh\n# "+agentTestNote+"\nexec '"+i.Exe+"' --cli \"$@\"\n"; got != want {
+		t.Errorf("launcher:\n%s\nwant:\n%s", got, want)
+	}
+	if got, want := agentTestRead(t, filepath.Join(claude, "SKILL.md")), agentTestSkill(agentTestShWord(launcher)); got != want {
+		t.Errorf("the older skill:\n%s\nwant:\n%s", got, want)
+	}
+	if got := agentTestRead(t, filepath.Join(claude, ".liubai-managed")); got != "0.8.0" {
+		t.Errorf("the older skill's mark says %q, want 0.8.0", got)
+	}
+	if got := agentTestRead(t, filepath.Join(codex, "SKILL.md")); got != "from 0.9.0" {
+		t.Errorf("the newer skill became:\n%s", got)
+	}
+	if got := agentTestRead(t, filepath.Join(codex, ".liubai-managed")); got != "0.9.0" {
+		t.Errorf("the newer skill's mark says %q, want 0.9.0", got)
+	}
+
+	// The same version stays as it is.
+	agentTestWrite(t, filepath.Join(claude, "SKILL.md"), "edited")
+	if err := i.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if got := agentTestRead(t, filepath.Join(claude, "SKILL.md")); got != "edited" {
+		t.Errorf("a skill of this version became:\n%s", got)
+	}
+
+	// A skill the user deleted stays deleted, though its agent is there. The
+	// launcher comes back: the skills left run it.
+	if err := os.RemoveAll(claude); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(launcher); err != nil {
+		t.Fatal(err)
+	}
+	if err := i.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	agentTestGone(t, claude)
+	agentTestRead(t, launcher)
+	if got := i.Status(); !reflect.DeepEqual(got, AgentInstallStatus{Command: launcher, Agents: []string{"Codex"}}) {
+		t.Errorf("status %+v", got)
+	}
+}
+
+func TestAgentRefreshSkipsTranslocatedApp(t *testing.T) {
+	const translocated = "/private/var/folders/x1/abc/T/AppTranslocation/0A1B2C3D-4E5F-6071-8293-A4B5C6D7E8F9/d/Liubai.app/Contents/MacOS/Liubai"
+	i := agentTestInstaller(t, ".claude", ".codex")
+	i.Version = "0.7.0"
+	if _, err := i.Install(); err != nil {
+		t.Fatal(err)
+	}
+	before := agentTestTree(t, i.Home)
+	// A newer Liubai that macOS runs from a temporary copy writes nothing: the
+	// copy is gone once it quits.
+	i.Version, i.Exe = "0.8.0", translocated
+	if err := i.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if after := agentTestTree(t, i.Home); !reflect.DeepEqual(after, before) {
+		t.Errorf("the home folder became\n%q\nwas\n%q", after, before)
+	}
+	// Nor into a home folder without Liubai's launcher.
+	i = agentTestInstaller(t, ".claude")
+	i.Exe = translocated
+	if err := i.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if got := agentTestTree(t, i.Home); !reflect.DeepEqual(got, map[string]string{".": "/", ".claude": "/"}) {
+		t.Errorf("the home folder became %q", got)
+	}
+}
+
+func TestAgentRemoveDeletesOnlyOurs(t *testing.T) {
+	i := agentTestInstaller(t, ".claude", ".codex")
+	launcher, claude, codex := agentTestPlaces(i)
+	if _, err := i.Install(); err != nil {
+		t.Fatal(err)
+	}
+	other := filepath.Join(i.Home, ".claude", "skills", "other", "SKILL.md")
+	agentTestWrite(t, other, "the user's own skill")
+	if err := i.Remove(); err != nil {
+		t.Fatal(err)
+	}
+	agentTestGone(t, launcher)
+	agentTestGone(t, claude)
+	agentTestGone(t, codex)
+	if got := agentTestRead(t, other); got != "the user's own skill" {
+		t.Errorf("the user's skill became %q", got)
+	}
+	if got := i.Status(); !reflect.DeepEqual(got, AgentInstallStatus{Agents: []string{}}) {
+		t.Errorf("status after removing: %+v", got)
+	}
+
+	t.Run("foreign files", func(t *testing.T) {
+		i := agentTestInstaller(t, ".claude", ".codex")
+		launcher, claude, codex := agentTestPlaces(i)
+		const theirs = "#!/bin/sh\nexec /opt/liubai/bin/liubai \"$@\"\n"
+		agentTestWrite(t, launcher, theirs)
+		agentTestWrite(t, filepath.Join(codex, "SKILL.md"), "the user's own liubai skill")
+		if _, err := i.Install(); err != nil {
+			t.Fatal(err)
+		}
+		if err := i.Remove(); err != nil {
+			t.Fatal(err)
+		}
+		if got := agentTestRead(t, launcher); got != theirs {
+			t.Errorf("the other program's launcher became:\n%s", got)
+		}
+		if got := agentTestRead(t, filepath.Join(codex, "SKILL.md")); got != "the user's own liubai skill" {
+			t.Errorf("the user's skill became %q", got)
+		}
+		agentTestGone(t, claude)
+	})
+}
+
+func TestAgentInstallWritesWindowsLaunchers(t *testing.T) {
+	i := agentTestInstaller(t, ".claude", ".codex")
+	i.GOOS = "windows"
+	i.Exe = `C:\Users\a\AppData\Local\Programs\Liubai\Liubai.exe`
+	sh, claude, codex := agentTestPlaces(i)
+	cmd := sh + ".cmd"
+	status, err := i.Install()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Git Bash takes C:/… paths; a batch file has CRLF line ends.
+	if got, want := agentTestRead(t, sh), "#!/bin/sh\n# "+agentTestNote+"\nexec 'C:/Users/a/AppData/Local/Programs/Liubai/Liubai.exe' --cli \"$@\"\n"; got != want {
+		t.Errorf("sh launcher:\n%s\nwant:\n%s", got, want)
+	}
+	if got, want := agentTestRead(t, cmd), "@echo off\r\nrem "+agentTestNote+"\r\n\"C:\\Users\\a\\AppData\\Local\\Programs\\Liubai\\Liubai.exe\" --cli %*\r\n"; got != want {
+		t.Errorf("liubai.cmd:\n%q\nwant:\n%q", got, want)
+	}
+	// Claude Code runs commands with Git Bash, Codex with PowerShell.
+	if got, want := agentTestRead(t, filepath.Join(claude, "SKILL.md")), agentTestSkill(shWord(strings.ReplaceAll(sh, `\`, "/"))); got != want {
+		t.Errorf("Claude Code's skill:\n%s\nwant:\n%s", got, want)
+	}
+	if got, want := agentTestRead(t, filepath.Join(codex, "SKILL.md")), agentTestSkill(psWord(cmd)); got != want {
+		t.Errorf("Codex's skill:\n%s\nwant:\n%s", got, want)
+	}
+	want := AgentInstallStatus{Command: cmd, Agents: []string{"Claude Code", "Codex"}}
+	if !reflect.DeepEqual(status, want) {
+		t.Errorf("status %+v, want %+v", status, want)
+	}
+	// Both launchers are known for Liubai's: installing again, nothing is
+	// taken, and removing deletes both.
+	if status, err = i.Install(); err != nil || !reflect.DeepEqual(status, want) {
+		t.Errorf("installing again: %+v, %v", status, err)
+	}
+	if err := i.Remove(); err != nil {
+		t.Fatal(err)
+	}
+	agentTestGone(t, sh)
+	agentTestGone(t, cmd)
+
+	t.Run("taken", func(t *testing.T) {
+		i := agentTestInstaller(t, ".claude", ".codex")
+		i.GOOS = "windows"
+		i.Exe = `C:\Program Files\50% Off\Liubai.exe`
+		sh, claude, codex := agentTestPlaces(i)
+		agentTestWrite(t, sh, "#!/bin/sh\necho another program\n")
+		agentTestWrite(t, sh+".cmd", "@echo another program\r\n")
+		status, err := i.Install()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if status.Command != "" || status.CommandTaken != sh+".cmd" {
+			t.Errorf("status %+v, want liubai.cmd taken", status)
+		}
+		if got, want := agentTestRead(t, filepath.Join(claude, "SKILL.md")), agentTestSkill("'C:/Program Files/50% Off/Liubai.exe' --cli"); got != want {
+			t.Errorf("Claude Code's skill:\n%s\nwant:\n%s", got, want)
+		}
+		if got, want := agentTestRead(t, filepath.Join(codex, "SKILL.md")), agentTestSkill(`& 'C:\Program Files\50% Off\Liubai.exe' --cli`); got != want {
+			t.Errorf("Codex's skill:\n%s\nwant:\n%s", got, want)
+		}
+	})
+	t.Run("percent sign", func(t *testing.T) {
+		i := agentTestInstaller(t)
+		i.GOOS = "windows"
+		i.Exe = `D:\100% Liubai\Liubai.exe`
+		sh, _, _ := agentTestPlaces(i)
+		if _, err := i.Install(); err != nil {
+			t.Fatal(err)
+		}
+		// A batch file takes %% for a % of its own.
+		if got, want := agentTestRead(t, sh+".cmd"), "@echo off\r\nrem "+agentTestNote+"\r\n\"D:\\100%% Liubai\\Liubai.exe\" --cli %*\r\n"; got != want {
+			t.Errorf("liubai.cmd:\n%q\nwant:\n%q", got, want)
+		}
+	})
+}
+
+func TestCompareVersions(t *testing.T) {
+	for _, tc := range []struct {
+		a, b string
+		want int
+	}{
+		{"0.7.3", "0.8.0", -1},
+		{"0.10.0", "0.9.9", 1},
+		{"", "0.1", -1},
+		{"0.8.0", "0.8.0", 0},
+		{"", "", 0},
+		{"1.0", "1.0.0", 0},
+		{"0.8", "0.8.1", -1},
+		{"1.2.3", "1.2.10", -1},
+	} {
+		if got := compareVersions(tc.a, tc.b); got != tc.want {
+			t.Errorf("compareVersions(%q, %q) = %d, want %d", tc.a, tc.b, got, tc.want)
+		}
+		if got := compareVersions(tc.b, tc.a); got != -tc.want {
+			t.Errorf("compareVersions(%q, %q) = %d, want %d", tc.b, tc.a, got, -tc.want)
+		}
+	}
+}

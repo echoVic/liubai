@@ -49,6 +49,8 @@ type Desktop struct {
 	agentMu      sync.Mutex   // guards agent and agentErr
 	agent        *agentServer // the socket the liubai command reaches Liubai through, while it is open
 	agentErr     error        // why the socket could not open, for the settings page
+	agentHome    string       // the home folder the liubai command and the skills go in, for tests; the user's when empty
+	agentExe     string       // the program the liubai command runs, for tests; this one when empty
 }
 
 // openPath opens a file from Finder, a drop or a second launch. Once the page
@@ -667,6 +669,13 @@ func main() {
 			log.Fatal(err)
 		}
 		return
+	}
+	// The liubai command and the skills follow Liubai when it moved or was
+	// updated. The -web server leaves them to the app.
+	if w.AgentEnabled() {
+		if err := d.agentInstaller().Refresh(); err != nil {
+			log.Print(err)
+		}
 	}
 	// Check every 4 hours instead of the default day, so a new release shows up the same day.
 	mygo.Use(updater.New(updater.Options{Interval: 4 * time.Hour}))

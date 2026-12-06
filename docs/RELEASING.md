@@ -60,7 +60,7 @@
 7. 发布：`gh release edit v<版本> --title "留白 <版本>" --notes-file docs/releases/<版本>.md --draft=false --latest`。
 8. 验证更新源：匿名下载 `https://github.com/echoVic/liubai/releases/latest/download/update-darwin-universal.json`、`update-windows-amd64.json` 和 `update-windows-arm64.json`，确认是新版本，并且与本地构建的文件逐字节一致。
 
-网站 [liubai.echovic.com](https://liubai.echovic.com/) 在浏览器里读取最新发布的下载链接、版本号和安装包大小，但页面里写好的备用值只在网站重新部署时更新。所以发版后要在网站仓库里把这些备用值改成新版本，新功能的介绍和截图也要手动更新，然后推送。0.6.7 推送后网站自动部署。0.7.0 推送后是手动部署的：从线上 Worker 导出生产模块，只重建留白的文件，跑网站的测试和 Wrangler dry-run 后用 Wrangler 部署，并核对 Worker 里其他资源没有变化。部署后匿名下载中英文首页和更新日志，与部署的文件逐字节核对，再在浏览器里确认版本号和新内容。
+网站 [liubai.echovic.com](https://liubai.echovic.com/) 在浏览器里读取最新发布的下载链接、版本号和安装包大小，但页面里写好的备用值只在网站重新部署时更新。所以发版后要在网站仓库里把这些备用值改成新版本，新功能的介绍和截图也要手动更新，然后推送。网站仓库的主目录里常有别的产品没提交的改动，可以从 `origin/main` 另开一个工作区来改。推送 `main` 后由 Workers Builds 自动构建并部署（0.6.7 和 0.7.3 都是这样），构建时从 GitHub 读最新发布和 CHANGELOG；结果看 `gh api repos/echoVic/echovic-apps/commits/<提交>/check-runs` 里的 `Workers Builds: echovic-apps`。0.7.0 推送后是手动部署的：从线上 Worker 导出生产模块，只重建留白的文件，跑网站的测试和 Wrangler dry-run 后用 Wrangler 部署，并核对 Worker 里其他资源没有变化。部署后匿名下载中英文首页和更新日志，与部署的文件逐字节核对，再在浏览器里确认版本号和新内容。
 
 ### 一步构建并上传
 

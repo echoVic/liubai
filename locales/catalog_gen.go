@@ -8411,3 +8411,35 @@ func BAgentAlreadyUndone() string { return In(i18n.Locale()).BAgentAlreadyUndone
 func (msgs Messages) BAgentAlreadyUndone() string {
 	return Catalog.Format(msgs.locale, "bAgentAlreadyUndone", nil)
 }
+
+// BAgentUsage says "用法：{usage}"
+// in the language the app shows.
+//
+// liubai command error: the arguments an agent gave a command are not
+// enough; usage is the usage line of that command.
+func BAgentUsage(usage string) string { return In(i18n.Locale()).BAgentUsage(usage) }
+
+// BAgentUsage says "用法：{usage}"
+// in the language of msgs.
+//
+// liubai command error: the arguments an agent gave a command are not
+// enough; usage is the usage line of that command.
+func (msgs Messages) BAgentUsage(usage string) string {
+	return Catalog.Format(msgs.locale, "bAgentUsage", map[string]any{"usage": usage})
+}
+
+// BAgentVersionMismatch says "留白已经更新，请重启留白后再试"
+// in the language the app shows.
+//
+// liubai command error: the liubai command is of another version than the
+// running Liubai, which has to be restarted.
+func BAgentVersionMismatch() string { return In(i18n.Locale()).BAgentVersionMismatch() }
+
+// BAgentVersionMismatch says "留白已经更新，请重启留白后再试"
+// in the language of msgs.
+//
+// liubai command error: the liubai command is of another version than the
+// running Liubai, which has to be restarted.
+func (msgs Messages) BAgentVersionMismatch() string {
+	return Catalog.Format(msgs.locale, "bAgentVersionMismatch", nil)
+}

@@ -2417,5 +2417,18 @@
   "bAgentAlreadyUndone": "这条改动已经撤回过了",
   "@bAgentAlreadyUndone": {
     "description": "Error when the user undoes a change an agent made to their documents, but that change was already undone."
+  },
+  "bAgentUsage": "用法：{usage}",
+  "@bAgentUsage": {
+    "description": "liubai command error: the arguments an agent gave a command are not enough; usage is the usage line of that command.",
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "bAgentVersionMismatch": "留白已经更新，请重启留白后再试",
+  "@bAgentVersionMismatch": {
+    "description": "liubai command error: the liubai command is of another version than the running Liubai, which has to be restarted."
   }
 }

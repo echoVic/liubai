@@ -616,5 +616,7 @@
   "bAgentRevisionRequired": "write needs --revision; get it from liubai read.",
   "bAgentNoContent": "Pass the text on standard input or with --file.",
   "bAgentTitleTaken": "Another document is already titled “{title}”.",
-  "bAgentAlreadyUndone": "This change has already been undone."
+  "bAgentAlreadyUndone": "This change has already been undone.",
+  "bAgentUsage": "Usage: {usage}",
+  "bAgentVersionMismatch": "Liubai has been updated. Restart Liubai and try again."
 }

@@ -9,7 +9,6 @@ import (
 	"liubai/locales"
 
 	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -56,15 +55,7 @@ func (d *Desktop) ShowSettings(tab string) {
 	})
 }
 
-func (s *settingsWindow) locale() string {
-	s.desktop.w.mu.Lock()
-	tag := s.desktop.w.localePreference
-	s.desktop.w.mu.Unlock()
-	if tag == "" {
-		tag = i18n.Locale()
-	}
-	return tag
-}
+func (s *settingsWindow) locale() string { return s.desktop.locale() }
 
 func (s *settingsWindow) text(key string) string {
 	return locales.Catalog.Format(s.locale(), key, nil)

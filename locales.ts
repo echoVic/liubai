@@ -3497,6 +3497,18 @@ export interface Messages {
    * `这条改动已经撤回过了`
    */
   bAgentAlreadyUndone(): string;
+  /**
+   * liubai command error: the arguments an agent gave a command are not enough; usage is the usage line of that command.
+   *
+   * `用法：{usage}`
+   */
+  bAgentUsage(usage: string): string;
+  /**
+   * liubai command error: the liubai command is of another version than the running Liubai, which has to be restarted.
+   *
+   * `留白已经更新，请重启留白后再试`
+   */
+  bAgentVersionMismatch(): string;
 }
 
 const catalog = createCatalog<Messages>({
@@ -4111,6 +4123,8 @@ const catalog = createCatalog<Messages>({
     "bAgentNoContent": [],
     "bAgentTitleTaken": ["title"],
     "bAgentAlreadyUndone": [],
+    "bAgentUsage": ["usage"],
+    "bAgentVersionMismatch": [],
   },
   messages: {
     "zh-Hans": {
@@ -4718,6 +4732,8 @@ const catalog = createCatalog<Messages>({
       "bAgentNoContent": "正文从标准输入或 --file 传入",
       "bAgentTitleTaken": "已经有文稿叫「{title}」",
       "bAgentAlreadyUndone": "这条改动已经撤回过了",
+      "bAgentUsage": "用法：{usage}",
+      "bAgentVersionMismatch": "留白已经更新，请重启留白后再试",
     },
     "en": {
       "fPaper": "Paper",
@@ -5324,6 +5340,8 @@ const catalog = createCatalog<Messages>({
       "bAgentNoContent": "Pass the text on standard input or with --file.",
       "bAgentTitleTaken": "Another document is already titled “{title}”.",
       "bAgentAlreadyUndone": "This change has already been undone.",
+      "bAgentUsage": "Usage: {usage}",
+      "bAgentVersionMismatch": "Liubai has been updated. Restart Liubai and try again.",
     },
   },
 });

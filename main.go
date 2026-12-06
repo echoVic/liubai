@@ -998,6 +998,18 @@ func serveWeb(addr string, web fs.FS, d *Desktop) error {
 			if e == nil {
 				value, e = d.Rename(id, title)
 			}
+		case "AgentApply":
+			var request AgentApplyRequest
+			e = arg(0, &request)
+			if e == nil {
+				value = d.AgentApply(request)
+			}
+		case "UndoAgentChange":
+			var id string
+			e = arg(0, &id)
+			if e == nil {
+				value = d.UndoAgentChange(id)
+			}
 		case "ReadImage":
 			var id, dest string
 			e = arg(0, &id)

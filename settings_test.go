@@ -556,6 +556,159 @@ func TestSettingsSmallWindowCanScrollToTypography(t *testing.T) {
 	}
 }
 
+// systemThemeWorkspace follows the system's appearance, so the appearance
+// tab shows the selects of the light and the dark theme.
+func systemThemeWorkspace(t *testing.T) *Workspace {
+	t.Helper()
+	w, err := openWorkspace(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.localePreference = "en"
+	w.appearance.Auto = "system"
+	return w
+}
+
+// settingsMenu reads the open menu of a settings select: the box of its
+// panel and its options, in order.
+func settingsMenu(tt *ui.Tester) (panel ui.Rect, items []ui.AccessInfo) {
+	for _, a := range tt.AccessAll() {
+		switch a.Role {
+		case ui.RoleMenu:
+			panel = a.Bounds
+		case ui.RoleMenuItemRadio:
+			items = append(items, a)
+		}
+	}
+	return panel, items
+}
+
+// openSettingsMenu scrolls the settings until the select labeled label is
+// on screen, clicks it and returns its open menu.
+func openSettingsMenu(t *testing.T, tt *ui.Tester, width, height int, label string) (ui.Rect, []ui.AccessInfo) {
+	t.Helper()
+	for i := 0; i < 60; i++ {
+		if b, ok := tt.AccessByRole(ui.RolePopUpButton, label); ok && onScreen(b.Bounds, width, height) {
+			tt.ClickAt(b.Bounds.X+b.Bounds.W/2, b.Bounds.Y+b.Bounds.H/2)
+			panel, items := settingsMenu(tt)
+			if panel.H <= 0 || len(items) == 0 {
+				t.Fatalf("clicking %q did not open its menu: %q", label, tt.Texts())
+			}
+			return panel, items
+		}
+		tt.Scroll(float32(width)/2, float32(height)/2, 0, 60)
+	}
+	t.Fatalf("settings did not scroll %q into view: %q", label, tt.Texts())
+	return ui.Rect{}, nil
+}
+
+// inPanel reports whether r lies within panel, give or take half a pixel.
+func inPanel(r, panel ui.Rect) bool {
+	return r.X >= panel.X-0.5 && r.Y >= panel.Y-0.5 &&
+		r.X+r.W <= panel.X+panel.W+0.5 && r.Y+r.H <= panel.Y+panel.H+0.5
+}
+
+func near(a, b float32) bool { return a-b < 0.5 && b-a < 0.5 }
+
+// Since MyGo 0.10 an open select's panel is no taller than the window has
+// room for, and the 13 dark themes need more than that in the smallest
+// settings window, more so with larger text. No option may spill out of
+// the panel, and End brings the last one into it to be chosen.
+func TestSettingsLongMenuScrollsInsideItsPanel(t *testing.T) {
+	for _, scale := range []float32{1, 1.5, 2} {
+		w := systemThemeWorkspace(t)
+		tt := ui.NewTester((&settingsWindow{desktop: &Desktop{w: w}}).view, 640, 500)
+		tt.SetPreferences(ui.Preferences{TextScale: scale})
+		panel, items := openSettingsMenu(t, tt, 640, 500, "Dark")
+		if len(items) != 13 {
+			t.Fatalf("x%v: the dark theme menu offers %d themes, want 13", scale, len(items))
+		}
+		for _, item := range items {
+			if item.Bounds.W > 0 && item.Bounds.H > 0 && !inPanel(item.Bounds, panel) {
+				t.Fatalf("x%v: %q spills out of its menu: %+v, panel %+v", scale, item.Name, item.Bounds, panel)
+			}
+		}
+		full := items[0].Bounds.H
+		if items[0].Name != "Lamplight" || full <= 0 {
+			t.Fatalf("x%v: the menu does not open at its first theme: %q %+v", scale, items[0].Name, items[0].Bounds)
+		}
+		tt.Key(0, ui.KeyEnd)
+		panel, items = settingsMenu(tt)
+		if last := items[len(items)-1]; last.Name != "GitHub Dark" || !near(last.Bounds.H, full) || !inPanel(last.Bounds, panel) {
+			t.Fatalf("x%v: End did not bring the last theme into the menu: %q %+v, panel %+v", scale, last.Name, last.Bounds, panel)
+		}
+		tt.Key(0, ui.KeyEnter)
+		if got := w.State().Appearance.DarkTheme; got != "ghdark" {
+			t.Fatalf("x%v: choosing the last theme set the dark theme to %q, want ghdark", scale, got)
+		}
+	}
+}
+
+// The wheel over an open menu scrolls the menu, not the settings behind
+// it, and the theme it brings into view takes a click.
+func TestSettingsLongMenuScrollsWithTheWheel(t *testing.T) {
+	w := systemThemeWorkspace(t)
+	tt := ui.NewTester((&settingsWindow{desktop: &Desktop{w: w}}).view, 640, 500)
+	tt.SetPreferences(ui.Preferences{TextScale: 1.5})
+	panel, items := openSettingsMenu(t, tt, 640, 500, "Dark")
+	full := items[0].Bounds.H
+	before, _ := tt.AccessByRole(ui.RolePopUpButton, "Dark")
+	tt.Scroll(panel.X+panel.W/2, panel.Y+panel.H/2, 0, 600)
+	panel, items = settingsMenu(tt)
+	last := items[len(items)-1]
+	if last.Name != "GitHub Dark" || !near(last.Bounds.H, full) || !inPanel(last.Bounds, panel) {
+		t.Fatalf("the wheel did not bring the last theme into the menu: %q %+v, panel %+v", last.Name, last.Bounds, panel)
+	}
+	if after, _ := tt.AccessByRole(ui.RolePopUpButton, "Dark"); after.Bounds.Y != before.Bounds.Y {
+		t.Fatalf("the wheel scrolled the settings behind the menu: the select moved from y=%v to y=%v", before.Bounds.Y, after.Bounds.Y)
+	}
+	tt.ClickAt(last.Bounds.X+last.Bounds.W/2, last.Bounds.Y+last.Bounds.H/2)
+	if got := w.State().Appearance.DarkTheme; got != "ghdark" {
+		t.Fatalf("clicking the scrolled-to theme set the dark theme to %q, want ghdark", got)
+	}
+}
+
+// A list that fits keeps its look: every option whole and as wide as the
+// menu (inside its padding of 4 and border of 1), nothing to scroll.
+func TestSettingsShortMenusKeepTheirLook(t *testing.T) {
+	w := systemThemeWorkspace(t)
+	tt := ui.NewTester((&settingsWindow{desktop: &Desktop{w: w}}).view, 720, 760)
+	panel, items := openSettingsMenu(t, tt, 720, 760, "Body Font Size")
+	if len(items) != 8 {
+		t.Fatalf("the font size menu offers %d sizes, want 8", len(items))
+	}
+	for _, item := range items {
+		if item.Bounds.H <= 0 || !near(item.Bounds.H, items[0].Bounds.H) || !inPanel(item.Bounds, panel) || item.Bounds.W < panel.W-10.5 {
+			t.Fatalf("font size %q does not show whole across its menu: %+v, panel %+v", item.Name, item.Bounds, panel)
+		}
+	}
+	tt.Key(0, ui.KeyEnd)
+	tt.Key(0, ui.KeyEnter)
+	if got := w.State().Appearance.FontSize; got != 22 {
+		t.Fatalf("choosing the last size set the font size to %d, want 22", got)
+	}
+}
+
+// Screen readers find a menu's options right in the menu, as in MyGo's own
+// Select and as before long menus scrolled: the scroll that holds them is
+// no stop of its own, in a short menu or a long one.
+func TestSettingsMenusOfferTheirOptionsDirectly(t *testing.T) {
+	for _, menu := range []struct {
+		label         string
+		width, height int
+	}{{"Body Font Size", 720, 760}, {"Dark", 640, 500}} {
+		w := systemThemeWorkspace(t)
+		tt := ui.NewTester((&settingsWindow{desktop: &Desktop{w: w}}).view, menu.width, menu.height)
+		panel, _ := openSettingsMenu(t, tt, menu.width, menu.height, menu.label)
+		for _, a := range tt.AccessAll() {
+			if a.Role == ui.RoleScroll && a.Bounds.H > 0 && inPanel(a.Bounds, panel) {
+				t.Errorf("%q: screen readers meet a scroll area inside the menu before its options: %+v, panel %+v", menu.label, a.Bounds, panel)
+				break
+			}
+		}
+	}
+}
+
 func TestSettingsRespectDesktopAccessibilityPreferences(t *testing.T) {
 	w, err := openWorkspace(t.TempDir())
 	if err != nil {

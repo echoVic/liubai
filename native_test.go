@@ -117,6 +117,29 @@ func TestUserDataStaysPutAcrossLanguages(t *testing.T) {
 	}
 }
 
+// MyGo 0.11 writes the panic that ends a packaged app to crash.log in
+// PathLogs, which on macOS is ~/Library/Logs/<App.Name()> and so changes
+// with the language. One folder keeps every crash where a user can find it.
+func TestCrashLogsStayPutAcrossLanguages(t *testing.T) {
+	home := t.TempDir()
+	want := filepath.Join(home, "Library", "Logs", "Liubai")
+	for i := 0; i < 2; i++ { // a later launch finds the folder already there
+		if dir, err := pinLogs(home); err != nil || dir != want {
+			t.Fatalf("pinLogs = %q, %v; want %q", dir, err, want)
+		}
+	}
+	if fi, err := os.Stat(want); err != nil || !fi.IsDir() {
+		t.Fatalf("logs folder was not created: %v", err)
+	}
+	blocked := t.TempDir() // Library is a file: keep MyGo's default instead
+	if err := os.WriteFile(filepath.Join(blocked, "Library"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if dir, err := pinLogs(blocked); err == nil {
+		t.Fatalf("pinLogs under a file = %q, want an error", dir)
+	}
+}
+
 // A launch cut short between the renames finishes or undoes the move.
 func TestUserDataMoveRecoversFromAnInterruptedLaunch(t *testing.T) {
 	for _, c := range []struct {

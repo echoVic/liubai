@@ -539,6 +539,19 @@ func adoptUserFile(src, dst string) {
 	}
 }
 
+// pinLogs returns ~/Library/Logs/Liubai for PathLogs, created. Since MyGo
+// 0.11 a packaged app writes the panic that ends it to crash.log there, and
+// on macOS PathLogs is ~/Library/Logs/<App.Name()>, which follows the
+// language as PathUserData did. MyGo creates only its default folders, not
+// one given to SetPath.
+func pinLogs(home string) (string, error) {
+	dir := filepath.Join(home, "Library", "Logs", "Liubai")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+	return dir, nil
+}
+
 // menuTemplateFor follows the habits of each system. macOS has the app menu
 // and the Window menu. Windows has neither: Exit ends File, and Help holds the
 // update check and About. Its menus open with Alt or F10, since the window has
@@ -604,6 +617,12 @@ func main() {
 			if config, err := os.UserConfigDir(); err == nil {
 				if dir, err := pinUserData(config, names); err == nil {
 					mygo.App.SetPath(mygo.PathUserData, dir)
+				}
+			}
+			// Before App.Run, which starts writing crashes to PathLogs.
+			if home, err := os.UserHomeDir(); err == nil {
+				if dir, err := pinLogs(home); err == nil {
+					mygo.App.SetPath(mygo.PathLogs, dir)
 				}
 			}
 		}

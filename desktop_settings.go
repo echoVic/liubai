@@ -143,14 +143,22 @@ func settingsSelect[T comparable](c *ui.Context, value *T, accessibilityLabel st
 	})
 	sel.Popup(func(panel ui.Element) {
 		panel.Role(ui.RoleMenu).Padding(4).Radius(t.Radius).Background(t.Background).Border(1, t.Border)
-		for _, option := range options {
-			item := sel.Item(option.value).Role(ui.RoleMenuItemRadio).Label(option.label).
-				Checked(option.value == *value).Padding(8, 12).Radius(t.Radius)
-			if item.Highlighted() {
-				item.Background(t.Accent).TextColor(t.AccentText)
+		// MyGo 0.10 keeps an attached popup within the room the window has,
+		// so a list longer than that, such as the dark themes in a small
+		// window or with larger text, scrolls inside the panel instead of
+		// spilling past it. The scroll shrinks to the panel by default.
+		// Screen readers skip it and find the options in the menu, as in
+		// MyGo's own Select; an option still scrolls into view on request.
+		ui.Scroll(c).Role(ui.RoleNone).Children(func() {
+			for _, option := range options {
+				item := sel.Item(option.value).Role(ui.RoleMenuItemRadio).Label(option.label).
+					Checked(option.value == *value).Padding(8, 12).Radius(t.Radius)
+				if item.Highlighted() {
+					item.Background(t.Accent).TextColor(t.AccentText)
+				}
+				item.Children(func() { ui.Text(c, option.label) })
 			}
-			item.Children(func() { ui.Text(c, option.label) })
-		}
+		})
 	})
 	return *value != before
 }

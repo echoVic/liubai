@@ -22,6 +22,8 @@
 
    它会签名、公证，并在 `darwin-universal/`、`windows-amd64/`、`windows-arm64/` 三个目录里各生成：安装包（`liubai-<版本>.dmg`、`liubai-setup-<版本>-amd64.exe`、`liubai-setup-<版本>-arm64.exe`）、完整更新包 `liubai-<版本>-<平台>.tar.gz`、从最近三个版本升级的增量包 `liubai-<旧版本>-to-<版本>-<平台>.delta`、更新源 `update-<平台>.json`，以及安装脚本（macOS 的 `install.sh`，Windows 两个目录里内容相同的 `install.ps1`）。输出目录顶层还有 `SHA256SUMS`，列出除更新源以外每个文件的 SHA-256。
 
+   MyGo 0.9.2 起公证分两次：先公证并装订 App，再把它放进 DMG 公证，比以前多几分钟；DMG 里的 App 因此也能离线通过 Gatekeeper。
+
    网络不稳时（例如 `lookup github.com: no such host`），构建读不到上一版的更新源，会出现 `No delta updates for <平台>` 或 `No delta update from <版本> for <平台>` 的警告，缺少增量包。这时还没有上传任何文件：网络恢复后删掉输出目录，重新完整构建。
 
 4. 检查产物，每条都应通过：

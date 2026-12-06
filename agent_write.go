@@ -273,18 +273,17 @@ func (w *Workspace) agentDelete(req AgentApplyRequest, locale string) (AgentResu
 	return result, nil
 }
 
-// agentRestore puts back the text and title d had before a change that cannot
-// stand. The text goes through updateLocked, so an opened file is written
-// again too; the title goes back as it was, since updateLocked may title a
-// draft from its text.
+// agentRestore puts d back as the page last saw it, before a change that
+// cannot stand. The text goes through updateLocked, so an opened file is
+// written again too. The title goes back as it was, since updateLocked may
+// title a draft from its text, and so do the revision and the time of the last
+// change: a page that still holds that revision can then save as usual.
 func (w *Workspace) agentRestore(d *Document, before Document) error {
 	if _, err := w.updateLocked(Edit{ID: d.ID, Revision: d.Revision, Content: before.Content, Position: before.Position}); err != nil {
 		return err
 	}
-	if d.Title == before.Title && d.GeneratedTitleSuffix == before.GeneratedTitleSuffix {
-		return nil
-	}
 	d.Title, d.GeneratedTitleSuffix = before.Title, before.GeneratedTitleSuffix
+	d.Revision, d.Updated = before.Revision, before.Updated
 	return w.persist(d)
 }
 

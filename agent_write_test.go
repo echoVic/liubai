@@ -61,6 +61,34 @@ func agentTestBlockLog(t *testing.T, w *Workspace) {
 	}
 }
 
+// agentTestAge dates the last change to document id long ago and saves it, so
+// that a change made now shows in its time. It returns the document as it is
+// then.
+func agentTestAge(t *testing.T, w *Workspace, id string) Document {
+	t.Helper()
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	d := w.docs[id]
+	if d == nil {
+		t.Fatalf("document %s is not in the workspace", id)
+	}
+	d.Updated = 1_000
+	if err := w.persist(d); err != nil {
+		t.Fatal(err)
+	}
+	return *d
+}
+
+// agentTestAsShown is what the page holds of d: a page that holds the same
+// can go on saving d.
+func agentTestAsShown(d Document) Document {
+	return Document{
+		ID: d.ID, Title: d.Title, CustomTitle: d.CustomTitle, GeneratedTitleSuffix: d.GeneratedTitleSuffix,
+		Content: d.Content, Path: d.Path, Updated: d.Updated, Revision: d.Revision, Position: d.Position,
+		Conflict: d.Conflict, Status: d.Status, StatusCode: d.StatusCode,
+	}
+}
+
 func TestAgentNewCreatesDraftWithoutSwitching(t *testing.T) {
 	w := agentTestWorkspace(t)
 	shown := w.current
@@ -572,11 +600,12 @@ func TestAgentApplyUndoesChangesItCannotLog(t *testing.T) {
 			if err := w.SavePosition(d.ID, Position{Anchor: 3, Head: 3}); err != nil {
 				t.Fatal(err)
 			}
+			before := agentTestAge(t, w, d.ID)
 			agentTestBlockLog(t, w)
 			args := map[string]AgentArgs{
 				"new":    {Content: "新的正文"},
 				"append": {ID: d.ID, Content: "追加的一段"},
-				"write":  {ID: d.ID, Revision: agentTestRevision(d.Revision), Content: "# 改写\n改写的正文"},
+				"write":  {ID: d.ID, Revision: agentTestRevision(before.Revision), Content: "# 改写\n改写的正文"},
 				"tag":    {ID: d.ID, Add: []string{"工作"}},
 				"delete": {ID: d.ID},
 			}[command]
@@ -584,8 +613,8 @@ func TestAgentApplyUndoesChangesItCannotLog(t *testing.T) {
 			if err == nil || result.Reply != nil || result.State != nil {
 				t.Fatalf("result %+v, error %v: a change that cannot be logged must fail", result, err)
 			}
-			if got := agentTestGet(t, w, d.ID); got.Content != original || got.Title != "原来的标题" {
-				t.Fatalf("document = %q titled %q, want it as it was", got.Content, got.Title)
+			if got := agentTestAsShown(agentTestGet(t, w, d.ID)); before.Title != "原来的标题" || !reflect.DeepEqual(got, agentTestAsShown(before)) {
+				t.Fatalf("document = %+v, want it as the page saw it: %+v", got, agentTestAsShown(before))
 			}
 			if len(w.docs) != 1 || w.current != d.ID || len(w.agentLog) != 0 {
 				t.Fatalf("%d documents, current %s, %d changes logged", len(w.docs), w.current, len(w.agentLog))
@@ -604,17 +633,22 @@ func TestAgentApplyUndoesChangesItCannotLog(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if doc := reopened.docs[d.ID]; doc == nil || doc.Content != original || reopened.current != d.ID {
+			if doc := reopened.docs[d.ID]; doc == nil || doc.Content != original || doc.Revision != before.Revision || doc.Updated != before.Updated || reopened.current != d.ID {
 				t.Fatalf("after reopening: %+v, current %s", doc, reopened.current)
+			}
+			// The page still holds the revision it saw, so its next save goes in.
+			if _, err := w.Update(Edit{ID: d.ID, Revision: before.Revision, Content: original + "，接着写", Position: before.Position}); err != nil {
+				t.Fatalf("the page's next save: %v", err)
 			}
 		})
 	}
 	t.Run("write to a file", func(t *testing.T) {
 		w := agentTestWorkspace(t)
 		p, file := openFile(t, w, "note.md", "磁盘原文\n")
+		before := agentTestAge(t, w, file.ID)
 		agentTestBlockLog(t, w)
 		_, err := w.AgentApply(AgentApplyRequest{Agent: "Codex", Command: "write", Args: AgentArgs{
-			ID: file.ID, Revision: agentTestRevision(file.Revision), Content: "Agent 的改写\n",
+			ID: file.ID, Revision: agentTestRevision(before.Revision), Content: "Agent 的改写\n",
 		}}, "en")
 		if err == nil {
 			t.Fatal("a write that cannot be logged succeeded")
@@ -622,8 +656,8 @@ func TestAgentApplyUndoesChangesItCannotLog(t *testing.T) {
 		if b, err := os.ReadFile(p); err != nil || string(b) != "磁盘原文\n" {
 			t.Fatalf("file = %q, %v, want the text from before", b, err)
 		}
-		if got := agentTestGet(t, w, file.ID); got.Content != "磁盘原文\n" || got.StatusCode != "fileSaved" {
-			t.Fatalf("document = %q (%s)", got.Content, got.StatusCode)
+		if got := agentTestAsShown(agentTestGet(t, w, file.ID)); before.Content != "磁盘原文\n" || before.StatusCode != "fileSaved" || !reflect.DeepEqual(got, agentTestAsShown(before)) {
+			t.Fatalf("document = %+v, want it as the page saw it: %+v", got, agentTestAsShown(before))
 		}
 	})
 	// Saving titles a draft from its text again, which would lose the title
@@ -639,12 +673,16 @@ func TestAgentApplyUndoesChangesItCannotLog(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		before := agentTestAge(t, w, d.ID)
 		agentTestBlockLog(t, w)
 		if _, err := w.AgentApply(AgentApplyRequest{Agent: "Codex", Command: "append", Args: AgentArgs{ID: d.ID, Content: "追加"}}, "en"); err == nil {
 			t.Fatal("an append that cannot be logged succeeded")
 		}
 		if got := agentTestGet(t, w, d.ID); got.Content != "恢复的正文" || got.Title != "笔记.md · 恢复副本" || got.GeneratedTitleSuffix != "recovery" {
 			t.Fatalf("recovery copy = %q titled %q (suffix %q)", got.Content, got.Title, got.GeneratedTitleSuffix)
+		}
+		if got := agentTestAsShown(agentTestGet(t, w, d.ID)); !reflect.DeepEqual(got, agentTestAsShown(before)) {
+			t.Fatalf("recovery copy = %+v, want it as the page saw it: %+v", got, agentTestAsShown(before))
 		}
 	})
 }

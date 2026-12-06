@@ -123,8 +123,9 @@ var agentCodes = map[string]string{
 // agentFailure is how err is reported to an agent: the code that tells it what
 // to do, and the message in locale. The code is that of the first message of
 // the catalog in err (see agentCodes), or "failed" for any other error. There is
-// no failure without an error. The locale must name a language: with none,
-// errorIn asks the interface for it, which the liubai command must not start.
+// no failure without an error. An empty locale is the language of the
+// interface, which errorIn asks the interface for: Liubai may leave it empty,
+// but the liubai command must not, as it must not start the interface.
 func agentFailure(err error, locale string) *AgentFailure {
 	if err == nil {
 		return nil

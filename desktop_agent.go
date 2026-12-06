@@ -32,7 +32,14 @@ func agentFailed(err error, locale string) AgentResult {
 // returns what the page has to show of it. A change that is refused is the
 // Error of the result, with the code the command reports.
 func (d *Desktop) AgentApply(req AgentApplyRequest) AgentResult {
-	locale := d.locale()
+	return d.agentApplyIn(req, d.locale())
+}
+
+// agentApplyIn is AgentApply with the titles and messages in locale. The app
+// answers in the language of its interface; the -web server answers in the
+// page's, which comes with each request. An empty locale is the interface's
+// language, as in the workspace.
+func (d *Desktop) agentApplyIn(req AgentApplyRequest, locale string) AgentResult {
 	result, err := d.w.AgentApply(req, locale)
 	if err != nil {
 		return agentFailed(err, locale)
@@ -44,7 +51,12 @@ func (d *Desktop) AgentApply(req AgentApplyRequest) AgentResult {
 // UndoAgentChange undoes a change an agent made, and returns what the page has
 // to show of it. A change that cannot be undone is the Error of the result.
 func (d *Desktop) UndoAgentChange(id string) AgentResult {
-	locale := d.locale()
+	return d.undoAgentChangeIn(id, d.locale())
+}
+
+// undoAgentChangeIn is UndoAgentChange with the titles and messages in locale
+// (see agentApplyIn).
+func (d *Desktop) undoAgentChangeIn(id, locale string) AgentResult {
 	result, err := d.w.UndoAgentChange(id, locale)
 	if err != nil {
 		return agentFailed(err, locale)

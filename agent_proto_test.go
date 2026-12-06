@@ -590,6 +590,83 @@ func TestHandleAgentAnswersInTheInterfaceLanguage(t *testing.T) {
 	}
 }
 
+func TestHandleAgentBindingsAnswerInTheLocaleTheyAreGiven(t *testing.T) {
+	w := agentTestWorkspace(t)
+	d := &Desktop{w: w}
+	missing := AgentApplyRequest{Agent: "Codex", Command: "delete", Args: AgentArgs{ID: "no-such-document"}}
+	untitled := AgentApplyRequest{Agent: "Codex", Command: "new", Args: AgentArgs{Content: "```\n只有代码\n```"}}
+	made := d.AgentApply(untitled)
+	if made.Error != nil || made.Reply == nil || d.UndoAgentChange(made.Reply.Change).Error != nil {
+		t.Fatalf("setting up a change that was undone: %+v", made)
+	}
+	noDocument := map[string]string{"en": "Document does not exist", "zh-Hans": "文稿不存在"}
+	undoneAlready := map[string]string{"en": "This change has already been undone.", "zh-Hans": "这条改动已经撤回过了"}
+	titles := map[string]string{"en": locales.In("en").BUntitled(), "zh-Hans": locales.In("zh-Hans").BUntitled()}
+	if titles["en"] == titles["zh-Hans"] {
+		t.Fatalf("an untitled draft has the same title in both languages: %q", titles["en"])
+	}
+	message := func(result AgentResult) string {
+		t.Helper()
+		if result.Error == nil {
+			t.Fatalf("result = %+v, want a failure", result)
+		}
+		return result.Error.Message
+	}
+	title := func(result AgentResult) string {
+		t.Helper()
+		if result.Error != nil || result.Reply == nil || len(result.Recent) != 1 || result.Recent[0].Title != result.Reply.Title {
+			t.Fatalf("result = %+v, want a reply and the same title in Recent", result)
+		}
+		return result.Reply.Title
+	}
+	// newChange is a change that can be undone, of a draft with no title.
+	newChange := func() string {
+		t.Helper()
+		result := d.AgentApply(untitled)
+		if result.Error != nil || result.Reply == nil {
+			t.Fatalf("new = %+v", result)
+		}
+		return result.Reply.Change
+	}
+	undoneTitle := func(result AgentResult) string {
+		t.Helper()
+		if result.Error != nil || len(result.Undo) != 1 {
+			t.Fatalf("undo = %+v, want one document undone", result)
+		}
+		return result.Undo[0].Title
+	}
+	check := func(what, got, language string, want map[string]string) {
+		t.Helper()
+		if got != want[language] {
+			t.Errorf("%s = %q, want %q (%s)", what, got, want[language], language)
+		}
+	}
+
+	// The bound methods answer in the language of the interface, which the
+	// workspace keeps. The dev server asks for the page's language, and what it
+	// is given decides, whatever the interface shows.
+	for _, tc := range []struct{ interfaceIn, askedFor string }{{"en", "zh-Hans"}, {"zh-Hans", "en"}} {
+		w.mu.Lock()
+		w.localePreference = tc.interfaceIn
+		w.mu.Unlock()
+		in := " (interface in " + tc.interfaceIn + ", asked for " + tc.askedFor + ")"
+		check("AgentApply"+in, message(d.AgentApply(missing)), tc.interfaceIn, noDocument)
+		check("agentApplyIn"+in, message(d.agentApplyIn(missing, tc.askedFor)), tc.askedFor, noDocument)
+		check("UndoAgentChange"+in, message(d.UndoAgentChange(made.Reply.Change)), tc.interfaceIn, undoneAlready)
+		check("undoAgentChangeIn"+in, message(d.undoAgentChangeIn(made.Reply.Change, tc.askedFor)), tc.askedFor, undoneAlready)
+		// The titles of what a change made are in that language too.
+		check("AgentApply title"+in, title(d.AgentApply(untitled)), tc.interfaceIn, titles)
+		check("agentApplyIn title"+in, title(d.agentApplyIn(untitled, tc.askedFor)), tc.askedFor, titles)
+		// So is what an undo says of the document it undid.
+		check("UndoAgentChange title"+in, undoneTitle(d.UndoAgentChange(newChange())), tc.interfaceIn, titles)
+		check("undoAgentChangeIn title"+in, undoneTitle(d.undoAgentChangeIn(newChange(), tc.askedFor)), tc.askedFor, titles)
+	}
+	// A failure keeps its code in either language.
+	if got := d.agentApplyIn(missing, "zh-Hans"); got.Error.Code != "not_found" {
+		t.Errorf("agentApplyIn failure = %+v, want not_found", got.Error)
+	}
+}
+
 func TestAgentFailureCodes(t *testing.T) {
 	for _, tc := range []struct {
 		code string

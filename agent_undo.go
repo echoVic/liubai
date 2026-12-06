@@ -67,9 +67,14 @@ func (w *Workspace) UndoAgentChange(id, locale string) (AgentResult, error) {
 	// The documents stay as the undo left them even when the mark cannot be
 	// written, and the result goes back without an error: the user asked for
 	// them as they are now, and the page needs the edits to keep in step.
-	// markAgentUndone keeps the mark in memory all the same. The cost: once
-	// the workspace is opened again, the change can be undone once more, and
-	// a text it put back would then go to a recovery copy as well.
+	// markAgentUndone keeps the mark in memory all the same, so the change can
+	// be undone a second time only once the workspace is opened again, and
+	// that undo changes nothing: a new document this undo took away is gone
+	// and a deleted one it put back is listed ("restored"), a text it put
+	// back is as before ("restored"), a title it put back is no longer the
+	// new one ("title-changed"), and what it left alone is left alone again.
+	// The one exception is a text this undo kept in a recovery copy: it goes
+	// to a second copy.
 	_ = w.markAgentUndone(c.ID, w.clock())
 	return result, nil
 }
@@ -109,11 +114,15 @@ func (w *Workspace) undoNew(doc agentChangeDoc, result *AgentResult, locale stri
 // undoRevise puts back the text a document had before an agent appended to,
 // rewrote or retagged it. That is a save like the user's, so an opened file
 // is written too. A document that changed since, or is gone, keeps what it
-// has, and the text from before goes to a recovery copy beside it. Nothing
-// changes when the log no longer has that text ("missing").
+// has, and the text from before goes to a recovery copy beside it; one that
+// is as it was before the change already needs nothing. Nothing changes when
+// the log no longer has that text ("missing").
 func (w *Workspace) undoRevise(c agentChange, result *AgentResult, locale string) (AgentUndoDoc, error) {
 	doc := c.Docs[0]
 	d := w.docs[doc.ID]
+	if d != nil && agentStateHash(d) == doc.Before {
+		return undoneAs(d, doc, "restored", locale), nil
+	}
 	text, ok := w.agentBefore(c.ID, doc.ID)
 	if !ok {
 		return undoneAs(d, doc, "missing", locale), nil

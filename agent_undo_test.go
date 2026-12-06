@@ -774,21 +774,86 @@ func agentTestFolderAt(t *testing.T, path string) (clear func()) {
 	}
 }
 
-// When the mark is lost, the workspace opened again lets the change be undone
-// once more. A deleted document is back by then, and stays as it is.
-func TestUndoDeleteAgainAfterTheMarkWasLost(t *testing.T) {
+// A document the user already put back as it was before the change needs no
+// recovery copy: the undo leaves it as it is.
+func TestUndoOfATextAlreadyPutBack(t *testing.T) {
 	w := agentTestWorkspace(t)
-	d := agentTestDoc(t, w, "旧稿", "正文")
-	change := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "delete", Args: AgentArgs{ID: d.ID}})
-	agentTestUndo(t, w, change.Reply.Change)
-	back := agentTestGet(t, w, d.ID)
-	w.agentLog[0].Undone = 0
+	d := agentTestDoc(t, w, "", "# 读书笔记\n\n第一段")
+	change := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "append", Args: AgentArgs{ID: d.ID, Content: "第二段"}})
+	appended := agentTestGet(t, w, d.ID)
+	if _, err := w.Update(Edit{ID: d.ID, Revision: appended.Revision, Content: d.Content}); err != nil {
+		t.Fatal(err)
+	}
+	docs := agentTestDocs(w)
 	result := agentTestUndo(t, w, change.Reply.Change)
-	if want := []AgentUndoDoc{{ID: d.ID, Title: "旧稿", Result: "restored"}}; !reflect.DeepEqual(result.Undo, want) {
+	if want := []AgentUndoDoc{{ID: d.ID, Title: "读书笔记", Result: "restored"}}; !reflect.DeepEqual(result.Undo, want) {
 		t.Fatalf("undo = %+v, want %+v", result.Undo, want)
 	}
-	if got := agentTestGet(t, w, d.ID); !reflect.DeepEqual(got, back) {
-		t.Fatalf("document = %+v, want it left as it was: %+v", got, back)
+	if len(result.Edits) != 0 || len(result.Recent) != 0 || len(result.Deleted) != 0 || result.State != nil {
+		t.Fatalf("result = %+v, want nothing to show", result)
+	}
+	if got := agentTestDocs(w); !reflect.DeepEqual(got, docs) {
+		t.Fatalf("documents = %+v, want them as they were: %+v", got, docs)
+	}
+	if !agentTestUndone(w, change.Reply.Change) {
+		t.Fatal("the change is not marked undone")
+	}
+}
+
+// agentTestDocs is every document in w, by ID.
+func agentTestDocs(w *Workspace) map[string]Document {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	docs := map[string]Document{}
+	for id, d := range w.docs {
+		docs[id] = *d
+	}
+	return docs
+}
+
+// When the mark is lost, the workspace opened again lets the change be undone
+// once more. The first undo left nothing for the second to do.
+func TestUndoAgainAfterTheMarkWasLost(t *testing.T) {
+	for _, tc := range []struct {
+		command string
+		// change has an agent make the change, and returns its ID and what
+		// the second undo says.
+		change func(t *testing.T, w *Workspace) (string, AgentUndoDoc)
+	}{
+		{"new", func(t *testing.T, w *Workspace) (string, AgentUndoDoc) {
+			change := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "new", Args: AgentArgs{Title: "会议记录", Content: "# 议题\n"}})
+			return change.Reply.Change, AgentUndoDoc{ID: change.Reply.ID, Title: "会议记录", Result: "restored"}
+		}},
+		{"append", func(t *testing.T, w *Workspace) (string, AgentUndoDoc) {
+			d := agentTestDoc(t, w, "", "# 读书笔记\n\n第一段")
+			change := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "append", Args: AgentArgs{ID: d.ID, Content: "第二段"}})
+			return change.Reply.Change, AgentUndoDoc{ID: d.ID, Title: "读书笔记", Result: "restored"}
+		}},
+		{"delete", func(t *testing.T, w *Workspace) (string, AgentUndoDoc) {
+			d := agentTestDoc(t, w, "旧稿", "正文")
+			change := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "delete", Args: AgentArgs{ID: d.ID}})
+			return change.Reply.Change, AgentUndoDoc{ID: d.ID, Title: "旧稿", Result: "restored"}
+		}},
+		{"rename", func(t *testing.T, w *Workspace) (string, AgentUndoDoc) {
+			d := agentTestDoc(t, w, "旧稿", "正文")
+			change := agentTestRename(t, w, d.ID, "新稿")
+			return change.Reply.Change, AgentUndoDoc{ID: d.ID, Title: "旧稿", Result: "title-changed"}
+		}},
+	} {
+		t.Run(tc.command, func(t *testing.T) {
+			w := agentTestWorkspace(t)
+			change, want := tc.change(t, w)
+			agentTestUndo(t, w, change)
+			docs := agentTestDocs(w)
+			w.agentLog[0].Undone = 0
+			result := agentTestUndo(t, w, change)
+			if !reflect.DeepEqual(result.Undo, []AgentUndoDoc{want}) {
+				t.Fatalf("undo = %+v, want %+v", result.Undo, want)
+			}
+			if got := agentTestDocs(w); !reflect.DeepEqual(got, docs) {
+				t.Fatalf("documents = %+v, want them left as they were: %+v", got, docs)
+			}
+		})
 	}
 }
 

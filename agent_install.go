@@ -21,6 +21,11 @@ const agentLauncherNote = "liubai-launcher: written by Liubai and rewritten each
 // the Liubai that wrote the skill.
 const agentManagedFile = ".liubai-managed"
 
+// agentSkillDescription tells an agent when to use the skill, in the words
+// the user may say it in, Chinese ones too, which are not to be translated.
+// It stays on one line, where the marker that the i18n check skips can be.
+const agentSkillDescription = `Use when the user wants to search, read, write down or organize notes in Liubai (留白), their Markdown notes app and personal knowledge base, e.g. "查一下我在留白里的笔记", "记到留白里", "整理我的知识库", "search my notes", "save this to my notes". Keywords: 留白, Liubai, 笔记, 知识库, 草稿, 标签, 双链.` // i18n-ignore
+
 // agentSkillTemplate is the SKILL.md that Liubai installs, <command> standing
 // for the command that the agent runs. The skill only sends the agent to the
 // guide, which comes with the program and so is always the running Liubai's.
@@ -28,7 +33,7 @@ const agentManagedFile = ".liubai-managed"
 // value.
 const agentSkillTemplate = `---
 name: liubai
-description: 'Use when the user wants to search, read, write down or organize notes in Liubai (留白), their Markdown notes app and personal knowledge base, e.g. "查一下我在留白里的笔记", "记到留白里", "整理我的知识库", "search my notes", "save this to my notes". Keywords: 留白, Liubai, 笔记, 知识库, 草稿, 标签, 双链.'
+description: '` + agentSkillDescription + `'
 ---
 
 # Liubai
@@ -58,9 +63,10 @@ var agentSkills = []agentSkill{
 
 // agentInstaller installs the liubai command and the agents' skills into the
 // home folder Home, for the Liubai whose program is Exe, of version Version,
-// on the system GOOS. It only ever changes or deletes what Liubai wrote: a
-// launcher whose second line is Liubai's note, and a skill folder (not a link)
-// that holds Liubai's mark.
+// on the system GOOS. It only ever changes or deletes what Liubai wrote, and
+// only in the home folder once links are followed: a launcher whose second
+// line is Liubai's note, and a skill folder (not a link) that holds Liubai's
+// mark.
 type agentInstaller struct {
 	Home, Exe, GOOS, Version string
 	Getenv                   func(string) string // the user's environment variables (os.Getenv); nil for none
@@ -158,8 +164,13 @@ func (i agentInstaller) shPath(path string) string {
 
 // launcherState tells what is in a launcher's place: nothing ("absent"), a
 // launcher Liubai wrote ("ours"), or anything else ("taken"), which Liubai
-// leaves alone. A link is never Liubai's, nor is what cannot be read.
-func launcherState(path string) string {
+// leaves alone. A link is never Liubai's, nor is what cannot be read, nor
+// anything in a folder that a link leads out of the home folder to: another
+// user's Liubai may have written it.
+func (i agentInstaller) launcherState(path string) string {
+	if !i.inHome(filepath.Dir(path)) {
+		return "taken"
+	}
 	info, err := os.Lstat(path)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
@@ -198,12 +209,12 @@ func writeLauncher(l agentLauncher) error {
 // when its name is not quoted (see the guide).
 func (i agentInstaller) command(a agentSkill) string {
 	if i.GOOS == "windows" && a.PowerShell {
-		if l := i.cmdLauncher(); launcherState(l.path) == "ours" {
+		if l := i.cmdLauncher(); i.launcherState(l.path) == "ours" {
 			return psWord(l.path)
 		}
 		return psWord(i.Exe) + " --cli"
 	}
-	if l := i.shLauncher(); launcherState(l.path) == "ours" {
+	if l := i.shLauncher(); i.launcherState(l.path) == "ours" {
 		return shWord(i.shPath(l.path))
 	}
 	return shWord(i.shPath(i.Exe)) + " --cli"
@@ -218,18 +229,19 @@ func (i agentInstaller) skillDir(a agentSkill) (string, bool) {
 	return filepath.Join(skills, "liubai"), i.inHome(skills)
 }
 
-// inHome reports whether path, as far as it exists, is in the home folder once
-// links are followed.
+// inHome reports whether path is in the home folder once the links on the way
+// are followed, Windows junctions too, as far as it exists: what does not
+// exist yet, Liubai makes in the folder above it. A link that cannot be
+// followed may lead anywhere, so out of it too.
 func (i agentInstaller) inHome(path string) bool {
-	home, err := filepath.EvalSymlinks(i.Home)
+	home, err := agentRealPath(i.Home)
 	if err != nil {
 		return false
 	}
 	for {
-		resolved, err := filepath.EvalSymlinks(path)
+		_, err := os.Lstat(path)
 		if err == nil {
-			rel, err := filepath.Rel(home, resolved)
-			return err == nil && filepath.IsLocal(rel)
+			break
 		}
 		parent := filepath.Dir(path)
 		if !errors.Is(err, fs.ErrNotExist) || parent == path {
@@ -237,6 +249,70 @@ func (i agentInstaller) inHome(path string) bool {
 		}
 		path = parent
 	}
+	resolved, err := agentRealPath(path)
+	if err != nil {
+		return false
+	}
+	rel, err := filepath.Rel(home, resolved)
+	return err == nil && filepath.IsLocal(rel)
+}
+
+// agentRealPath is path, an absolute path, with each link on the way
+// followed: symbolic links, and the junctions of Windows (mklink /J), which Go
+// reports as irregular files and filepath.EvalSymlinks leaves as they are.
+// Like EvalSymlinks, it fails for a path that does not exist, and for a link
+// it cannot follow.
+func agentRealPath(path string) (string, error) {
+	links := 0
+	resolved, err := agentResolve(filepath.Clean(path), &links)
+	if err != nil {
+		return "", err
+	}
+	// With no link left, EvalSymlinks only spells the names as they are on
+	// disk: on Windows, in their case and long form, as the home folder's.
+	return filepath.EvalSymlinks(resolved)
+}
+
+// agentResolve is agentRealPath for a clean path, links counting the links
+// followed so far.
+func agentResolve(path string, links *int) (string, error) {
+	parent := filepath.Dir(path)
+	if parent == path {
+		return path, nil // a root
+	}
+	dir, err := agentResolve(parent, links)
+	if err != nil {
+		return "", err
+	}
+	path = filepath.Join(dir, filepath.Base(path))
+	info, err := os.Lstat(path)
+	if err != nil {
+		return "", err
+	}
+	// A junction is irregular and no folder; a folder may be irregular too,
+	// as OneDrive's are, and is no link.
+	if mode := info.Mode(); mode&fs.ModeSymlink == 0 && (mode&fs.ModeIrregular == 0 || mode.IsDir()) {
+		return path, nil
+	}
+	if *links++; *links > 40 {
+		return "", errors.New(path + ": too many links")
+	}
+	target, err := os.Readlink(path)
+	if err != nil {
+		// The link is there, whatever err says: not fs.ErrNotExist.
+		return "", errors.New(path + " is a link that cannot be followed: " + err.Error())
+	}
+	switch {
+	case filepath.IsAbs(target):
+	case filepath.VolumeName(target) != "":
+		// C:x is in the current folder of drive C:, which Liubai does not know.
+		return "", errors.New(path + " leads to " + target)
+	case target != "" && os.IsPathSeparator(target[0]):
+		target = filepath.VolumeName(dir) + target // \x is on the link's drive
+	default:
+		target = filepath.Join(dir, target)
+	}
+	return agentResolve(filepath.Clean(target), links)
 }
 
 // managedSkill reports whether dir is a skill folder that Liubai wrote, a
@@ -323,7 +399,7 @@ func (i agentInstaller) Install() (AgentInstallStatus, error) {
 		return AgentInstallStatus{Agents: []string{}}, err
 	}
 	for _, l := range i.launchers() {
-		if launcherState(l.path) == "taken" {
+		if i.launcherState(l.path) == "taken" {
 			continue
 		}
 		if err := writeLauncher(l); err != nil {
@@ -356,7 +432,7 @@ func (i agentInstaller) Refresh() error {
 	}
 	var errs []error
 	for _, l := range i.launchers() {
-		if launcherState(l.path) != "taken" {
+		if i.launcherState(l.path) != "taken" {
 			errs = append(errs, writeLauncher(l))
 		}
 	}
@@ -375,7 +451,7 @@ func (i agentInstaller) Remove() error {
 	}
 	var errs []error
 	for _, l := range i.launchers() {
-		if launcherState(l.path) == "ours" {
+		if i.launcherState(l.path) == "ours" {
 			errs = append(errs, os.Remove(l.path))
 		}
 	}
@@ -396,7 +472,7 @@ func (i agentInstaller) Status() AgentInstallStatus {
 		return s
 	}
 	for _, l := range i.launchers() {
-		switch launcherState(l.path) {
+		switch i.launcherState(l.path) {
 		case "ours":
 			s.Command = cmp.Or(s.Command, l.path)
 		case "taken":

@@ -169,6 +169,44 @@ func (d *Desktop) applyAgent(req AgentApplyRequest) AgentResult {
 	return d.askAgentPage("liubaiAgentApply", req)
 }
 
+// startAgent opens the socket the liubai command reaches Liubai through, once
+// the user lets agents in and the page is ready to take their changes in. The
+// -web server has no integration, and opens none. Calling it again keeps an
+// open socket, and tries again after a failure, whose reason the settings page
+// shows (agentError).
+func (d *Desktop) startAgent() {
+	if d.native == nil || !d.pageReady.Load() {
+		return
+	}
+	d.agentMu.Lock()
+	defer d.agentMu.Unlock()
+	if d.agent != nil || !d.w.AgentEnabled() {
+		return
+	}
+	// What the server itself refuses is in the language of the interface too.
+	reject := func(err error) agentResponse { return agentRefusal(err, d.locale()) }
+	d.agent, d.agentErr = listenAgent(agentSocketPath(d.w.root), d.handleAgent, reject)
+}
+
+// stopAgent closes the socket, and forgets why it could not open: the liubai
+// command reaches Liubai no more. A request being answered still gets its
+// answer.
+func (d *Desktop) stopAgent() {
+	d.agentMu.Lock()
+	defer d.agentMu.Unlock()
+	if d.agent != nil {
+		_ = d.agent.Close()
+	}
+	d.agent, d.agentErr = nil, nil
+}
+
+// agentError is why the socket could not open, for the settings page, or nil.
+func (d *Desktop) agentError() error {
+	d.agentMu.Lock()
+	defer d.agentMu.Unlock()
+	return d.agentErr
+}
+
 // agentChangeResponse is the response to a change, from what making it gave:
 // the failure, or the reply that says what stands now.
 func agentChangeResponse(result AgentResult, locale string) agentResponse {

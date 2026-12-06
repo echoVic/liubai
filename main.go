@@ -46,6 +46,9 @@ type Desktop struct {
 	allowClose   atomic.Bool
 	pending      atomic.Bool
 	pageReady    atomic.Bool
+	agentMu      sync.Mutex   // guards agent and agentErr
+	agent        *agentServer // the socket the liubai command reaches Liubai through, while it is open
+	agentErr     error        // why the socket could not open, for the settings page
 }
 
 // openPath opens a file from Finder, a drop or a second launch. Once the page
@@ -93,6 +96,7 @@ func (d *Desktop) openFailure(path string, err error) {
 
 func (d *Desktop) State() WorkspaceState {
 	d.pageReady.Store(true)
+	d.startAgent()
 	defer d.syncNative("")
 	return valueIn(d.w.State(), i18n.Locale()).(WorkspaceState)
 }
@@ -678,6 +682,7 @@ func main() {
 			log.Print(err)
 		}
 	})
+	mygo.App.OnQuit(d.stopAgent)
 	mygo.App.WhenReady(func() {
 		w.mu.Lock()
 		appearance := w.appearance

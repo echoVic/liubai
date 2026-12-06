@@ -104,6 +104,7 @@ type index struct {
 	Version          int              `json:"version"`
 	Current          string           `json:"current"`
 	Appearance       Appearance       `json:"appearance"`
+	Agent            bool             `json:"agent,omitempty"`
 }
 type Edit struct {
 	RecoverySequence uint64   `json:"recoverySequence,omitempty"`
@@ -127,6 +128,7 @@ type Workspace struct {
 	quarantineDir    string
 	agentLog         []agentChange    // what agents changed, oldest first
 	now              func() time.Time // the clock of the agent log; time.Now when nil
+	agentEnabled     bool             // the user lets agents use Liubai through the liubai command
 }
 
 func uid() string {
@@ -286,6 +288,7 @@ func openWorkspace(root string) (*Workspace, error) {
 			if x.Capture != nil {
 				w.capture = *x.Capture
 			}
+			w.agentEnabled = x.Agent
 			if validTheme(x.Appearance.Theme) {
 				x.Appearance.Layout = normalizeLayout(x.Appearance.Layout)
 				normalizeAppearance(&x.Appearance)
@@ -497,9 +500,11 @@ func (w *Workspace) restoreIndex(b []byte) {
 		Current          json.RawMessage            `json:"current"`
 		LocalePreference json.RawMessage            `json:"localePreference"`
 		Appearance       map[string]json.RawMessage `json:"appearance"`
+		Agent            json.RawMessage            `json:"agent"`
 	}
 	_ = json.Unmarshal(b, &x)
 	_ = json.Unmarshal(x.Current, &w.current)
+	_ = json.Unmarshal(x.Agent, &w.agentEnabled)
 	var locale string
 	if json.Unmarshal(x.LocalePreference, &locale) == nil && knownLocale(locale) {
 		w.localePreference = locale
@@ -546,7 +551,7 @@ func safeID(s string) bool {
 	return err == nil
 }
 func (w *Workspace) saveIndex() error {
-	b, err := json.Marshal(index{Version: 1, Current: w.current, LocalePreference: w.localePreference, Appearance: w.appearance, Capture: &w.capture})
+	b, err := json.Marshal(index{Version: 1, Current: w.current, LocalePreference: w.localePreference, Appearance: w.appearance, Capture: &w.capture, Agent: w.agentEnabled})
 	if err != nil {
 		return err
 	}

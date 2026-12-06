@@ -684,6 +684,9 @@ func TestAgentFailureCodes(t *testing.T) {
 			"bFilterInvalidTag", "bWikiInvalidName",
 		}},
 		{"version_mismatch", []string{"bAgentVersionMismatch"}},
+		// The liubai command's own, when it cannot reach Liubai.
+		{"unavailable", []string{"bAgentUnavailable"}},
+		{"blocked", []string{"bAgentBlocked"}},
 		// Undoing is no command of the liubai command, so what it refuses is
 		// no more than a failure, as is any other message nobody maps.
 		{"failed", []string{"bAgentAlreadyUndone", "bUnknownTheme"}},

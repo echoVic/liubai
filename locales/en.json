@@ -618,5 +618,7 @@
   "bAgentTitleTaken": "Another document is already titled “{title}”.",
   "bAgentAlreadyUndone": "This change has already been undone.",
   "bAgentUsage": "Usage: {usage}",
-  "bAgentVersionMismatch": "Liubai has been updated. Restart Liubai and try again."
+  "bAgentVersionMismatch": "Liubai has been updated. Restart Liubai and try again.",
+  "bAgentUnavailable": "Could not reach Liubai or open it.",
+  "bAgentBlocked": "The agent’s sandbox blocked the connection to Liubai. Run this command outside the sandbox."
 }

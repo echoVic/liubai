@@ -118,6 +118,8 @@ var agentCodes = map[string]string{
 	"bSearchQueryTooLong":    "invalid",
 	"bSearchQueryLineBreak":  "invalid",
 	"bAgentVersionMismatch":  "version_mismatch",
+	"bAgentUnavailable":      "unavailable", // the liubai command's own
+	"bAgentBlocked":          "blocked",     // the liubai command's own
 }
 
 // agentFailure is how err is reported to an agent: the code that tells it what

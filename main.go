@@ -595,6 +595,11 @@ func menuTemplateFor(goos string, msgs locales.Messages, action func(string) fun
 }
 
 func main() {
+	// The liubai command, before anything that may start the interface: the
+	// flags' help below asks the interface for its language.
+	if len(os.Args) > 1 && os.Args[1] == "--cli" {
+		os.Exit(runCLI(os.Args[2:], defaultCLIEnv()))
+	}
 	webAddr := flag.String("web", "", locales.BWebHelp())
 	dataDir := flag.String("data-dir", "", locales.BDataDirHelp())
 	flag.Parse()

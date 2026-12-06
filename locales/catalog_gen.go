@@ -8443,3 +8443,37 @@ func BAgentVersionMismatch() string { return In(i18n.Locale()).BAgentVersionMism
 func (msgs Messages) BAgentVersionMismatch() string {
 	return Catalog.Format(msgs.locale, "bAgentVersionMismatch", nil)
 }
+
+// BAgentUnavailable says "连不上留白，也没能打开它"
+// in the language the app shows.
+//
+// liubai command error: the command could not reach the running Liubai, and
+// could not open Liubai either (or Liubai did not answer).
+func BAgentUnavailable() string { return In(i18n.Locale()).BAgentUnavailable() }
+
+// BAgentUnavailable says "连不上留白，也没能打开它"
+// in the language of msgs.
+//
+// liubai command error: the command could not reach the running Liubai, and
+// could not open Liubai either (or Liubai did not answer).
+func (msgs Messages) BAgentUnavailable() string {
+	return Catalog.Format(msgs.locale, "bAgentUnavailable", nil)
+}
+
+// BAgentBlocked says "连接留白被 Agent 的沙箱拦下了，请在沙箱外运行这条命令"
+// in the language the app shows.
+//
+// liubai command error: the sandbox of the agent that ran the command (such
+// as Claude Code or Codex) kept it from connecting to Liubai; the agent
+// should run the command again outside its sandbox.
+func BAgentBlocked() string { return In(i18n.Locale()).BAgentBlocked() }
+
+// BAgentBlocked says "连接留白被 Agent 的沙箱拦下了，请在沙箱外运行这条命令"
+// in the language of msgs.
+//
+// liubai command error: the sandbox of the agent that ran the command (such
+// as Claude Code or Codex) kept it from connecting to Liubai; the agent
+// should run the command again outside its sandbox.
+func (msgs Messages) BAgentBlocked() string {
+	return Catalog.Format(msgs.locale, "bAgentBlocked", nil)
+}

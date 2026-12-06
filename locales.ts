@@ -3509,6 +3509,18 @@ export interface Messages {
    * `留白已经更新，请重启留白后再试`
    */
   bAgentVersionMismatch(): string;
+  /**
+   * liubai command error: the command could not reach the running Liubai, and could not open Liubai either (or Liubai did not answer).
+   *
+   * `连不上留白，也没能打开它`
+   */
+  bAgentUnavailable(): string;
+  /**
+   * liubai command error: the sandbox of the agent that ran the command (such as Claude Code or Codex) kept it from connecting to Liubai; the agent should run the command again outside its sandbox.
+   *
+   * `连接留白被 Agent 的沙箱拦下了，请在沙箱外运行这条命令`
+   */
+  bAgentBlocked(): string;
 }
 
 const catalog = createCatalog<Messages>({
@@ -4125,6 +4137,8 @@ const catalog = createCatalog<Messages>({
     "bAgentAlreadyUndone": [],
     "bAgentUsage": ["usage"],
     "bAgentVersionMismatch": [],
+    "bAgentUnavailable": [],
+    "bAgentBlocked": [],
   },
   messages: {
     "zh-Hans": {
@@ -4734,6 +4748,8 @@ const catalog = createCatalog<Messages>({
       "bAgentAlreadyUndone": "这条改动已经撤回过了",
       "bAgentUsage": "用法：{usage}",
       "bAgentVersionMismatch": "留白已经更新，请重启留白后再试",
+      "bAgentUnavailable": "连不上留白，也没能打开它",
+      "bAgentBlocked": "连接留白被 Agent 的沙箱拦下了，请在沙箱外运行这条命令",
     },
     "en": {
       "fPaper": "Paper",
@@ -5342,6 +5358,8 @@ const catalog = createCatalog<Messages>({
       "bAgentAlreadyUndone": "This change has already been undone.",
       "bAgentUsage": "Usage: {usage}",
       "bAgentVersionMismatch": "Liubai has been updated. Restart Liubai and try again.",
+      "bAgentUnavailable": "Could not reach Liubai or open it.",
+      "bAgentBlocked": "The agent’s sandbox blocked the connection to Liubai. Run this command outside the sandbox.",
     },
   },
 });

@@ -47,7 +47,13 @@
   - CurlGo 的命令输出 `{schemaVersion, ok, result|error}`，`curlgo skill` 打印内置的用法说明。
   - Pilion 在设置里提供「安装到 Agent」：写 `~/.local/bin/pilion`（每次启动重写），把 skill 装进 Agent 的 skill 目录，并用标记文件认出自己装的那份。
 
-实测：在本机 Claude Code 的沙箱里运行的程序，能连上 `~/Library/Application Support` 下由沙箱外程序开的 socket。Codex 的沙箱没有试过。
+Agent 的沙箱：
+
+- **Claude Code**（本机实测）：在它的沙箱里运行的程序，能连上 `~/Library/Application Support` 下由沙箱外程序开的 socket，也能用 `open -g` 打开一个 App。
+- **Codex**（读本机的 Codex 源码，未实测）：
+  - 默认的沙箱不让连本机 socket。只有打开网络访问，或者把 socket 列进允许名单才行（`codex-rs/sandboxing/src/seatbelt.rs`）。
+  - Windows 上它用受限的令牌或单独的沙箱账户运行命令，同样连不上只对用户本人开放的 socket。
+  - 用户在 Codex 里选了「以后都允许」的命令前缀，会写成一条 `prefix_rule`，之后匹配的命令不再询问，并在沙箱外运行（`core/src/exec_policy.rs`）。前提是这一行命令里的每一段都被允许：`cat x | liubai …` 里的 `cat` 没被允许，整行就仍在沙箱里跑。用户的 Codex 里已经有一百多条这样的规则。
 
 ## 目标
 
@@ -171,6 +177,7 @@
   - `title_taken`：标题已被另一篇用了
   - `invalid`：内容太大、不是 UTF-8、标题不合法等
   - `unavailable`：连不上留白，或打不开它
+  - `blocked`：连接被 Agent 的沙箱拦下（我定）。这时不去打开留白：在沙箱里打开的留白可能用错账户，或者根本打不开。
   - `version_mismatch`：命令和正在运行的留白版本不一致
 
 ### 用法说明和 skill
@@ -186,7 +193,8 @@
     - `stale_revision`：重读，在新内容上重做。
     - `version_mismatch`：请用户重启留白。
   - 改写时带上版本号；能追加就不改写；保留用户原来的格式。
-  - Windows 的 PowerShell 里，正文用 `--file` 传。
+  - 每次都用同一种写法调用命令（我定）：Agent 里「以后都允许」的规则按命令开头匹配，写法一变就又要问。
+  - 正文用 heredoc 或 `--file` 传，不从别的命令用管道接过来（我定）：Codex 只在整行命令都被允许时才放到沙箱外运行。Windows 的 PowerShell 里用 `--file`。
   - 所有改动用户都能在留白里撤回。
 - 不谈批准和权限。
 
@@ -342,6 +350,17 @@
   - 用户的数据目录；
   - `~/.local/bin`；
   - Agent 的 skill 目录。
+- 原生应用里的行为，开发时只能间接验证（我定）：
+  - 开发版没法和用户的留白隔开。`-data-dir` 只换文稿的目录：macOS 上 MyGo 自己的用户数据仍固定在 `~/Library/Application Support/Liubai`（`main()` 里的 `pinUserData`），单实例锁也和正式版共用。所以开发时不跑原生应用，这一次也不为它加隔离。
+  - 能自动化的都自动化：
+    - 用 `go build` 出的程序在临时 HOME 里跑 `--cli` 命令，确认它不碰单实例锁、不注册成 App（`lsappinfo` 里看不到）、立刻退出。
+    - 页面一侧走浏览器检查，设置页走 `ui.Tester`。
+    - 打开留白的那一步，测试只核对要执行的命令，不真的去打开。
+  - 剩下的列进验证记录，作为真机清单，在签名的版本上走一遍：
+    - 自动打开留白；
+    - 安装到真实的目录；
+    - 原生窗口里的提示和撤回；
+    - 用 Claude Code 和 Codex 各实际用一次。
 - Windows 只能靠 CI：`GOOS=windows go vet`，以及 Windows 工作流里的测试。
   - 留白在 Windows 上是 GUI 程序。Agent 通过管道读输出没有问题；在控制台窗口里直接敲命令，可能看不到输出，这可以接受（我定）。
   - 中文经过 PowerShell 的管道可能被转码。所以正文提供 `--file`，用法说明里也提醒；输出的编码在 CI 上验证。

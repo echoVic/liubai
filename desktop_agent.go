@@ -78,10 +78,14 @@ func (d *Desktop) undoAgentChange(id string) AgentResult {
 	return d.askAgentPage("liubaiAgentUndo", id)
 }
 
-// agentChanged tells the settings window, when it is open, that agents changed
-// documents, so that its list of changes follows. The window's state belongs to
-// the main thread, as in ShowSettings.
+// agentChanged tells the windows that agents changed documents. The main
+// window follows its open document again, its file and whether it is edited,
+// as after Delete or Reload: the change may be to that document, or may have
+// opened another. The settings window, when it is open, lists the change; its
+// state belongs to the main thread, as in ShowSettings. Neither waits; call it
+// without w.mu held.
 func (d *Desktop) agentChanged() {
+	d.syncNative("")
 	if d.native == nil || d.win == nil {
 		return
 	}

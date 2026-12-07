@@ -3521,6 +3521,90 @@ export interface Messages {
    * `连接留白被 Agent 的沙箱拦下了，请在沙箱外运行这条命令`
    */
   bAgentBlocked(): string;
+  /**
+   * Button that undoes a change an agent (such as Claude Code or Codex) made to the user's documents with the liubai command.
+   *
+   * `撤回`
+   */
+  fAgentUndo(): string;
+  /**
+   * Notice after the user undid a change an agent made to their documents, when every document is back as it was before the change.
+   *
+   * `已撤回`
+   */
+  fAgentUndone(): string;
+  /**
+   * Name shown for the agent that changed the user's documents with the liubai command, when it is not known which agent it was.
+   *
+   * `Agent`
+   */
+  fAgentUnknown(): string;
+  /**
+   * Notice in the editor, with an Undo button: an agent added text at the end of the document the user has open. agent is its name, such as Claude Code.
+   *
+   * `{agent} 在这篇末尾追加了内容`
+   */
+  fAgentToastAppend(agent: string): string;
+  /**
+   * Notice in the editor, with an Undo button: an agent replaced the text of the document the user has open. agent is its name, such as Claude Code.
+   *
+   * `{agent} 改写了这篇`
+   */
+  fAgentToastWrite(agent: string): string;
+  /**
+   * Notice in the editor, with an Undo button: an agent gave the document the user has open another title. agent is its name, such as Claude Code.
+   *
+   * `{agent} 改了这篇的标题`
+   */
+  fAgentToastRename(agent: string): string;
+  /**
+   * Notice in the editor, with an Undo button: an agent renamed another document, and the [[links]] to it in the document the user has open now use the new title. agent is its name, such as Claude Code.
+   *
+   * `{agent} 更新了这篇里的链接`
+   */
+  fAgentToastLinks(agent: string): string;
+  /**
+   * Notice in the editor, with an Undo button: an agent added or removed tags of the document the user has open. agent is its name, such as Claude Code.
+   *
+   * `{agent} 改了这篇的标签`
+   */
+  fAgentToastTag(agent: string): string;
+  /**
+   * Notice in the editor, with an Undo button: an agent deleted the document the user had open, and another document is now open. agent is its name, such as Claude Code; title is the deleted document's.
+   *
+   * `{agent} 删除了「{title}」`
+   */
+  fAgentToastDelete(agent: string, title: string): string;
+  /**
+   * Notice after undoing an agent's change: the document changed again after it, so it keeps its text, and the text from before the agent's change is in a new recovery copy. copy is the copy's title.
+   *
+   * `「{title}」之后又改过，改动前的版本放在「{copy}」`
+   */
+  fAgentUndoRecovery(title: string, copy: string): string;
+  /**
+   * Notice after undoing an agent's change: the agent created this document, but it changed afterwards, so the undo did not delete it.
+   *
+   * `「{title}」之后又改过，留着没删`
+   */
+  fAgentUndoKept(title: string): string;
+  /**
+   * Notice after undoing an agent's change: the document, or the text it had before the change, can no longer be found (for example, it left the trash), so nothing was restored.
+   *
+   * `「{title}」已经找不到了，没法恢复`
+   */
+  fAgentUndoMissing(title: string): string;
+  /**
+   * Notice after undoing an agent's rename: the document's title changed again afterwards, so the undo left the title as it is now.
+   *
+   * `「{title}」的标题之后又改过，没有改回去`
+   */
+  fAgentUndoTitleChanged(title: string): string;
+  /**
+   * Notice after undoing an agent's deletion of an opened Markdown file: the document is listed in the sidebar again, but the file is no longer where it was on disk.
+   *
+   * `「{title}」回到了侧栏，但文件已经不在原处`
+   */
+  fAgentUndoFileMissing(title: string): string;
 }
 
 const catalog = createCatalog<Messages>({
@@ -4139,6 +4223,20 @@ const catalog = createCatalog<Messages>({
     "bAgentVersionMismatch": [],
     "bAgentUnavailable": [],
     "bAgentBlocked": [],
+    "fAgentUndo": [],
+    "fAgentUndone": [],
+    "fAgentUnknown": [],
+    "fAgentToastAppend": ["agent"],
+    "fAgentToastWrite": ["agent"],
+    "fAgentToastRename": ["agent"],
+    "fAgentToastLinks": ["agent"],
+    "fAgentToastTag": ["agent"],
+    "fAgentToastDelete": ["agent", "title"],
+    "fAgentUndoRecovery": ["title", "copy"],
+    "fAgentUndoKept": ["title"],
+    "fAgentUndoMissing": ["title"],
+    "fAgentUndoTitleChanged": ["title"],
+    "fAgentUndoFileMissing": ["title"],
   },
   messages: {
     "zh-Hans": {
@@ -4750,6 +4848,20 @@ const catalog = createCatalog<Messages>({
       "bAgentVersionMismatch": "留白已经更新，请重启留白后再试",
       "bAgentUnavailable": "连不上留白，也没能打开它",
       "bAgentBlocked": "连接留白被 Agent 的沙箱拦下了，请在沙箱外运行这条命令",
+      "fAgentUndo": "撤回",
+      "fAgentUndone": "已撤回",
+      "fAgentUnknown": "Agent",
+      "fAgentToastAppend": "{agent} 在这篇末尾追加了内容",
+      "fAgentToastWrite": "{agent} 改写了这篇",
+      "fAgentToastRename": "{agent} 改了这篇的标题",
+      "fAgentToastLinks": "{agent} 更新了这篇里的链接",
+      "fAgentToastTag": "{agent} 改了这篇的标签",
+      "fAgentToastDelete": "{agent} 删除了「{title}」",
+      "fAgentUndoRecovery": "「{title}」之后又改过，改动前的版本放在「{copy}」",
+      "fAgentUndoKept": "「{title}」之后又改过，留着没删",
+      "fAgentUndoMissing": "「{title}」已经找不到了，没法恢复",
+      "fAgentUndoTitleChanged": "「{title}」的标题之后又改过，没有改回去",
+      "fAgentUndoFileMissing": "「{title}」回到了侧栏，但文件已经不在原处",
     },
     "en": {
       "fPaper": "Paper",
@@ -5360,6 +5472,20 @@ const catalog = createCatalog<Messages>({
       "bAgentVersionMismatch": "Liubai has been updated. Restart Liubai and try again.",
       "bAgentUnavailable": "Could not reach Liubai or open it.",
       "bAgentBlocked": "The agent’s sandbox blocked the connection to Liubai. Run this command outside the sandbox.",
+      "fAgentUndo": "Undo",
+      "fAgentUndone": "Undone",
+      "fAgentUnknown": "Agent",
+      "fAgentToastAppend": "{agent} appended to this document",
+      "fAgentToastWrite": "{agent} rewrote this document",
+      "fAgentToastRename": "{agent} renamed this document",
+      "fAgentToastLinks": "{agent} updated the links in this document",
+      "fAgentToastTag": "{agent} changed the tags of this document",
+      "fAgentToastDelete": "{agent} deleted “{title}”",
+      "fAgentUndoRecovery": "“{title}” changed afterwards; the earlier version is in “{copy}”.",
+      "fAgentUndoKept": "“{title}” changed afterwards, so it was kept.",
+      "fAgentUndoMissing": "“{title}” can no longer be found, so it wasn’t restored.",
+      "fAgentUndoTitleChanged": "The title of “{title}” changed afterwards, so it wasn’t changed back.",
+      "fAgentUndoFileMissing": "“{title}” is back in the sidebar, but its file is no longer there.",
     },
   },
 });

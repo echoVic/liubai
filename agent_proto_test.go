@@ -561,6 +561,34 @@ func TestHandleAgentBindingsReportFailuresInTheResult(t *testing.T) {
 	}
 }
 
+func TestHandleAgentBindingsTellTheWindowOfAChange(t *testing.T) {
+	w := agentTestWorkspace(t)
+	// The integration's worker does not run here, so a signal stays queued.
+	d := &Desktop{w: w, native: newDesktopIntegration(w)}
+	defer d.native.cancel()
+	signalled := func() bool {
+		select {
+		case <-d.native.wake:
+			return true
+		default:
+			return false
+		}
+	}
+	id := w.State().Current.ID
+	if got := d.AgentApply(AgentApplyRequest{Agent: "Codex", Command: "append", Args: AgentArgs{ID: "no-such-document", Content: "段落"}}); got.Error == nil || signalled() {
+		t.Fatalf("a refused change: %+v, want a failure that leaves the window alone", got.Error)
+	}
+	// A change to the open document, and its undo, tell the window, which
+	// then shows whether that document is edited, as after Delete or Reload.
+	appended := d.AgentApply(AgentApplyRequest{Agent: "Codex", Command: "append", Args: AgentArgs{ID: id, Content: "段落"}})
+	if appended.Error != nil || appended.Reply == nil || !signalled() {
+		t.Fatalf("append: %+v; the window was not told", appended.Error)
+	}
+	if undone := d.UndoAgentChange(appended.Reply.Change); undone.Error != nil || !signalled() {
+		t.Fatalf("undo: %+v; the window was not told", undone.Error)
+	}
+}
+
 func TestHandleAgentAnswersInTheInterfaceLanguage(t *testing.T) {
 	w := agentTestWorkspace(t)
 	d := &Desktop{w: w}

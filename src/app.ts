@@ -1,7 +1,7 @@
 import {createRecoveryStream,type RecoveryChange} from './session-recovery';
 import {recoveryJournal} from './recovery-journal';
 import {messages,pageLocale,localizePage,onPageLocaleChange,setPageLocale,statusText,statusFailed,noticeText,localizedError} from './i18n';
-import {call,desktop,type Summary,type LocaleNotice,type Doc,type DocStatus,type WorkspaceState,type Appearance,type ImageResult,type ExportResult,type CaptureAppendResult} from './types';
+import {call,desktop,type Summary,type LocaleNotice,type Doc,type DocStatus,type WorkspaceState,type Appearance,type ImageResult,type ExportResult,type CaptureAppendResult,type AgentApplyRequest,type AgentResult,type AgentUndoDoc} from './types';
 import {createEditor,mode,editorLocale,localizedEditor,richExtensions,setFocus,undo,redo,EditorState,EditorView} from './editor';
 import {createDocumentFind} from './document-find';
 import {createSidebarSearch,validSearchTarget} from './search';
@@ -46,6 +46,8 @@ let state:WorkspaceState,doc:Doc,view:EditorView,appearance:Appearance,source=fa
 let timer:ReturnType<typeof setTimeout>,toastTimer:ReturnType<typeof setTimeout>,saveFlight:Promise<boolean>|null=null;
 let wordCountTimer:ReturnType<typeof setTimeout>;
 let generation=0,savedPosition='',closeRequested=false;
+// When the user last changed the open document's text: agents keep off it for 3 seconds after (liubaiAgentApply).
+let lastEdit=0;
 let quarantineReveal='',bannerKind:'error'|'conflict'|'changed'|'notice'='error';
 let localePending=false;
 let retainedNotices:LocaleNotice[]=[];
@@ -140,7 +142,7 @@ const recovery=createRecoveryStream(packet=>call('StageRecovery',packet),recover
  journal?.record(journalReseed&&packet.content===undefined?{...packet,content:recoverySnapshot().content,changes:undefined}:packet,packet.content===undefined||dirty||compositionActive);
  journalReseed=false;
 }catch(error){journalReseed=true;journalError(error)}});
-function changed(content=true,changes?:ChangeSet){if(loading||!doc)return;if(content){dirty=true;generation++}if(desktop){const delta:RecoveryChange[]=[];changes?.iterChanges((from,to,_from,_to,insert)=>delta.push({from,to,insert:insert.toString()}));recovery.change({id:doc.id,position:position(),composing:compositionActive||view.composing},delta)}if(content){sidebarSearch?.contentPending();header();scheduleWordCount()}else updateHeading();documentFind?.changed(content);preview.changed(content,view.state.doc.lineAt(view.state.selection.main.head).number-1);if(content)scheduleOutline();else scheduleOutlineLayout();clearTimeout(timer);if(!compositionActive)timer=setTimeout(()=>void save(),content?450:800);syncPending()}
+function changed(content=true,changes?:ChangeSet){if(loading||!doc)return;if(content){dirty=true;generation++;lastEdit=Date.now()}if(desktop){const delta:RecoveryChange[]=[];changes?.iterChanges((from,to,_from,_to,insert)=>delta.push({from,to,insert:insert.toString()}));recovery.change({id:doc.id,position:position(),composing:compositionActive||view.composing},delta)}if(content){sidebarSearch?.contentPending();header();scheduleWordCount()}else updateHeading();documentFind?.changed(content);preview.changed(content,view.state.doc.lineAt(view.state.selection.main.head).number-1);if(content)scheduleOutline();else scheduleOutlineLayout();clearTimeout(timer);if(!compositionActive)timer=setTimeout(()=>void save(),content?450:800);syncPending()}
 function composition(active:boolean){if(active)navigationEpoch++;compositionActive=active;if(desktop&&doc&&view)recovery.change({id:doc.id,position:position(),composing:active});if(!active&&localePending){localePending=false;refreshLanguage()}preview.composition(active);if(active)clearTimeout(outlineTimer);else scheduleOutline();clearTimeout(timer);if(!active){timer=setTimeout(()=>void save(),800);if(pendingClose){pendingClose=false;void closeApp()}else void processOpened()}syncPending()}
 // Reading/single/split without source all share the same rich extension set; rebuilding it on every layout switch remounts every block widget (shaking the height map and dropping inline decorations). Only reconfigure when source mode actually toggles.
 let richMode=true;
@@ -159,6 +161,15 @@ async function save(force=false):Promise<boolean>{
  }catch(e){if(positionOnly)return true;failedSaveError=e;saveFailedBanner();$('#save-status').textContent=messages.fSaveFailedYourTextIsStillHere();dirty=true;sidebarSearch?.contentFailed();return false}finally{saveFlight=null;syncPending()}})();syncPending();const ok=await saveFlight;if(ok&&dirty)return save();return ok;
 }
 async function saveForAction(){const ok=await save();if(!ok&&dirty){toast(messages.fTrySavingAgainYourTextIsStillHere());return false}await appearanceQueue.catch(()=>{});return true}
+// A change the service made to the open document (a quick note appended to it, an agent's change) comes into the editor as an undo step of its own,
+// and not as the user's typing; next is the document as the service saved it. An edit without changes, such as a rename, brings next's title.
+async function takeChange(changes:{from:number;to:number;insert:string}[],next:Doc){
+ loading=true;
+ try{view.dispatch({changes,annotations:isolateHistory.of('full')})}finally{loading=false}
+ doc=next;dirty=false;savedPosition='';seedRecovery();header();documentFind?.changed(true);scheduleWordCount(true);scheduleOutline(true);preview.changed(true,view.state.doc.lineAt(view.state.selection.main.head).number-1);preview.saved();
+ if(doc.conflict||statusFailed(doc))banner(statusText(doc),doc.conflict?'conflict':'error');else banner();
+ await save();
+}
 window.liubaiAppendCapture=async request=>{
  if(busy||compositionActive||!view)throw Error(messages.fCaptureBusy());
  setBusy(true);
@@ -166,17 +177,70 @@ window.liubaiAppendCapture=async request=>{
   if(!await saveForAction())throw Error(messages.fTrySavingAgainYourTextIsStillHere());
   const result=await call<CaptureAppendResult>('AppendCapture',{...request,revision:request.targetID===doc.id?doc.revision:-1});
   const target=result.document;
-  if(target.id===doc.id){
-   loading=true;
-   try{view.dispatch({changes:result.changes,annotations:isolateHistory.of('full')})}finally{loading=false}
-   doc=target;dirty=false;savedPosition='';seedRecovery();header();documentFind?.changed(true);scheduleWordCount(true);scheduleOutline(true);preview.changed(true,view.state.doc.lineAt(view.state.selection.main.head).number-1);preview.saved();
-   if(doc.conflict||statusFailed(doc))banner(statusText(doc),doc.conflict?'conflict':'error');else banner();
-   await save();
-  }else sessions.delete(target.id);
+  if(target.id===doc.id)await takeChange(result.changes,target);
+  else sessions.delete(target.id);
   const summary=result.summary;
   state.recent=[summary,...state.recent.filter(d=>d.id!==target.id)];sidebarSearch?.contentAccepted();syncBacklinks();backlinks?.refresh();if(!$('#drawer').hidden)renderDrawer();
   return summary;
  }finally{setBusy(false)}
+};
+// What the page answers when it cannot take an agent's change, or an undo, in now: the liubai command reports it as busy, and the agent tries again.
+// liubaiAgentApply and liubaiAgentUndo answer every problem so, and never reject.
+const agentRefusal=(message:string):AgentResult=>({error:{code:'busy',message},edits:[],recent:[],deleted:[]});
+// Takes in what an agent's change, or its undo, did. The open document takes its edit as an undo step of its own; other documents drop their
+// sessions, so that they open as they are now, and a deleted one is forgotten as on removal; the sidebar lists the documents it changed first.
+// When an agent's change was to the open document, or deleted it, a toast says so and offers to undo it.
+async function applyAgentResult(result:AgentResult,request?:AgentApplyRequest){
+ const open=doc.id,listed=new Set(result.recent.map(d=>d.id)),deleted=new Set(result.deleted);
+ const touched=deleted.has(open)||result.edits.some(edit=>edit.id===open);
+ for(const edit of result.edits)if(edit.id===open)await takeChange(edit.changes,edit.document);else{sessions.delete(edit.id);sessionRich.delete(edit.id)}
+ if(result.state)load(result.state);
+ for(const id of deleted){sessions.delete(id);sessionRich.delete(id);for(const key of imageCache.keys())if(key.startsWith(id+':'))imageCache.delete(key)}
+ state.recent=[...result.recent,...state.recent.filter(d=>!listed.has(d.id)&&!deleted.has(d.id))];
+ sidebarSearch?.contentAccepted();syncBacklinks();backlinks?.refresh();if(!$('#drawer').hidden)renderDrawer();
+ const reply=result.reply,change=reply?.change;
+ if(!request||!touched||!reply||!change)return;
+ const agent=request.agent||messages.fAgentUnknown(),command=request.command;
+ // A rename retitles the renamed draft, and changes the links to it in the others.
+ const said=command==='append'?messages.fAgentToastAppend(agent):command==='write'?messages.fAgentToastWrite(agent):command==='tag'?messages.fAgentToastTag(agent):command==='delete'?messages.fAgentToastDelete(agent,reply.title):reply.id===open?messages.fAgentToastRename(agent):messages.fAgentToastLinks(agent);
+ toast(said,messages.fAgentUndo(),()=>void window.liubaiAgentUndo(change).then(undone=>{if(undone.error)toast(undone.error.message)}));
+}
+// What the toast says after an undo: what became of the first document it could not put back as it was, or that all went back.
+function undoneText(undo:AgentUndoDoc[]=[]){
+ const kept=undo.find(u=>u.result!=='restored');
+ switch(kept?.result){
+  case 'recovery':return messages.fAgentUndoRecovery(kept.title,kept.copy||'');
+  case 'kept':return messages.fAgentUndoKept(kept.title);
+  case 'missing':return messages.fAgentUndoMissing(kept.title);
+  case 'title-changed':return messages.fAgentUndoTitleChanged(kept.title);
+  case 'file-missing':return messages.fAgentUndoFileMissing(kept.title);
+ }
+ return messages.fAgentUndone();
+}
+// While the page is ready, the liubai command's changes come through here (desktop_agent.go), defined before the page asks for its state.
+window.liubaiAgentApply=async request=>{
+ if(busy||!view)return agentRefusal(messages.fCaptureBusy());
+ setBusy(true);
+ try{
+  // The service leaves alone the open document while the user types in it: while it has text not yet saved, composed or being saved, and for
+  // 3 seconds after they changed it.
+  const editing=dirty||compositionActive||view.composing||!!saveFlight||Date.now()-lastEdit<3000;
+  const result=await call<AgentResult>('AgentApply',{...request,currentID:doc.id,editing});
+  if(!result.error)await applyAgentResult(result,request);
+  return result;
+ }catch(error){return agentRefusal(errorText(error))}finally{setBusy(false)}
+};
+// Undo in the toast comes through here, and so does Undo in the settings (desktop_agent.go).
+window.liubaiAgentUndo=async id=>{
+ if(busy||!view)return agentRefusal(messages.fCaptureBusy());
+ setBusy(true);
+ try{
+  // The undo compares the documents as saved with the change, so what the user typed is saved first.
+  if(!await saveForAction())return agentRefusal(messages.fTrySavingAgainYourTextIsStillHere());
+  const result=await call<AgentResult>('UndoAgentChange',id);
+  if(!result.error){await applyAgentResult(result);toast(undoneText(result.undo))}
+  return result;
+ }catch(error){return agentRefusal(errorText(error))}finally{setBusy(false)}
 };
 async function resolveImageFor(documentID:string,dest:string):Promise<string>{
  if(/^https?:\/\//.test(dest))return dest;
@@ -195,7 +259,7 @@ function load(next:WorkspaceState,hit?:SearchHit){
  loading=true;if(view){keepSession(doc.id,view.state);view.destroy()}
  // boot.ts paints the first frame from this copy, so a start after a cleared store shows the saved theme too.
  if(!appearance){appearance={...next.appearance,...pendingAppearance};try{localStorage.setItem('liubai-appearance',JSON.stringify(appearance))}catch{}}pendingAppearance=null;
- state=next;doc=next.current;source=!!appearance.source;dirty=false;failedSaveError=undefined;generation=0;savedPosition=JSON.stringify(doc.position);
+ state=next;doc=next.current;source=!!appearance.source;dirty=false;failedSaveError=undefined;generation=0;lastEdit=0;savedPosition=JSON.stringify(doc.position);
  // Pictures stay cached for the open document only, so they are read again (and a replaced file shows) when another opens.
  for(const key of imageCache.keys())if(!key.startsWith(doc.id+':'))imageCache.delete(key);
  view=createEditor($('#editor'),doc,resolveImage,changed,insertImages,composition,openLink,files=>{if(!desktop&&files[0])void importFile(files[0])},importPastedImage,error=>toast(errorText(error)),{action:id=>void action(id==='image'?id:'block:'+id),dispatch:spec=>{if(!compositionActive&&!view.state.readOnly)view.dispatch(spec);view.focus()}});

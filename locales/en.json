@@ -620,5 +620,19 @@
   "bAgentUsage": "Usage: {usage}",
   "bAgentVersionMismatch": "Liubai has been updated. Restart Liubai and try again.",
   "bAgentUnavailable": "Could not reach Liubai or open it.",
-  "bAgentBlocked": "The agent’s sandbox blocked the connection to Liubai. Run this command outside the sandbox."
+  "bAgentBlocked": "The agent’s sandbox blocked the connection to Liubai. Run this command outside the sandbox.",
+  "fAgentUndo": "Undo",
+  "fAgentUndone": "Undone",
+  "fAgentUnknown": "Agent",
+  "fAgentToastAppend": "{agent} appended to this document",
+  "fAgentToastWrite": "{agent} rewrote this document",
+  "fAgentToastRename": "{agent} renamed this document",
+  "fAgentToastLinks": "{agent} updated the links in this document",
+  "fAgentToastTag": "{agent} changed the tags of this document",
+  "fAgentToastDelete": "{agent} deleted “{title}”",
+  "fAgentUndoRecovery": "“{title}” changed afterwards; the earlier version is in “{copy}”.",
+  "fAgentUndoKept": "“{title}” changed afterwards, so it was kept.",
+  "fAgentUndoMissing": "“{title}” can no longer be found, so it wasn’t restored.",
+  "fAgentUndoTitleChanged": "The title of “{title}” changed afterwards, so it wasn’t changed back.",
+  "fAgentUndoFileMissing": "“{title}” is back in the sidebar, but its file is no longer there."
 }

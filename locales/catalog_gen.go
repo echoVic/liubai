@@ -8477,3 +8477,249 @@ func BAgentBlocked() string { return In(i18n.Locale()).BAgentBlocked() }
 func (msgs Messages) BAgentBlocked() string {
 	return Catalog.Format(msgs.locale, "bAgentBlocked", nil)
 }
+
+// FAgentUndo says "撤回"
+// in the language the app shows.
+//
+// Button that undoes a change an agent (such as Claude Code or Codex) made
+// to the user's documents with the liubai command.
+func FAgentUndo() string { return In(i18n.Locale()).FAgentUndo() }
+
+// FAgentUndo says "撤回"
+// in the language of msgs.
+//
+// Button that undoes a change an agent (such as Claude Code or Codex) made
+// to the user's documents with the liubai command.
+func (msgs Messages) FAgentUndo() string {
+	return Catalog.Format(msgs.locale, "fAgentUndo", nil)
+}
+
+// FAgentUndone says "已撤回"
+// in the language the app shows.
+//
+// Notice after the user undid a change an agent made to their documents,
+// when every document is back as it was before the change.
+func FAgentUndone() string { return In(i18n.Locale()).FAgentUndone() }
+
+// FAgentUndone says "已撤回"
+// in the language of msgs.
+//
+// Notice after the user undid a change an agent made to their documents,
+// when every document is back as it was before the change.
+func (msgs Messages) FAgentUndone() string {
+	return Catalog.Format(msgs.locale, "fAgentUndone", nil)
+}
+
+// FAgentUnknown says "Agent"
+// in the language the app shows.
+//
+// Name shown for the agent that changed the user's documents with the
+// liubai command, when it is not known which agent it was.
+func FAgentUnknown() string { return In(i18n.Locale()).FAgentUnknown() }
+
+// FAgentUnknown says "Agent"
+// in the language of msgs.
+//
+// Name shown for the agent that changed the user's documents with the
+// liubai command, when it is not known which agent it was.
+func (msgs Messages) FAgentUnknown() string {
+	return Catalog.Format(msgs.locale, "fAgentUnknown", nil)
+}
+
+// FAgentToastAppend says "{agent} 在这篇末尾追加了内容"
+// in the language the app shows.
+//
+// Notice in the editor, with an Undo button: an agent added text at the end
+// of the document the user has open. agent is its name, such as Claude
+// Code.
+func FAgentToastAppend(agent string) string { return In(i18n.Locale()).FAgentToastAppend(agent) }
+
+// FAgentToastAppend says "{agent} 在这篇末尾追加了内容"
+// in the language of msgs.
+//
+// Notice in the editor, with an Undo button: an agent added text at the end
+// of the document the user has open. agent is its name, such as Claude
+// Code.
+func (msgs Messages) FAgentToastAppend(agent string) string {
+	return Catalog.Format(msgs.locale, "fAgentToastAppend", map[string]any{"agent": agent})
+}
+
+// FAgentToastWrite says "{agent} 改写了这篇"
+// in the language the app shows.
+//
+// Notice in the editor, with an Undo button: an agent replaced the text of
+// the document the user has open. agent is its name, such as Claude Code.
+func FAgentToastWrite(agent string) string { return In(i18n.Locale()).FAgentToastWrite(agent) }
+
+// FAgentToastWrite says "{agent} 改写了这篇"
+// in the language of msgs.
+//
+// Notice in the editor, with an Undo button: an agent replaced the text of
+// the document the user has open. agent is its name, such as Claude Code.
+func (msgs Messages) FAgentToastWrite(agent string) string {
+	return Catalog.Format(msgs.locale, "fAgentToastWrite", map[string]any{"agent": agent})
+}
+
+// FAgentToastRename says "{agent} 改了这篇的标题"
+// in the language the app shows.
+//
+// Notice in the editor, with an Undo button: an agent gave the document the
+// user has open another title. agent is its name, such as Claude Code.
+func FAgentToastRename(agent string) string { return In(i18n.Locale()).FAgentToastRename(agent) }
+
+// FAgentToastRename says "{agent} 改了这篇的标题"
+// in the language of msgs.
+//
+// Notice in the editor, with an Undo button: an agent gave the document the
+// user has open another title. agent is its name, such as Claude Code.
+func (msgs Messages) FAgentToastRename(agent string) string {
+	return Catalog.Format(msgs.locale, "fAgentToastRename", map[string]any{"agent": agent})
+}
+
+// FAgentToastLinks says "{agent} 更新了这篇里的链接"
+// in the language the app shows.
+//
+// Notice in the editor, with an Undo button: an agent renamed another
+// document, and the [[links]] to it in the document the user has open now
+// use the new title. agent is its name, such as Claude Code.
+func FAgentToastLinks(agent string) string { return In(i18n.Locale()).FAgentToastLinks(agent) }
+
+// FAgentToastLinks says "{agent} 更新了这篇里的链接"
+// in the language of msgs.
+//
+// Notice in the editor, with an Undo button: an agent renamed another
+// document, and the [[links]] to it in the document the user has open now
+// use the new title. agent is its name, such as Claude Code.
+func (msgs Messages) FAgentToastLinks(agent string) string {
+	return Catalog.Format(msgs.locale, "fAgentToastLinks", map[string]any{"agent": agent})
+}
+
+// FAgentToastTag says "{agent} 改了这篇的标签"
+// in the language the app shows.
+//
+// Notice in the editor, with an Undo button: an agent added or removed tags
+// of the document the user has open. agent is its name, such as Claude
+// Code.
+func FAgentToastTag(agent string) string { return In(i18n.Locale()).FAgentToastTag(agent) }
+
+// FAgentToastTag says "{agent} 改了这篇的标签"
+// in the language of msgs.
+//
+// Notice in the editor, with an Undo button: an agent added or removed tags
+// of the document the user has open. agent is its name, such as Claude
+// Code.
+func (msgs Messages) FAgentToastTag(agent string) string {
+	return Catalog.Format(msgs.locale, "fAgentToastTag", map[string]any{"agent": agent})
+}
+
+// FAgentToastDelete says "{agent} 删除了「{title}」"
+// in the language the app shows.
+//
+// Notice in the editor, with an Undo button: an agent deleted the document
+// the user had open, and another document is now open. agent is its name,
+// such as Claude Code; title is the deleted document's.
+func FAgentToastDelete(agent string, title string) string {
+	return In(i18n.Locale()).FAgentToastDelete(agent, title)
+}
+
+// FAgentToastDelete says "{agent} 删除了「{title}」"
+// in the language of msgs.
+//
+// Notice in the editor, with an Undo button: an agent deleted the document
+// the user had open, and another document is now open. agent is its name,
+// such as Claude Code; title is the deleted document's.
+func (msgs Messages) FAgentToastDelete(agent string, title string) string {
+	return Catalog.Format(msgs.locale, "fAgentToastDelete", map[string]any{"agent": agent, "title": title})
+}
+
+// FAgentUndoRecovery says "「{title}」之后又改过，改动前的版本放在「{copy}」"
+// in the language the app shows.
+//
+// Notice after undoing an agent's change: the document changed again after
+// it, so it keeps its text, and the text from before the agent's change is
+// in a new recovery copy. copy is the copy's title.
+func FAgentUndoRecovery(title string, copy string) string {
+	return In(i18n.Locale()).FAgentUndoRecovery(title, copy)
+}
+
+// FAgentUndoRecovery says "「{title}」之后又改过，改动前的版本放在「{copy}」"
+// in the language of msgs.
+//
+// Notice after undoing an agent's change: the document changed again after
+// it, so it keeps its text, and the text from before the agent's change is
+// in a new recovery copy. copy is the copy's title.
+func (msgs Messages) FAgentUndoRecovery(title string, copy string) string {
+	return Catalog.Format(msgs.locale, "fAgentUndoRecovery", map[string]any{"title": title, "copy": copy})
+}
+
+// FAgentUndoKept says "「{title}」之后又改过，留着没删"
+// in the language the app shows.
+//
+// Notice after undoing an agent's change: the agent created this document,
+// but it changed afterwards, so the undo did not delete it.
+func FAgentUndoKept(title string) string { return In(i18n.Locale()).FAgentUndoKept(title) }
+
+// FAgentUndoKept says "「{title}」之后又改过，留着没删"
+// in the language of msgs.
+//
+// Notice after undoing an agent's change: the agent created this document,
+// but it changed afterwards, so the undo did not delete it.
+func (msgs Messages) FAgentUndoKept(title string) string {
+	return Catalog.Format(msgs.locale, "fAgentUndoKept", map[string]any{"title": title})
+}
+
+// FAgentUndoMissing says "「{title}」已经找不到了，没法恢复"
+// in the language the app shows.
+//
+// Notice after undoing an agent's change: the document, or the text it had
+// before the change, can no longer be found (for example, it left the
+// trash), so nothing was restored.
+func FAgentUndoMissing(title string) string { return In(i18n.Locale()).FAgentUndoMissing(title) }
+
+// FAgentUndoMissing says "「{title}」已经找不到了，没法恢复"
+// in the language of msgs.
+//
+// Notice after undoing an agent's change: the document, or the text it had
+// before the change, can no longer be found (for example, it left the
+// trash), so nothing was restored.
+func (msgs Messages) FAgentUndoMissing(title string) string {
+	return Catalog.Format(msgs.locale, "fAgentUndoMissing", map[string]any{"title": title})
+}
+
+// FAgentUndoTitleChanged says "「{title}」的标题之后又改过，没有改回去"
+// in the language the app shows.
+//
+// Notice after undoing an agent's rename: the document's title changed
+// again afterwards, so the undo left the title as it is now.
+func FAgentUndoTitleChanged(title string) string {
+	return In(i18n.Locale()).FAgentUndoTitleChanged(title)
+}
+
+// FAgentUndoTitleChanged says "「{title}」的标题之后又改过，没有改回去"
+// in the language of msgs.
+//
+// Notice after undoing an agent's rename: the document's title changed
+// again afterwards, so the undo left the title as it is now.
+func (msgs Messages) FAgentUndoTitleChanged(title string) string {
+	return Catalog.Format(msgs.locale, "fAgentUndoTitleChanged", map[string]any{"title": title})
+}
+
+// FAgentUndoFileMissing says "「{title}」回到了侧栏，但文件已经不在原处"
+// in the language the app shows.
+//
+// Notice after undoing an agent's deletion of an opened Markdown file: the
+// document is listed in the sidebar again, but the file is no longer where
+// it was on disk.
+func FAgentUndoFileMissing(title string) string {
+	return In(i18n.Locale()).FAgentUndoFileMissing(title)
+}
+
+// FAgentUndoFileMissing says "「{title}」回到了侧栏，但文件已经不在原处"
+// in the language of msgs.
+//
+// Notice after undoing an agent's deletion of an opened Markdown file: the
+// document is listed in the sidebar again, but the file is no longer where
+// it was on disk.
+func (msgs Messages) FAgentUndoFileMissing(title string) string {
+	return Catalog.Format(msgs.locale, "fAgentUndoFileMissing", map[string]any{"title": title})
+}

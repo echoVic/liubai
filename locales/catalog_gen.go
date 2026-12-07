@@ -8723,3 +8723,369 @@ func FAgentUndoFileMissing(title string) string {
 func (msgs Messages) FAgentUndoFileMissing(title string) string {
 	return Catalog.Format(msgs.locale, "fAgentUndoFileMissing", map[string]any{"title": title})
 }
+
+// BAgentMoveToApplications says "先把留白移到“应用程序”文件夹，再安装到 Agent"
+// in the language the app shows.
+//
+// Error in the Agent settings: macOS runs Liubai from a temporary copy (App
+// Translocation), as it does an app opened where it was downloaded, so
+// nothing was installed for agents; the user moves Liubai to the
+// Applications folder first.
+func BAgentMoveToApplications() string { return In(i18n.Locale()).BAgentMoveToApplications() }
+
+// BAgentMoveToApplications says "先把留白移到“应用程序”文件夹，再安装到 Agent"
+// in the language of msgs.
+//
+// Error in the Agent settings: macOS runs Liubai from a temporary copy (App
+// Translocation), as it does an app opened where it was downloaded, so
+// nothing was installed for agents; the user moves Liubai to the
+// Applications folder first.
+func (msgs Messages) BAgentMoveToApplications() string {
+	return Catalog.Format(msgs.locale, "bAgentMoveToApplications", nil)
+}
+
+// FAgent says "Agent"
+// in the language the app shows.
+//
+// Title of the settings tab where the user lets agents (such as Claude Code
+// or Codex) use Liubai through the liubai command, and sees and undoes
+// their changes.
+func FAgent() string { return In(i18n.Locale()).FAgent() }
+
+// FAgent says "Agent"
+// in the language of msgs.
+//
+// Title of the settings tab where the user lets agents (such as Claude Code
+// or Codex) use Liubai through the liubai command, and sees and undoes
+// their changes.
+func (msgs Messages) FAgent() string {
+	return Catalog.Format(msgs.locale, "fAgent", nil)
+}
+
+// FAgentUseLiubai says "让 Agent 使用留白"
+// in the language the app shows.
+//
+// Label in the Agent settings, beside the button that installs or removes
+// the liubai command and the skills with which agents (such as Claude Code
+// or Codex) use Liubai.
+func FAgentUseLiubai() string { return In(i18n.Locale()).FAgentUseLiubai() }
+
+// FAgentUseLiubai says "让 Agent 使用留白"
+// in the language of msgs.
+//
+// Label in the Agent settings, beside the button that installs or removes
+// the liubai command and the skills with which agents (such as Claude Code
+// or Codex) use Liubai.
+func (msgs Messages) FAgentUseLiubai() string {
+	return Catalog.Format(msgs.locale, "fAgentUseLiubai", nil)
+}
+
+// FAgentInstall says "安装到 Agent"
+// in the language the app shows.
+//
+// Button in the Agent settings: installs the liubai command, and the skill
+// of each agent found on this computer (Claude Code, Codex), and lets
+// agents use Liubai.
+func FAgentInstall() string { return In(i18n.Locale()).FAgentInstall() }
+
+// FAgentInstall says "安装到 Agent"
+// in the language of msgs.
+//
+// Button in the Agent settings: installs the liubai command, and the skill
+// of each agent found on this computer (Claude Code, Codex), and lets
+// agents use Liubai.
+func (msgs Messages) FAgentInstall() string {
+	return Catalog.Format(msgs.locale, "fAgentInstall", nil)
+}
+
+// FAgentRemove says "移除"
+// in the language the app shows.
+//
+// Button in the Agent settings: removes the liubai command and the skills
+// Liubai installed, so that agents no longer use Liubai. The log of their
+// changes stays.
+func FAgentRemove() string { return In(i18n.Locale()).FAgentRemove() }
+
+// FAgentRemove says "移除"
+// in the language of msgs.
+//
+// Button in the Agent settings: removes the liubai command and the skills
+// Liubai installed, so that agents no longer use Liubai. The log of their
+// changes stays.
+func (msgs Messages) FAgentRemove() string {
+	return Catalog.Format(msgs.locale, "fAgentRemove", nil)
+}
+
+// FAgentInstalled says "已安装：{agents}"
+// in the language the app shows.
+//
+// Status in the Agent settings: the agents Liubai installed its skill for.
+// agents is their names, such as “Claude Code, Codex”.
+func FAgentInstalled(agents string) string { return In(i18n.Locale()).FAgentInstalled(agents) }
+
+// FAgentInstalled says "已安装：{agents}"
+// in the language of msgs.
+//
+// Status in the Agent settings: the agents Liubai installed its skill for.
+// agents is their names, such as “Claude Code, Codex”.
+func (msgs Messages) FAgentInstalled(agents string) string {
+	return Catalog.Format(msgs.locale, "fAgentInstalled", map[string]any{"agents": agents})
+}
+
+// FAgentNoAgentFound says "已装好 liubai 命令，但没有找到 Claude Code 或 Codex"
+// in the language the app shows.
+//
+// Status in the Agent settings: the liubai command is installed, but
+// neither Claude Code nor Codex is on this computer, so no agent got
+// Liubai's skill.
+func FAgentNoAgentFound() string { return In(i18n.Locale()).FAgentNoAgentFound() }
+
+// FAgentNoAgentFound says "已装好 liubai 命令，但没有找到 Claude Code 或 Codex"
+// in the language of msgs.
+//
+// Status in the Agent settings: the liubai command is installed, but
+// neither Claude Code nor Codex is on this computer, so no agent got
+// Liubai's skill.
+func (msgs Messages) FAgentNoAgentFound() string {
+	return Catalog.Format(msgs.locale, "fAgentNoAgentFound", nil)
+}
+
+// FAgentCommandTaken says "{path} 已被别的程序占用，skill 改用留白程序的完整路径"
+// in the language the app shows.
+//
+// Note in the Agent settings: a file of another program is where the liubai
+// command goes, so Liubai left it alone, and the agents' skills run
+// Liubai's program by its full path. path is that file's path.
+func FAgentCommandTaken(path string) string { return In(i18n.Locale()).FAgentCommandTaken(path) }
+
+// FAgentCommandTaken says "{path} 已被别的程序占用，skill 改用留白程序的完整路径"
+// in the language of msgs.
+//
+// Note in the Agent settings: a file of another program is where the liubai
+// command goes, so Liubai left it alone, and the agents' skills run
+// Liubai's program by its full path. path is that file's path.
+func (msgs Messages) FAgentCommandTaken(path string) string {
+	return Catalog.Format(msgs.locale, "fAgentCommandTaken", map[string]any{"path": path})
+}
+
+// FAgentSocketFailed says "Agent 连接没能打开：{error}"
+// in the language the app shows.
+//
+// Error in the Agent settings: Liubai could not open the local connection
+// that the liubai command reaches it through, so agents cannot use it now.
+// error is the system's reason, in English.
+func FAgentSocketFailed(error string) string { return In(i18n.Locale()).FAgentSocketFailed(error) }
+
+// FAgentSocketFailed says "Agent 连接没能打开：{error}"
+// in the language of msgs.
+//
+// Error in the Agent settings: Liubai could not open the local connection
+// that the liubai command reaches it through, so agents cannot use it now.
+// error is the system's reason, in English.
+func (msgs Messages) FAgentSocketFailed(error string) string {
+	return Catalog.Format(msgs.locale, "fAgentSocketFailed", map[string]any{"error": error})
+}
+
+// FAgentLog says "Agent 改动记录（保留 30 天）"
+// in the language the app shows.
+//
+// Title of the list, in the Agent settings, of the changes agents made to
+// the user's documents with the liubai command. Each change stays in it for
+// 30 days.
+func FAgentLog() string { return In(i18n.Locale()).FAgentLog() }
+
+// FAgentLog says "Agent 改动记录（保留 30 天）"
+// in the language of msgs.
+//
+// Title of the list, in the Agent settings, of the changes agents made to
+// the user's documents with the liubai command. Each change stays in it for
+// 30 days.
+func (msgs Messages) FAgentLog() string {
+	return Catalog.Format(msgs.locale, "fAgentLog", nil)
+}
+
+// FAgentLogEmpty says "还没有 Agent 改动过文稿"
+// in the language the app shows.
+//
+// Shown in the Agent settings in place of the list of changes, when no
+// agent has changed a document in the last 30 days.
+func FAgentLogEmpty() string { return In(i18n.Locale()).FAgentLogEmpty() }
+
+// FAgentLogEmpty says "还没有 Agent 改动过文稿"
+// in the language of msgs.
+//
+// Shown in the Agent settings in place of the list of changes, when no
+// agent has changed a document in the last 30 days.
+func (msgs Messages) FAgentLogEmpty() string {
+	return Catalog.Format(msgs.locale, "fAgentLogEmpty", nil)
+}
+
+// FAgentToday says "今天 {time}"
+// in the language the app shows.
+//
+// When an agent made a change today, in the list of changes in the Agent
+// settings. time is the time of day, such as 14:32.
+func FAgentToday(time_ string) string { return In(i18n.Locale()).FAgentToday(time_) }
+
+// FAgentToday says "今天 {time}"
+// in the language of msgs.
+//
+// When an agent made a change today, in the list of changes in the Agent
+// settings. time is the time of day, such as 14:32.
+func (msgs Messages) FAgentToday(time_ string) string {
+	return Catalog.Format(msgs.locale, "fAgentToday", map[string]any{"time": time_})
+}
+
+// FAgentYesterday says "昨天 {time}"
+// in the language the app shows.
+//
+// When an agent made a change yesterday, in the list of changes in the
+// Agent settings. time is the time of day, such as 09:05.
+func FAgentYesterday(time_ string) string { return In(i18n.Locale()).FAgentYesterday(time_) }
+
+// FAgentYesterday says "昨天 {time}"
+// in the language of msgs.
+//
+// When an agent made a change yesterday, in the list of changes in the
+// Agent settings. time is the time of day, such as 09:05.
+func (msgs Messages) FAgentYesterday(time_ string) string {
+	return Catalog.Format(msgs.locale, "fAgentYesterday", map[string]any{"time": time_})
+}
+
+// FAgentCreated says "新建「{title}」"
+// in the language the app shows.
+//
+// A change in the list of changes in the Agent settings: an agent created
+// this document. title is its title.
+func FAgentCreated(title string) string { return In(i18n.Locale()).FAgentCreated(title) }
+
+// FAgentCreated says "新建「{title}」"
+// in the language of msgs.
+//
+// A change in the list of changes in the Agent settings: an agent created
+// this document. title is its title.
+func (msgs Messages) FAgentCreated(title string) string {
+	return Catalog.Format(msgs.locale, "fAgentCreated", map[string]any{"title": title})
+}
+
+// FAgentAppended says "追加到「{title}」"
+// in the language the app shows.
+//
+// A change in the list of changes in the Agent settings: an agent added
+// text at the end of this document. title is its title.
+func FAgentAppended(title string) string { return In(i18n.Locale()).FAgentAppended(title) }
+
+// FAgentAppended says "追加到「{title}」"
+// in the language of msgs.
+//
+// A change in the list of changes in the Agent settings: an agent added
+// text at the end of this document. title is its title.
+func (msgs Messages) FAgentAppended(title string) string {
+	return Catalog.Format(msgs.locale, "fAgentAppended", map[string]any{"title": title})
+}
+
+// FAgentAppendedTimes says "追加到「{title}」（{count} 次）"
+// in the language the app shows.
+//
+// A change in the list of changes in the Agent settings: an agent added
+// text at the end of this document several times in a row, which the list
+// shows as one change. title is its title; count is how many times, 2 or
+// more.
+func FAgentAppendedTimes(title string, count int) string {
+	return In(i18n.Locale()).FAgentAppendedTimes(title, count)
+}
+
+// FAgentAppendedTimes says "追加到「{title}」（{count} 次）"
+// in the language of msgs.
+//
+// A change in the list of changes in the Agent settings: an agent added
+// text at the end of this document several times in a row, which the list
+// shows as one change. title is its title; count is how many times, 2 or
+// more.
+func (msgs Messages) FAgentAppendedTimes(title string, count int) string {
+	return Catalog.Format(msgs.locale, "fAgentAppendedTimes", map[string]any{"title": title, "count": count})
+}
+
+// FAgentRewrote says "改写「{title}」"
+// in the language the app shows.
+//
+// A change in the list of changes in the Agent settings: an agent replaced
+// the text of this document. title is its title.
+func FAgentRewrote(title string) string { return In(i18n.Locale()).FAgentRewrote(title) }
+
+// FAgentRewrote says "改写「{title}」"
+// in the language of msgs.
+//
+// A change in the list of changes in the Agent settings: an agent replaced
+// the text of this document. title is its title.
+func (msgs Messages) FAgentRewrote(title string) string {
+	return Catalog.Format(msgs.locale, "fAgentRewrote", map[string]any{"title": title})
+}
+
+// FAgentRetitled says "改标题「{old}」→「{new}」"
+// in the language the app shows.
+//
+// A change in the list of changes in the Agent settings: an agent gave a
+// document another title. old is the title before, new the title after.
+func FAgentRetitled(old string, new string) string { return In(i18n.Locale()).FAgentRetitled(old, new) }
+
+// FAgentRetitled says "改标题「{old}」→「{new}」"
+// in the language of msgs.
+//
+// A change in the list of changes in the Agent settings: an agent gave a
+// document another title. old is the title before, new the title after.
+func (msgs Messages) FAgentRetitled(old string, new string) string {
+	return Catalog.Format(msgs.locale, "fAgentRetitled", map[string]any{"old": old, "new": new})
+}
+
+// FAgentRetitledLinks says "改标题「{old}」→「{new}」，并更新 {count} 篇里的链接"
+// in the language the app shows.
+//
+// A change in the list of changes in the Agent settings: an agent gave a
+// document another title, and the [[links]] to it in count other documents
+// now use the new title. old is the title before, new the title after.
+func FAgentRetitledLinks(old string, new string, count int) string {
+	return In(i18n.Locale()).FAgentRetitledLinks(old, new, count)
+}
+
+// FAgentRetitledLinks says "改标题「{old}」→「{new}」，并更新 {count} 篇里的链接"
+// in the language of msgs.
+//
+// A change in the list of changes in the Agent settings: an agent gave a
+// document another title, and the [[links]] to it in count other documents
+// now use the new title. old is the title before, new the title after.
+func (msgs Messages) FAgentRetitledLinks(old string, new string, count int) string {
+	return Catalog.Format(msgs.locale, "fAgentRetitledLinks", map[string]any{"old": old, "new": new, "count": count})
+}
+
+// FAgentTagged says "改标签「{title}」"
+// in the language the app shows.
+//
+// A change in the list of changes in the Agent settings: an agent added or
+// removed tags of this document. title is its title.
+func FAgentTagged(title string) string { return In(i18n.Locale()).FAgentTagged(title) }
+
+// FAgentTagged says "改标签「{title}」"
+// in the language of msgs.
+//
+// A change in the list of changes in the Agent settings: an agent added or
+// removed tags of this document. title is its title.
+func (msgs Messages) FAgentTagged(title string) string {
+	return Catalog.Format(msgs.locale, "fAgentTagged", map[string]any{"title": title})
+}
+
+// FAgentDeleted says "删除「{title}」"
+// in the language the app shows.
+//
+// A change in the list of changes in the Agent settings: an agent moved
+// this document to the trash. title is its title.
+func FAgentDeleted(title string) string { return In(i18n.Locale()).FAgentDeleted(title) }
+
+// FAgentDeleted says "删除「{title}」"
+// in the language of msgs.
+//
+// A change in the list of changes in the Agent settings: an agent moved
+// this document to the trash. title is its title.
+func (msgs Messages) FAgentDeleted(title string) string {
+	return Catalog.Format(msgs.locale, "fAgentDeleted", map[string]any{"title": title})
+}

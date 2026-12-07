@@ -2,7 +2,9 @@ package main
 
 import (
 	"errors"
+	"io"
 	"io/fs"
+	"log"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -17,6 +19,10 @@ import (
 
 // agentTestApp is the program of the Liubai that the tests install for.
 const agentTestApp = "/Applications/Liubai.app/Contents/MacOS/Liubai"
+
+// agentTestTranslocated is that program as macOS runs it from a temporary
+// copy (App Translocation), as it does an app opened where it was downloaded.
+const agentTestTranslocated = "/private/var/folders/x1/abc/T/AppTranslocation/0A1B2C3D-4E5F-6071-8293-A4B5C6D7E8F9/d/Liubai.app/Contents/MacOS/Liubai"
 
 // agentTestNote follows "# " or "rem " on the second line of each launcher.
 const agentTestNote = "liubai-launcher: written by Liubai and rewritten each time it starts; edits are lost."
@@ -377,12 +383,19 @@ func TestAgentSkillFoldersBehindLinks(t *testing.T) {
 		_, claude, _ := agentTestPlaces(i)
 		shared := t.TempDir()
 		agentTestSymlink(t, shared, filepath.Dir(claude))
+		logged := &agentTestLog{}
+		defer log.SetOutput(log.Writer())
+		log.SetOutput(logged)
 		status, err := i.Install()
 		if err != nil {
 			t.Fatal(err)
 		}
 		if names := agentTestNames(t, shared); len(names) != 0 || len(status.Agents) != 0 {
 			t.Errorf("installed out of the home folder: %q, status %+v", names, status)
+		}
+		// The page only shows the agent missing; the log says why.
+		if got := logged.String(); !strings.Contains(got, "Claude Code") || !strings.Contains(got, filepath.Dir(claude)) {
+			t.Errorf("the log = %q, want the agent skipped and its skills folder", got)
 		}
 		// A skill of Liubai's there, as another user's Liubai may have put it,
 		// is not this one's to delete.
@@ -503,6 +516,9 @@ func TestAgentInstallFollowsLinksAsEvalSymlinks(t *testing.T) {
 // is out of the home folder, though the same words read as text name a
 // folder in it: nothing there is written or deleted.
 func TestAgentInstallFollowsDotDotAfterLinks(t *testing.T) {
+	// Install logs the skills folder it leaves out, as it should here.
+	defer log.SetOutput(log.Writer())
+	log.SetOutput(io.Discard)
 	for _, tc := range []struct {
 		name, folder string
 		theirs       map[string]string // what another user's Liubai put there
@@ -738,7 +754,6 @@ func TestAgentRefreshRewritesChangedSkills(t *testing.T) {
 }
 
 func TestAgentRefreshSkipsTranslocatedApp(t *testing.T) {
-	const translocated = "/private/var/folders/x1/abc/T/AppTranslocation/0A1B2C3D-4E5F-6071-8293-A4B5C6D7E8F9/d/Liubai.app/Contents/MacOS/Liubai"
 	i := agentTestInstaller(t, ".claude", ".codex")
 	i.Version = "0.7.0"
 	if _, err := i.Install(); err != nil {
@@ -747,7 +762,7 @@ func TestAgentRefreshSkipsTranslocatedApp(t *testing.T) {
 	before := agentTestTree(t, i.Home)
 	// A newer Liubai that macOS runs from a temporary copy writes nothing: the
 	// copy is gone once it quits.
-	i.Version, i.Exe = "0.8.0", translocated
+	i.Version, i.Exe = "0.8.0", agentTestTranslocated
 	if err := i.Refresh(); err != nil {
 		t.Fatal(err)
 	}
@@ -756,7 +771,7 @@ func TestAgentRefreshSkipsTranslocatedApp(t *testing.T) {
 	}
 	// Nor into a home folder without Liubai's launcher.
 	i = agentTestInstaller(t, ".claude")
-	i.Exe = translocated
+	i.Exe = agentTestTranslocated
 	if err := i.Refresh(); err != nil {
 		t.Fatal(err)
 	}

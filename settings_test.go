@@ -1,11 +1,14 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"image"
 	"image/color"
 	"os"
 	"path/filepath"
+	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -778,6 +781,319 @@ func TestNativeDisplayedThemeMatchesAutomaticModes(t *testing.T) {
 		p := Appearance{Theme: "lotus", Auto: tc.auto, LightTheme: "warm", DarkTheme: "moon"}
 		if got := resolveAppearanceTheme(p, now, tc.dark); got != tc.want {
 			t.Errorf("%s at %s (dark %v): %s, want %s", tc.auto, tc.date, tc.dark, got, tc.want)
+		}
+	}
+}
+
+// agentTestSettings is the settings window, in English, of a Liubai that
+// installs for agents into a home folder of the test's own, which holds the
+// folders named, such as ".claude", and for the program exe.
+func agentTestSettings(t *testing.T, exe string, folders ...string) (*settingsWindow, string) {
+	t.Helper()
+	home := t.TempDir()
+	for _, f := range folders {
+		if err := os.MkdirAll(filepath.Join(home, f), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return &settingsWindow{desktop: &Desktop{w: agentTestWorkspace(t), agentHome: home, agentExe: exe}}, home
+}
+
+// agentTestCount is how many of texts are s.
+func agentTestCount(texts []string, s string) int {
+	n := 0
+	for _, text := range texts {
+		if text == s {
+			n++
+		}
+	}
+	return n
+}
+
+// agentTestTab shows the settings window s, at the Agent tab.
+func agentTestTab(t *testing.T, s *settingsWindow) *ui.Tester {
+	t.Helper()
+	tt := ui.NewTester(s.view, 720, 760)
+	if err := tt.Click("Agent"); err != nil {
+		t.Fatal(err)
+	}
+	return tt
+}
+
+func TestSettingsAgentTabInstallsAndRemoves(t *testing.T) {
+	s, home := agentTestSettings(t, agentTestApp, ".claude")
+	w := s.desktop.w
+	tt := agentTestTab(t, s)
+	if !tt.HasText("Let agents use Liubai") || !tt.HasText("Install for Agents") {
+		t.Fatalf("the Agent tab offers no install: %q", tt.Texts())
+	}
+	if err := tt.Click("Install for Agents"); err != nil {
+		t.Fatal(err)
+	}
+	if !tt.HasText("Installed: Claude Code") || !w.AgentEnabled() {
+		t.Fatalf("after installing: %q, agents let in: %v", tt.Texts(), w.AgentEnabled())
+	}
+	launcher, claude, _ := agentTestPlaces(agentInstaller{Home: home})
+	agentTestRead(t, launcher)
+	agentTestRead(t, filepath.Join(claude, "SKILL.md"))
+	if err := tt.Click("Remove"); err != nil {
+		t.Fatal(err)
+	}
+	agentTestGone(t, launcher)
+	agentTestGone(t, claude)
+	if w.AgentEnabled() || !tt.HasText("Install for Agents") || tt.HasText("Installed: Claude Code") {
+		t.Fatalf("after removing: %q, agents let in: %v", tt.Texts(), w.AgentEnabled())
+	}
+}
+
+// macOS runs an app opened where it was downloaded from a temporary copy,
+// which is gone once it quits: nothing is installed for it, and the user is
+// told to move Liubai first.
+func TestSettingsAgentRefusesTranslocatedApp(t *testing.T) {
+	s, home := agentTestSettings(t, agentTestTranslocated, ".claude")
+	tt := agentTestTab(t, s)
+	if err := tt.Click("Install for Agents"); err != nil {
+		t.Fatal(err)
+	}
+	if !tt.HasText("Move Liubai to the Applications folder first, then install it for agents.") {
+		t.Fatalf("the page does not say why nothing was installed: %q", tt.Texts())
+	}
+	if s.desktop.w.AgentEnabled() || !tt.HasText("Install for Agents") {
+		t.Fatalf("agents were let in: %q", tt.Texts())
+	}
+	if got := agentTestTree(t, home); !reflect.DeepEqual(got, map[string]string{".": "/", ".claude": "/"}) {
+		t.Errorf("the home folder became %q", got)
+	}
+}
+
+func TestSettingsAgentShowsWhatWasInstalled(t *testing.T) {
+	for _, tc := range []struct{ locale, want string }{
+		{"en", "Installed: Claude Code, Codex"},
+		{"zh-Hans", "已安装：Claude Code、Codex"},
+	} {
+		t.Run(tc.locale, func(t *testing.T) {
+			s, home := agentTestSettings(t, agentTestApp)
+			// Liubai's skills for both agents, as Install leaves them.
+			for _, skills := range []string{filepath.Join(".claude", "skills"), filepath.Join(".agents", "skills")} {
+				agentTestWrite(t, filepath.Join(home, skills, "liubai", ".liubai-managed"), "0.8.0")
+			}
+			s.desktop.w.localePreference = tc.locale
+			if err := s.desktop.w.SetAgentEnabled(true); err != nil {
+				t.Fatal(err)
+			}
+			if tt := agentTestTab(t, s); !tt.HasText(tc.want) {
+				t.Fatalf("want %q: %q", tc.want, tt.Texts())
+			}
+		})
+	}
+	t.Run("no agent", func(t *testing.T) {
+		s, home := agentTestSettings(t, agentTestApp)
+		tt := agentTestTab(t, s)
+		if err := tt.Click("Install for Agents"); err != nil {
+			t.Fatal(err)
+		}
+		if !tt.HasText("The liubai command is installed, but Claude Code and Codex were not found.") || tt.HasText("Installed:") {
+			t.Fatalf("installed for no agent: %q", tt.Texts())
+		}
+		// Installing again, once Claude Code is there, shows it installed.
+		if err := tt.Click("Remove"); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Mkdir(filepath.Join(home, ".claude"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := tt.Click("Install for Agents"); err != nil {
+			t.Fatal(err)
+		}
+		if !tt.HasText("Installed: Claude Code") || tt.HasText("were not found") {
+			t.Fatalf("installed again with Claude Code there: %q", tt.Texts())
+		}
+	})
+	t.Run("command taken", func(t *testing.T) {
+		s, home := agentTestSettings(t, agentTestApp, ".claude")
+		launcher, _, _ := agentTestPlaces(agentInstaller{Home: home})
+		agentTestWrite(t, launcher, "#!/bin/sh\nexec /opt/other/liubai \"$@\"\n")
+		tt := agentTestTab(t, s)
+		if err := tt.Click("Install for Agents"); err != nil {
+			t.Fatal(err)
+		}
+		if !tt.HasText(launcher+" belongs to another program, so the skill uses Liubai’s full path instead.") || !tt.HasText("Installed: Claude Code") {
+			t.Fatalf("the launcher's place is taken: %q", tt.Texts())
+		}
+	})
+	t.Run("connection", func(t *testing.T) {
+		s, _ := agentTestSettings(t, agentTestApp)
+		if err := s.desktop.w.SetAgentEnabled(true); err != nil {
+			t.Fatal(err)
+		}
+		s.desktop.agentErr = errors.New("another Liubai is listening")
+		if tt := agentTestTab(t, s); !tt.HasText("Couldn’t open the connection for agents: another Liubai is listening") {
+			t.Fatalf("the socket's failure is not shown: %q", tt.Texts())
+		}
+	})
+}
+
+func TestSettingsAgentLogListsAndUndoes(t *testing.T) {
+	s, _ := agentTestSettings(t, agentTestApp)
+	w := s.desktop.w
+	inbox := agentTestApply(t, w, AgentApplyRequest{Command: "new", Args: AgentArgs{Title: "Inbox", Content: "# Inbox\n"}})
+	notes := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "new", Args: AgentArgs{Title: "Meeting notes", Content: "# Agenda\n"}})
+	tt := agentTestTab(t, s)
+	clock := w.AgentChanges()[0].Time.Format("15:04")
+	if !tt.HasText("Created “Meeting notes”") || !tt.HasText("Codex") || !tt.HasText("Created “Inbox”") || !tt.HasText(clock) {
+		t.Fatalf("the log does not list the changes: %q", tt.Texts())
+	}
+	// An agent with no name is "Agent", as on the tab.
+	if n := agentTestCount(tt.Texts(), "Agent"); n != 2 {
+		t.Errorf("%d texts say Agent, want the tab and the change: %q", n, tt.Texts())
+	}
+	// The newest change comes first.
+	if err := tt.Click("Undo"); err != nil {
+		t.Fatal(err)
+	}
+	if !tt.HasText("Undone") {
+		t.Fatalf("the change is not shown undone: %q", tt.Texts())
+	}
+	w.mu.Lock()
+	_, there := w.docs[notes.Reply.ID]
+	w.mu.Unlock()
+	if there {
+		t.Error("the document the agent created is still there")
+	}
+	agentTestGet(t, w, inbox.Reply.ID)
+	if n := agentTestCount(tt.Texts(), "Undo"); n != 1 {
+		t.Errorf("%d changes offer Undo, want the one not undone: %q", n, tt.Texts())
+	}
+}
+
+// An undo that leaves a document as it is says so below the list.
+func TestSettingsAgentUndoSaysWhatItKept(t *testing.T) {
+	s, _ := agentTestSettings(t, agentTestApp)
+	w := s.desktop.w
+	change := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "new", Args: AgentArgs{Title: "Meeting notes", Content: "# Agenda\n"}})
+	d := agentTestGet(t, w, change.Reply.ID)
+	if _, err := w.Update(Edit{ID: d.ID, Revision: d.Revision, Content: d.Content + "My conclusion\n"}); err != nil {
+		t.Fatal(err)
+	}
+	tt := agentTestTab(t, s)
+	if err := tt.Click("Undo"); err != nil {
+		t.Fatal(err)
+	}
+	if !tt.HasText("“Meeting notes” changed afterwards, so it was kept.") || !tt.HasText("Undone") {
+		t.Fatalf("the page does not say the document was kept: %q", tt.Texts())
+	}
+	agentTestGet(t, w, d.ID)
+}
+
+// An undo that fails says why, and the change can be undone later.
+func TestSettingsAgentShowsWhyUndoFailed(t *testing.T) {
+	s, _ := agentTestSettings(t, agentTestApp)
+	w := s.desktop.w
+	change := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "new", Args: AgentArgs{Title: "Meeting notes", Content: "# Agenda\n"}})
+	// A file where the trash goes keeps the draft out of it.
+	trash := filepath.Join(w.root, "trash")
+	if err := os.RemoveAll(trash); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(trash, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	tt := agentTestTab(t, s)
+	if err := tt.Click("Undo"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.errors[3]; err == nil || !strings.Contains(err.Error(), "trash") || !tt.HasText(err.Error()) {
+		t.Fatalf("the failure is not shown: %v, %q", err, tt.Texts())
+	}
+	if _, ok := tt.Find("Undo"); !ok || tt.HasText("Undone") {
+		t.Errorf("the change cannot be undone again: %q", tt.Texts())
+	}
+	agentTestGet(t, w, change.Reply.ID)
+}
+
+func TestSettingsAgentLogEmpty(t *testing.T) {
+	s, _ := agentTestSettings(t, agentTestApp)
+	tt := agentTestTab(t, s)
+	if !tt.HasText("Changes by agents (kept for 30 days)") || !tt.HasText("Agents haven’t changed any documents yet.") {
+		t.Fatalf("the empty log is not shown: %q", tt.Texts())
+	}
+}
+
+func TestSettingsFourTabsFitSmallestWindow(t *testing.T) {
+	for _, locale := range []string{"en", "zh-Hans"} {
+		t.Run(locale, func(t *testing.T) {
+			s, _ := agentTestSettings(t, agentTestApp)
+			s.desktop.w.localePreference = locale
+			tt := ui.NewTester(s.view, 640, 500)
+			for tab, key := range []string{"fAppearance", "fQuickNote", "fLanguage", "fAgent"} {
+				title := s.text(key)
+				if r, ok := tt.Find(title); !ok || !onScreen(r, 640, 500) || r.X < 24 || r.X+r.W > 616 {
+					t.Fatalf("tab %q does not fit the smallest window: %+v (found %v)", title, r, ok)
+				}
+				if err := tt.Click(title); err != nil || s.tab != tab {
+					t.Fatalf("tab %q: %v, at tab %d", title, err, s.tab)
+				}
+			}
+		})
+	}
+}
+
+func TestAgentTimeLabel(t *testing.T) {
+	en, zh := locales.In("en"), locales.In("zh-Hans")
+	now := time.Date(2026, 12, 6, 15, 0, 0, 0, time.Local)
+	for _, tc := range []struct {
+		at     time.Time
+		en, zh string
+	}{
+		{time.Date(2026, 12, 6, 14, 32, 0, 0, time.Local), "Today 14:32", "今天 14:32"},
+		{time.Date(2026, 12, 6, 0, 0, 0, 0, time.Local), "Today 00:00", "今天 00:00"},
+		{time.Date(2026, 12, 5, 23, 59, 0, 0, time.Local), "Yesterday 23:59", "昨天 23:59"},
+		{time.Date(2026, 12, 5, 9, 5, 0, 0, time.Local), "Yesterday 09:05", "昨天 09:05"},
+		{time.Date(2026, 12, 4, 23, 59, 0, 0, time.Local), "Dec 4 23:59", "12月4日 23:59"},
+		{time.Date(2026, 12, 1, 9, 5, 0, 0, time.Local), "Dec 1 09:05", "12月1日 09:05"},
+		{time.Date(2026, 11, 7, 18, 40, 0, 0, time.Local), "Nov 7 18:40", "11月7日 18:40"},
+	} {
+		if got := agentTimeLabel(tc.at, now, en, "en"); got != tc.en {
+			t.Errorf("%v in English: %q, want %q", tc.at, got, tc.en)
+		}
+		if got := agentTimeLabel(tc.at, now, zh, "zh-Hans"); got != tc.zh {
+			t.Errorf("%v in Chinese: %q, want %q", tc.at, got, tc.zh)
+		}
+	}
+	// Yesterday is the day before, across a new year too.
+	if got := agentTimeLabel(time.Date(2026, 12, 31, 22, 0, 0, 0, time.Local), time.Date(2027, 1, 1, 10, 0, 0, 0, time.Local), en, "en"); got != "Yesterday 22:00" {
+		t.Errorf("the evening before New Year's Day: %q", got)
+	}
+	// The day and the time are those of the clock where now is.
+	east := time.FixedZone("UTC+8", 8*60*60)
+	if got := agentTimeLabel(time.Date(2026, 12, 5, 23, 0, 0, 0, time.UTC), time.Date(2026, 12, 6, 9, 0, 0, 0, east), en, "en"); got != "Today 07:00" {
+		t.Errorf("23:00 UTC seen at 09:00 UTC+8: %q, want Today 07:00", got)
+	}
+}
+
+func TestAgentActionText(t *testing.T) {
+	en, zh := locales.In("en"), locales.In("zh-Hans")
+	renamed := AgentChangeView{Action: "rename", Title: "Weekly", OldTitle: "Draft 3", NewTitle: "Weekly"}
+	linked := func(n int) AgentChangeView { v := renamed; v.Links = n; return v }
+	for _, tc := range []struct {
+		v      AgentChangeView
+		en, zh string
+	}{
+		{AgentChangeView{Action: "new", Title: "Notes"}, "Created “Notes”", "新建「Notes」"},
+		{AgentChangeView{Action: "append", Title: "Notes", Count: 1}, "Appended to “Notes”", "追加到「Notes」"},
+		{AgentChangeView{Action: "append", Title: "Notes", Count: 3}, "Appended to “Notes” (3 times)", "追加到「Notes」（3 次）"},
+		{AgentChangeView{Action: "write", Title: "Notes"}, "Rewrote “Notes”", "改写「Notes」"},
+		{AgentChangeView{Action: "tag", Title: "Notes"}, "Changed the tags of “Notes”", "改标签「Notes」"},
+		{AgentChangeView{Action: "delete", Title: "Notes"}, "Deleted “Notes”", "删除「Notes」"},
+		{renamed, "Renamed “Draft 3” to “Weekly”", "改标题「Draft 3」→「Weekly」"},
+		{linked(1), "Renamed “Draft 3” to “Weekly” and updated links in 1 document", "改标题「Draft 3」→「Weekly」，并更新 1 篇里的链接"},
+		{linked(2), "Renamed “Draft 3” to “Weekly” and updated links in 2 documents", "改标题「Draft 3」→「Weekly」，并更新 2 篇里的链接"},
+	} {
+		if got := agentActionText(tc.v, en); got != tc.en {
+			t.Errorf("%+v in English: %q, want %q", tc.v, got, tc.en)
+		}
+		if got := agentActionText(tc.v, zh); got != tc.zh {
+			t.Errorf("%+v in Chinese: %q, want %q", tc.v, got, tc.zh)
 		}
 	}
 }

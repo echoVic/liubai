@@ -3605,6 +3605,132 @@ export interface Messages {
    * `「{title}」回到了侧栏，但文件已经不在原处`
    */
   fAgentUndoFileMissing(title: string): string;
+  /**
+   * Error in the Agent settings: macOS runs Liubai from a temporary copy (App Translocation), as it does an app opened where it was downloaded, so nothing was installed for agents; the user moves Liubai to the Applications folder first.
+   *
+   * `先把留白移到“应用程序”文件夹，再安装到 Agent`
+   */
+  bAgentMoveToApplications(): string;
+  /**
+   * Title of the settings tab where the user lets agents (such as Claude Code or Codex) use Liubai through the liubai command, and sees and undoes their changes.
+   *
+   * `Agent`
+   */
+  fAgent(): string;
+  /**
+   * Label in the Agent settings, beside the button that installs or removes the liubai command and the skills with which agents (such as Claude Code or Codex) use Liubai.
+   *
+   * `让 Agent 使用留白`
+   */
+  fAgentUseLiubai(): string;
+  /**
+   * Button in the Agent settings: installs the liubai command, and the skill of each agent found on this computer (Claude Code, Codex), and lets agents use Liubai.
+   *
+   * `安装到 Agent`
+   */
+  fAgentInstall(): string;
+  /**
+   * Button in the Agent settings: removes the liubai command and the skills Liubai installed, so that agents no longer use Liubai. The log of their changes stays.
+   *
+   * `移除`
+   */
+  fAgentRemove(): string;
+  /**
+   * Status in the Agent settings: the agents Liubai installed its skill for. agents is their names, such as “Claude Code, Codex”.
+   *
+   * `已安装：{agents}`
+   */
+  fAgentInstalled(agents: string): string;
+  /**
+   * Status in the Agent settings: the liubai command is installed, but neither Claude Code nor Codex is on this computer, so no agent got Liubai's skill.
+   *
+   * `已装好 liubai 命令，但没有找到 Claude Code 或 Codex`
+   */
+  fAgentNoAgentFound(): string;
+  /**
+   * Note in the Agent settings: a file of another program is where the liubai command goes, so Liubai left it alone, and the agents' skills run Liubai's program by its full path. path is that file's path.
+   *
+   * `{path} 已被别的程序占用，skill 改用留白程序的完整路径`
+   */
+  fAgentCommandTaken(path: string): string;
+  /**
+   * Error in the Agent settings: Liubai could not open the local connection that the liubai command reaches it through, so agents cannot use it now. error is the system's reason, in English.
+   *
+   * `Agent 连接没能打开：{error}`
+   */
+  fAgentSocketFailed(error: string): string;
+  /**
+   * Title of the list, in the Agent settings, of the changes agents made to the user's documents with the liubai command. Each change stays in it for 30 days.
+   *
+   * `Agent 改动记录（保留 30 天）`
+   */
+  fAgentLog(): string;
+  /**
+   * Shown in the Agent settings in place of the list of changes, when no agent has changed a document in the last 30 days.
+   *
+   * `还没有 Agent 改动过文稿`
+   */
+  fAgentLogEmpty(): string;
+  /**
+   * When an agent made a change today, in the list of changes in the Agent settings. time is the time of day, such as 14:32.
+   *
+   * `今天 {time}`
+   */
+  fAgentToday(time: string): string;
+  /**
+   * When an agent made a change yesterday, in the list of changes in the Agent settings. time is the time of day, such as 09:05.
+   *
+   * `昨天 {time}`
+   */
+  fAgentYesterday(time: string): string;
+  /**
+   * A change in the list of changes in the Agent settings: an agent created this document. title is its title.
+   *
+   * `新建「{title}」`
+   */
+  fAgentCreated(title: string): string;
+  /**
+   * A change in the list of changes in the Agent settings: an agent added text at the end of this document. title is its title.
+   *
+   * `追加到「{title}」`
+   */
+  fAgentAppended(title: string): string;
+  /**
+   * A change in the list of changes in the Agent settings: an agent added text at the end of this document several times in a row, which the list shows as one change. title is its title; count is how many times, 2 or more.
+   *
+   * `追加到「{title}」（{count} 次）`
+   */
+  fAgentAppendedTimes(title: string, count: number): string;
+  /**
+   * A change in the list of changes in the Agent settings: an agent replaced the text of this document. title is its title.
+   *
+   * `改写「{title}」`
+   */
+  fAgentRewrote(title: string): string;
+  /**
+   * A change in the list of changes in the Agent settings: an agent gave a document another title. old is the title before, new the title after.
+   *
+   * `改标题「{old}」→「{new}」`
+   */
+  fAgentRetitled(old: string, new_: string): string;
+  /**
+   * A change in the list of changes in the Agent settings: an agent gave a document another title, and the [[links]] to it in count other documents now use the new title. old is the title before, new the title after.
+   *
+   * `改标题「{old}」→「{new}」，并更新 {count} 篇里的链接`
+   */
+  fAgentRetitledLinks(old: string, new_: string, count: number): string;
+  /**
+   * A change in the list of changes in the Agent settings: an agent added or removed tags of this document. title is its title.
+   *
+   * `改标签「{title}」`
+   */
+  fAgentTagged(title: string): string;
+  /**
+   * A change in the list of changes in the Agent settings: an agent moved this document to the trash. title is its title.
+   *
+   * `删除「{title}」`
+   */
+  fAgentDeleted(title: string): string;
 }
 
 const catalog = createCatalog<Messages>({
@@ -4237,6 +4363,27 @@ const catalog = createCatalog<Messages>({
     "fAgentUndoMissing": ["title"],
     "fAgentUndoTitleChanged": ["title"],
     "fAgentUndoFileMissing": ["title"],
+    "bAgentMoveToApplications": [],
+    "fAgent": [],
+    "fAgentUseLiubai": [],
+    "fAgentInstall": [],
+    "fAgentRemove": [],
+    "fAgentInstalled": ["agents"],
+    "fAgentNoAgentFound": [],
+    "fAgentCommandTaken": ["path"],
+    "fAgentSocketFailed": ["error"],
+    "fAgentLog": [],
+    "fAgentLogEmpty": [],
+    "fAgentToday": ["time"],
+    "fAgentYesterday": ["time"],
+    "fAgentCreated": ["title"],
+    "fAgentAppended": ["title"],
+    "fAgentAppendedTimes": ["title", "count"],
+    "fAgentRewrote": ["title"],
+    "fAgentRetitled": ["old", "new"],
+    "fAgentRetitledLinks": ["old", "new", "count"],
+    "fAgentTagged": ["title"],
+    "fAgentDeleted": ["title"],
   },
   messages: {
     "zh-Hans": {
@@ -4862,6 +5009,27 @@ const catalog = createCatalog<Messages>({
       "fAgentUndoMissing": "「{title}」已经找不到了，没法恢复",
       "fAgentUndoTitleChanged": "「{title}」的标题之后又改过，没有改回去",
       "fAgentUndoFileMissing": "「{title}」回到了侧栏，但文件已经不在原处",
+      "bAgentMoveToApplications": "先把留白移到“应用程序”文件夹，再安装到 Agent",
+      "fAgent": "Agent",
+      "fAgentUseLiubai": "让 Agent 使用留白",
+      "fAgentInstall": "安装到 Agent",
+      "fAgentRemove": "移除",
+      "fAgentInstalled": "已安装：{agents}",
+      "fAgentNoAgentFound": "已装好 liubai 命令，但没有找到 Claude Code 或 Codex",
+      "fAgentCommandTaken": "{path} 已被别的程序占用，skill 改用留白程序的完整路径",
+      "fAgentSocketFailed": "Agent 连接没能打开：{error}",
+      "fAgentLog": "Agent 改动记录（保留 30 天）",
+      "fAgentLogEmpty": "还没有 Agent 改动过文稿",
+      "fAgentToday": "今天 {time}",
+      "fAgentYesterday": "昨天 {time}",
+      "fAgentCreated": "新建「{title}」",
+      "fAgentAppended": "追加到「{title}」",
+      "fAgentAppendedTimes": "追加到「{title}」（{count} 次）",
+      "fAgentRewrote": "改写「{title}」",
+      "fAgentRetitled": "改标题「{old}」→「{new}」",
+      "fAgentRetitledLinks": "改标题「{old}」→「{new}」，并更新 {count} 篇里的链接",
+      "fAgentTagged": "改标签「{title}」",
+      "fAgentDeleted": "删除「{title}」",
     },
     "en": {
       "fPaper": "Paper",
@@ -5486,6 +5654,27 @@ const catalog = createCatalog<Messages>({
       "fAgentUndoMissing": "“{title}” can no longer be found, so it wasn’t restored.",
       "fAgentUndoTitleChanged": "The title of “{title}” changed afterwards, so it wasn’t changed back.",
       "fAgentUndoFileMissing": "“{title}” is back in the sidebar, but its file is no longer there.",
+      "bAgentMoveToApplications": "Move Liubai to the Applications folder first, then install it for agents.",
+      "fAgent": "Agent",
+      "fAgentUseLiubai": "Let agents use Liubai",
+      "fAgentInstall": "Install for Agents",
+      "fAgentRemove": "Remove",
+      "fAgentInstalled": "Installed: {agents}",
+      "fAgentNoAgentFound": "The liubai command is installed, but Claude Code and Codex were not found.",
+      "fAgentCommandTaken": "{path} belongs to another program, so the skill uses Liubai’s full path instead.",
+      "fAgentSocketFailed": "Couldn’t open the connection for agents: {error}",
+      "fAgentLog": "Changes by agents (kept for 30 days)",
+      "fAgentLogEmpty": "Agents haven’t changed any documents yet.",
+      "fAgentToday": "Today {time}",
+      "fAgentYesterday": "Yesterday {time}",
+      "fAgentCreated": "Created “{title}”",
+      "fAgentAppended": "Appended to “{title}”",
+      "fAgentAppendedTimes": "Appended to “{title}” ({count} times)",
+      "fAgentRewrote": "Rewrote “{title}”",
+      "fAgentRetitled": "Renamed “{old}” to “{new}”",
+      "fAgentRetitledLinks": "{count, plural, one {Renamed “{old}” to “{new}” and updated links in # document} other {Renamed “{old}” to “{new}” and updated links in # documents}}",
+      "fAgentTagged": "Changed the tags of “{title}”",
+      "fAgentDeleted": "Deleted “{title}”",
     },
   },
 });

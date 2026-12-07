@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"log"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -412,6 +413,13 @@ func (i agentInstaller) writeSkill(a agentSkill, install bool) error {
 	return atomicWrite(mark, []byte(i.Version), 0o644)
 }
 
+// translocated reports whether macOS runs Liubai from a temporary copy (App
+// Translocation), as it does an app opened where it was downloaded: the copy
+// is gone once Liubai quits, and so would be what a launcher names.
+func (i agentInstaller) translocated() bool {
+	return strings.Contains(i.Exe, "/AppTranslocation/")
+}
+
 // ready is why the installer cannot work: it does not know the home folder,
 // or, when it needs it, the program.
 func (i agentInstaller) ready(program bool) error {
@@ -429,8 +437,14 @@ func (i agentInstaller) ready(program bool) error {
 // that another program holds is left alone, and the skills run Liubai's
 // program itself then. A skill folder that is not Liubai's is left alone too,
 // and Liubai's own is rewritten unless it says what this Liubai would or a
-// newer Liubai wrote it. A liubai.cmd that Liubai wrote before is deleted.
+// newer Liubai wrote it. An agent whose skills folder leads out of the home
+// folder gets no skill, which the log says. A liubai.cmd that Liubai wrote
+// before is deleted. A Liubai that macOS runs from a temporary copy (App
+// Translocation) installs nothing, and asks to be moved to Applications.
 func (i agentInstaller) Install() (AgentInstallStatus, error) {
+	if i.translocated() {
+		return AgentInstallStatus{Agents: []string{}}, messageError("bAgentMoveToApplications", nil)
+	}
 	if err := i.ready(true); err != nil {
 		return AgentInstallStatus{Agents: []string{}}, err
 	}
@@ -444,6 +458,11 @@ func (i agentInstaller) Install() (AgentInstallStatus, error) {
 	}
 	for _, a := range agentSkills {
 		if info, err := os.Stat(filepath.Join(i.Home, a.Detect)); err != nil || !info.IsDir() {
+			continue
+		}
+		// The Agent tab shows only that the agent has no skill.
+		if dir, ok := i.skillDir(a); !ok {
+			log.Printf("agent install: no skill for %s: %s leads out of the home folder", a.Name, filepath.Dir(dir))
 			continue
 		}
 		if err := i.writeSkill(a, true); err != nil {
@@ -461,7 +480,7 @@ func (i agentInstaller) Install() (AgentInstallStatus, error) {
 // that macOS runs from a temporary copy (App Translocation) writes nothing:
 // the copy is gone once it quits.
 func (i agentInstaller) Refresh() error {
-	if strings.Contains(i.Exe, "/AppTranslocation/") {
+	if i.translocated() {
 		return nil
 	}
 	if err := i.ready(true); err != nil {

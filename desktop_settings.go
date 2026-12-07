@@ -19,7 +19,9 @@ type settingsWindow struct {
 	win       *mygo.Window
 	tab       int
 	recording bool
-	errors    [3]error
+	errors    [4]error
+	installed *AgentInstallStatus // what the Agent tab shows installed, nil until it looks (agentInstalled)
+	undone    []AgentUndoDoc      // what the last undo from the Agent tab could not put back as it was
 }
 
 // ShowSettings is also called from the WebView bridge; window state belongs
@@ -40,8 +42,10 @@ func (d *Desktop) ShowSettings(tab string) {
 			s.tab = 1
 		case "language":
 			s.tab = 2
+		case "agent":
+			s.tab = 3
 		}
-		s.recording = false
+		s.recording, s.installed = false, nil
 		if s.win == nil {
 			s.win = mygo.NewWindow(mygo.WindowOptions{
 				Title: s.text("fSettingsTitle"), Content: ui.View(s.view),
@@ -73,7 +77,7 @@ func (s *settingsWindow) view(c *ui.Context) {
 		c.After(time.Minute)
 	}
 	ui.Column(c).Fill().Padding(24).Gap(20).Children(func() {
-		if ui.Tabs(c, &s.tab, s.text("fAppearance"), m.FQuickNote(), m.FLanguage()).Changed() {
+		if ui.Tabs(c, &s.tab, s.text("fAppearance"), m.FQuickNote(), m.FLanguage(), m.FAgent()).Changed() {
 			s.recording = false
 		}
 		ui.Scroll(c).Grow(1).FillWidth().Children(func() {
@@ -85,6 +89,8 @@ func (s *settingsWindow) view(c *ui.Context) {
 					s.captureView(c, m)
 				case 2:
 					s.languageView(c, m)
+				case 3:
+					s.agentView(c, m)
 				}
 				if err := s.errors[s.tab]; err != nil {
 					ui.Text(c, errorIn(err, s.locale())).TextColor(c.Theme().Danger)

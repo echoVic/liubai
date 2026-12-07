@@ -106,7 +106,44 @@ def run(page):
     expect(toast).to_contain_text("Claude Code 删除了「周报」")
     assert api(page, "State")["current"]["id"] == other_id
     page.screenshot(path=str(ARTIFACTS / "agent-delete.png"))
-    print("PASS: typing holds the agent off, append with toast and undo step, Undo, stale write, rename, other document, delete")
+
+    # The user types on while an agent keeps changing another document: no keystroke is lost.
+    third = agent(page, "new", {"title": "第三篇", "content": "第三篇的正文"})
+    assert not third.get("error"), third
+    page.locator("#sidebar-button").click()
+    expect(page.locator("#drawer")).to_be_hidden()
+    editor.click()
+    page.evaluate("""id => {
+        window.__agentRuns = [];
+        window.__agentTimer = setInterval(() => window.__agentRuns.push(
+            window.liubaiAgentApply({agent: 'Codex', command: 'append', args: {id, content: 'agentline' + window.__agentRuns.length}})), 40);
+    }""", third["reply"]["id"])
+    typed = "keystrokes0123456789abcdefghijklmnopqrstuvwxyz"
+    page.keyboard.type(typed, delay=25)
+    runs = page.evaluate("async () => { clearInterval(window.__agentTimer); return (await Promise.all(window.__agentRuns)).map(r => r.error ? r.error.code : 'ok') }")
+    expect(editor).to_contain_text(typed)
+    wait_state(page, lambda state: typed in state["current"]["content"])
+    assert runs.count("ok") >= 2, runs
+    found = api(page, "Search", "agentline")["items"]
+    assert [item["id"] for item in found] == [third["reply"]["id"]], found
+
+    # Once the user stops, the editor locks while a change that can reach the open document is under way, and only then: one to it, or a
+    # rename, which can relink it.
+    page.wait_for_timeout(IDLE)
+    locks = page.evaluate("""async ([open, third]) => {
+        const locked = () => document.querySelector('.cm-content').getAttribute('aria-readonly') === 'true';
+        const seen = [];
+        for (const [command, args] of [['append', {id: third, content: 'idle'}], ['rename', {id: third, title: '第四篇'}], ['append', {id: open, content: '空闲时追加'}]]) {
+            const run = window.liubaiAgentApply({agent: 'Codex', command, args});
+            seen.push(locked());
+            const result = await run;
+            seen.push(result.error ? result.error.code : locked());
+        }
+        return seen;
+    }""", [other_id, third["reply"]["id"]])
+    assert locks == [False, False, True, False, True, False], locks
+    expect(editor).to_contain_text("空闲时追加")
+    print("PASS: typing holds the agent off, append with toast and undo step, Undo, stale write, rename, other document, delete, typing through changes elsewhere, lock only for the open document")
 
 
 with sync_playwright() as p:

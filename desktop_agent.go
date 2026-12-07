@@ -214,7 +214,7 @@ func (d *Desktop) agentError() error {
 // into the user's home folder, for this program, links resolved as when the
 // command opens Liubai. Tests give the home folder and the program instead.
 func (d *Desktop) agentInstaller() agentInstaller {
-	i := agentInstaller{Home: d.agentHome, Exe: d.agentExe, GOOS: runtime.GOOS, Version: mygo.App.Version(), Getenv: os.Getenv}
+	i := agentInstaller{Home: d.agentHome, Exe: d.agentExe, GOOS: runtime.GOOS, Version: mygo.App.Version()}
 	if i.Home == "" {
 		i.Home, _ = os.UserHomeDir()
 	}

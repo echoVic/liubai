@@ -7,3 +7,7 @@ __pycache__/
 mygo_windows_*.syso
 
 /outputs/
+# liubai-cli.exe, which scripts/build-cli-helper.mjs builds before a release
+# and MyGo ships beside Liubai.exe.
+/resources/windows-amd64/
+/resources/windows-arm64/

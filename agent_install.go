@@ -12,9 +12,10 @@ import (
 	"unicode"
 )
 
-// agentLauncherNote follows "# " or "rem " on the second line of each
-// launcher Liubai writes. That line tells Liubai's launchers from files of
-// the same name that belong to other programs.
+// agentLauncherNote follows "# " on the second line of the launcher Liubai
+// writes, and followed "rem " in liubai.cmd, which it wrote on Windows before.
+// That line tells Liubai's launchers from files of the same name that belong
+// to other programs.
 const agentLauncherNote = "liubai-launcher: written by Liubai and rewritten each time it starts; edits are lost."
 
 // agentManagedFile marks a skill folder as Liubai's. It holds the version of
@@ -45,12 +46,19 @@ Liubai keeps the user's notes. Before anything else, run
 and follow the guide it prints. Always run the command exactly as written above.
 `
 
+// agentHelper is the console program beside Liubai.exe through which an agent
+// that runs commands with PowerShell runs Liubai on Windows (cmd/liubai-cli):
+// Liubai.exe is a GUI program, which PowerShell neither waits for nor takes
+// the output of, and a batch file would give cmd the words of the command to
+// parse.
+const agentHelper = "liubai-cli.exe"
+
 // agentSkill is an agent that Liubai installs its skill for. The agent is
 // there when its own folder in the home folder (Detect) is, and reads skills
 // from Skills.
 type agentSkill struct {
 	Name, Detect, Skills string
-	PowerShell           bool // on Windows it runs commands with PowerShell, not Git Bash
+	PowerShell           bool // on Windows it runs commands with PowerShell, and so Liubai through agentHelper
 }
 
 // agentSkills are the agents Liubai installs its skill for. Codex reads
@@ -67,31 +75,20 @@ var agentSkills = []agentSkill{
 // only in the home folder once links are followed: a launcher whose second
 // line is Liubai's note, and a skill folder (not a link) that holds Liubai's
 // mark.
-type agentInstaller struct {
-	Home, Exe, GOOS, Version string
-	Getenv                   func(string) string // the user's environment variables (os.Getenv); nil for none
-}
-
-// getenv is the value of the environment variable name, "" when it has none.
-func (i agentInstaller) getenv(name string) string {
-	if i.Getenv == nil {
-		return ""
-	}
-	return i.Getenv(name)
-}
+type agentInstaller struct{ Home, Exe, GOOS, Version string }
 
 // AgentInstallStatus is what the Agent page of the settings says of the
 // installation.
 type AgentInstallStatus struct {
-	Command      string   `json:"command"`      // the launcher Liubai wrote; on Windows liubai.cmd, which a terminal runs
-	CommandTaken string   `json:"commandTaken"` // a launcher's place that another program holds
+	Command      string   `json:"command"`      // the launcher Liubai wrote, ~/.local/bin/liubai
+	CommandTaken string   `json:"commandTaken"` // the launcher's place, when another program holds it
 	Agents       []string `json:"agents"`       // the agents with Liubai's skill: "Claude Code", "Codex"
 }
 
 // agentLauncher is a file of the liubai command, and what Liubai writes in it.
 type agentLauncher struct{ path, content string }
 
-// shLauncher is the liubai command as an sh script: for every shell off
+// shLauncher is the liubai command, an sh script: for every shell off
 // Windows, and for Git Bash on it.
 func (i agentInstaller) shLauncher() agentLauncher {
 	return agentLauncher{
@@ -100,57 +97,27 @@ func (i agentInstaller) shLauncher() agentLauncher {
 	}
 }
 
-// cmdLauncher is the liubai command as a batch file, for PowerShell and cmd
-// on Windows. A batch file has CRLF line ends.
-func (i agentInstaller) cmdLauncher() agentLauncher {
-	return agentLauncher{
-		filepath.Join(i.Home, ".local", "bin", "liubai.cmd"),
-		"@echo off\r\nrem " + agentLauncherNote + "\r\n\"" + i.cmdPath(i.Exe) + "\" --cli %*\r\n",
-	}
+// oldLauncher is liubai.cmd, the liubai command as a batch file, which Liubai
+// wrote on Windows before agentHelper: cmd took the words of a command given
+// to it for its own (& | < > ^ %).
+func (i agentInstaller) oldLauncher() string {
+	return filepath.Join(i.Home, ".local", "bin", "liubai.cmd")
 }
 
-// cmdPath is path as a batch file names it, with %% for each % of the path.
-// cmd reads a batch file in the console's code page, which is rarely UTF-8,
-// and puts the values of variables in after reading it. So a path with
-// characters out of ASCII, as when the user's name is Chinese, is named
-// through %LOCALAPPDATA%, where Liubai installs, or %USERPROFILE%, when the
-// rest of it is ASCII. Any other such path is written as it is, in UTF-8,
-// and reaches cmd whole only when the console's code page is UTF-8 (65001).
-func (i agentInstaller) cmdPath(path string) string {
-	if !agentASCII(path) {
-		for _, name := range []string{"LOCALAPPDATA", "USERPROFILE"} {
-			if rest, ok := windowsRel(i.getenv(name), path); ok && agentASCII(rest) {
-				return "%" + name + `%\` + strings.ReplaceAll(rest, "%", "%%")
-			}
-		}
+// removeOldLauncher deletes liubai.cmd on Windows when Liubai wrote it.
+func (i agentInstaller) removeOldLauncher() error {
+	if path := i.oldLauncher(); i.GOOS == "windows" && i.launcherState(path) == "ours" {
+		return os.Remove(path)
 	}
-	return strings.ReplaceAll(path, "%", "%%")
+	return nil
 }
 
-// windowsRel is what follows the folder dir in path, two Windows paths whose
-// letters Windows compares regardless of case; ok is false when path is not
-// in dir.
-func windowsRel(dir, path string) (rest string, ok bool) {
-	dir = strings.TrimRight(strings.ReplaceAll(dir, "/", `\`), `\`)
-	path = strings.ReplaceAll(path, "/", `\`)
-	if dir == "" || len(path) <= len(dir)+1 || path[len(dir)] != '\\' || !strings.EqualFold(path[:len(dir)], dir) {
-		return "", false
-	}
-	return path[len(dir)+1:], true
-}
-
-// agentASCII reports whether s is all ASCII.
-func agentASCII(s string) bool {
-	return strings.IndexFunc(s, func(r rune) bool { return r > unicode.MaxASCII }) < 0
-}
-
-// launchers are the files of the liubai command on this system, first the one
-// a terminal runs.
-func (i agentInstaller) launchers() []agentLauncher {
-	if i.GOOS == "windows" {
-		return []agentLauncher{i.cmdLauncher(), i.shLauncher()}
-	}
-	return []agentLauncher{i.shLauncher()}
+// helper is agentHelper's path, beside Liubai's program, and whether it is
+// there: development builds have none.
+func (i agentInstaller) helper() (string, bool) {
+	path := filepath.Join(filepath.Dir(i.Exe), agentHelper)
+	info, err := os.Stat(path)
+	return path, err == nil && info.Mode().IsRegular()
 }
 
 // shPath is path as an sh script takes it here: C:/… on Windows, whose sh is
@@ -203,16 +170,16 @@ func writeLauncher(l agentLauncher) error {
 	return atomicWrite(l.path, []byte(l.content), 0o755)
 }
 
-// command is what the skill of agent a has it run: the launcher when it is
-// Liubai's, and Liubai's program with --cli otherwise. The path goes in quotes
-// only when it must: Codex keeps the user's "always allow" for a command only
-// when its name is not quoted (see the guide).
+// command is what the skill of agent a has it run: on Windows, for an agent
+// that runs PowerShell, agentHelper, which adds --cli itself; otherwise the
+// launcher when it is Liubai's, and Liubai's program with --cli when it is
+// not. The path goes in quotes only when it must: Codex keeps the user's
+// "always allow" for a command only when its name is not quoted (see the
+// guide).
 func (i agentInstaller) command(a agentSkill) string {
 	if i.GOOS == "windows" && a.PowerShell {
-		if l := i.cmdLauncher(); i.launcherState(l.path) == "ours" {
-			return psWord(l.path)
-		}
-		return psWord(i.Exe) + " --cli"
+		helper, _ := i.helper()
+		return psWord(helper)
 	}
 	if l := i.shLauncher(); i.launcherState(l.path) == "ours" {
 		return shWord(i.shPath(l.path))
@@ -403,8 +370,12 @@ func managedSkill(dir string) (version string, ok bool) {
 // set and there is none, and over Liubai's own when an older Liubai wrote it,
 // or this version did and it says something else, as when Liubai has moved
 // since. A folder that is not Liubai's, and one a newer Liubai wrote, are left
-// as they are.
+// as they are. On Windows, an agent that runs PowerShell gets no skill, nor
+// one brought up to date, without agentHelper to run.
 func (i agentInstaller) writeSkill(a agentSkill, install bool) error {
+	if _, ok := i.helper(); i.GOOS == "windows" && a.PowerShell && !ok {
+		return nil
+	}
 	dir, ok := i.skillDir(a)
 	if !ok {
 		return nil
@@ -458,18 +429,18 @@ func (i agentInstaller) ready(program bool) error {
 // that another program holds is left alone, and the skills run Liubai's
 // program itself then. A skill folder that is not Liubai's is left alone too,
 // and Liubai's own is rewritten unless it says what this Liubai would or a
-// newer Liubai wrote it.
+// newer Liubai wrote it. A liubai.cmd that Liubai wrote before is deleted.
 func (i agentInstaller) Install() (AgentInstallStatus, error) {
 	if err := i.ready(true); err != nil {
 		return AgentInstallStatus{Agents: []string{}}, err
 	}
-	for _, l := range i.launchers() {
-		if i.launcherState(l.path) == "taken" {
-			continue
-		}
+	if l := i.shLauncher(); i.launcherState(l.path) != "taken" {
 		if err := writeLauncher(l); err != nil {
 			return i.Status(), err
 		}
+	}
+	if err := i.removeOldLauncher(); err != nil {
+		return i.Status(), err
 	}
 	for _, a := range agentSkills {
 		if info, err := os.Stat(filepath.Join(i.Home, a.Detect)); err != nil || !info.IsDir() {
@@ -483,11 +454,12 @@ func (i agentInstaller) Install() (AgentInstallStatus, error) {
 }
 
 // Refresh brings what Install wrote up to date as Liubai starts, since Liubai
-// may have moved or been updated. It rewrites the launchers, unless another
-// program holds their place, and Liubai's skills that do not say what this
+// may have moved or been updated. It rewrites the launcher, unless another
+// program holds its place, and Liubai's skills that do not say what this
 // Liubai would, unless a newer Liubai wrote them; a skill the user deleted
-// stays deleted. A Liubai that macOS runs from a temporary copy (App
-// Translocation) writes nothing: the copy is gone once it quits.
+// stays deleted. It deletes a liubai.cmd that Liubai wrote before. A Liubai
+// that macOS runs from a temporary copy (App Translocation) writes nothing:
+// the copy is gone once it quits.
 func (i agentInstaller) Refresh() error {
 	if strings.Contains(i.Exe, "/AppTranslocation/") {
 		return nil
@@ -496,30 +468,29 @@ func (i agentInstaller) Refresh() error {
 		return err
 	}
 	var errs []error
-	for _, l := range i.launchers() {
-		if i.launcherState(l.path) != "taken" {
-			errs = append(errs, writeLauncher(l))
-		}
+	if l := i.shLauncher(); i.launcherState(l.path) != "taken" {
+		errs = append(errs, writeLauncher(l))
 	}
+	errs = append(errs, i.removeOldLauncher())
 	for _, a := range agentSkills {
 		errs = append(errs, i.writeSkill(a, false))
 	}
 	return errors.Join(errs...)
 }
 
-// Remove deletes the launchers and the skills that Liubai wrote, and nothing
-// else: neither a file of the same name without Liubai's note, nor a skill
-// folder without Liubai's mark, nor one out of the home folder.
+// Remove deletes the launcher and the skills that Liubai wrote, and the
+// liubai.cmd it wrote before, and nothing else: neither a file of the same
+// name without Liubai's note, nor a skill folder without Liubai's mark, nor
+// one out of the home folder.
 func (i agentInstaller) Remove() error {
 	if err := i.ready(false); err != nil {
 		return err
 	}
 	var errs []error
-	for _, l := range i.launchers() {
-		if i.launcherState(l.path) == "ours" {
-			errs = append(errs, os.Remove(l.path))
-		}
+	if l := i.shLauncher(); i.launcherState(l.path) == "ours" {
+		errs = append(errs, os.Remove(l.path))
 	}
+	errs = append(errs, i.removeOldLauncher())
 	for _, a := range agentSkills {
 		if dir, ok := i.skillDir(a); ok {
 			if _, managed := managedSkill(dir); managed {
@@ -536,13 +507,11 @@ func (i agentInstaller) Status() AgentInstallStatus {
 	if i.ready(false) != nil {
 		return s
 	}
-	for _, l := range i.launchers() {
-		switch i.launcherState(l.path) {
-		case "ours":
-			s.Command = cmp.Or(s.Command, l.path)
-		case "taken":
-			s.CommandTaken = cmp.Or(s.CommandTaken, l.path)
-		}
+	switch l := i.shLauncher(); i.launcherState(l.path) {
+	case "ours":
+		s.Command = l.path
+	case "taken":
+		s.CommandTaken = l.path
 	}
 	for _, a := range agentSkills {
 		if dir, ok := i.skillDir(a); ok {

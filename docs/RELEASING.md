@@ -17,8 +17,11 @@
 3. 在这个提交上、工作区干净时构建（有未跟踪的文件也会让程序记成 `vcs.modified=true`）：
 
    ```sh
+   node scripts/build-cli-helper.mjs
    MYGO_UPDATER_PRIVATE_KEY="$(cat <私钥文件>)" go tool mygo build -platform darwin/universal,windows/amd64,windows/arm64 -o build/release-<版本> .
    ```
+
+   第一行先为两个 Windows 架构构建 `liubai-cli.exe`：Codex 在 Windows 上通过这个控制台程序运行留白，缺了它，Windows 版不给 Codex 装技能。它写到 `resources/windows-amd64/` 和 `resources/windows-arm64/`，MyGo 会把它放在 `Liubai.exe` 旁边；这两个目录已被 `.gitignore` 忽略，不会让程序记成 `vcs.modified=true`。
 
    它会签名、公证，并在 `darwin-universal/`、`windows-amd64/`、`windows-arm64/` 三个目录里各生成：安装包（`liubai-<版本>.dmg`、`liubai-setup-<版本>-amd64.exe`、`liubai-setup-<版本>-arm64.exe`）、完整更新包 `liubai-<版本>-<平台>.tar.gz`、从最近三个版本升级的增量包 `liubai-<旧版本>-to-<版本>-<平台>.delta`、更新源 `update-<平台>.json`，以及安装脚本（macOS 的 `install.sh`，Windows 两个目录里内容相同的 `install.ps1`）。输出目录顶层还有 `SHA256SUMS`，列出除更新源以外每个文件的 SHA-256。
 
@@ -93,7 +96,7 @@ Windows 版由上面第 3 步的命令在 macOS 上交叉构建，MyGo 不需要
 
 1. 安装 NSIS：`brew install makensis`。没有它，构建会跳过安装包，只生成程序文件。
 2. `windows-amd64/` 和 `windows-arm64/` 里有安装包 `liubai-setup-<版本>-amd64.exe`、`liubai-setup-<版本>-arm64.exe`，以及完整更新包、增量包和 `update-windows-amd64.json`、`update-windows-arm64.json`，与 macOS 的文件上传到同一个 Release。安装包按用户安装到 `%LOCALAPPDATA%\Programs\Liubai`，不需要管理员权限；已安装的 Windows 版从这两个更新源自动更新。
-3. 签名：目前没有 Windows 代码签名证书，安装包未签名。下载后 SmartScreen 会提示「Windows 已保护你的电脑」，要点「更多信息」→「仍要运行」。发布说明里要写明这一点，并把 Windows 版标为内测版。拿到证书后，在 `mygo.json` 加 `windows.signCommand`（硬件令牌或云签名服务）或 `windows.certificate`（密码放在 `MYGO_WINDOWS_CERTIFICATE_PASSWORD`），构建时会给程序、安装包和卸载程序签名。
-4. 检查：`file windows-*/Liubai.exe` 应分别是 x86-64 和 Aarch64 的 PE32+ GUI 程序，安装包是 Nullsoft Installer。`go version -m windows-*/Liubai.exe` 的 `vcs.revision` 应是标签所在的提交。构建时 MyGo 会在包目录临时写入 `mygo_windows_<架构>.syso`（图标、版本信息和清单），`.gitignore` 已忽略这个文件；在此之前构建的 0.6.0 因此记成了 `vcs.modified=true`。然后在 Windows 上按 [验证记录](superpowers/validation/2026-10-20-windows-support.md) 里的清单把安装、打开、保存和更新走一遍。
+3. 签名：目前没有 Windows 代码签名证书，安装包未签名。下载后 SmartScreen 会提示「Windows 已保护你的电脑」，要点「更多信息」→「仍要运行」。发布说明里要写明这一点，并把 Windows 版标为内测版。拿到证书后，在 `mygo.json` 加 `windows.signCommand`（硬件令牌或云签名服务）或 `windows.certificate`（密码放在 `MYGO_WINDOWS_CERTIFICATE_PASSWORD`），构建时会给程序、安装包和卸载程序签名。配置证书后，还要确认 `liubai-cli.exe` 也已签名。
+4. 检查：`file windows-*/Liubai.exe` 应分别是 x86-64 和 Aarch64 的 PE32+ GUI 程序，`file windows-*/liubai-cli.exe` 应分别是 x86-64 和 Aarch64 的 PE32+ 控制台（console）程序，安装包是 Nullsoft Installer。`go version -m windows-*/Liubai.exe` 的 `vcs.revision` 应是标签所在的提交。构建时 MyGo 会在包目录临时写入 `mygo_windows_<架构>.syso`（图标、版本信息和清单），`.gitignore` 已忽略这个文件；在此之前构建的 0.6.0 因此记成了 `vcs.modified=true`。然后在 Windows 上按 [验证记录](superpowers/validation/2026-10-20-windows-support.md) 里的清单把安装、打开、保存和更新走一遍。
 5. 用一步上传的做法、草稿已经建立后才出现 `No delta updates for windows-…` 的警告时，说明读取上一版更新清单失败了，多半是网络问题。这时只重建这些平台，加上 `-upload`，并输出到另一个目录，例如 `-platform windows/amd64,windows/arm64 -o build/release-<版本>-windows`。上传会替换 Release 里的同名文件，`SHA256SUMS` 保留其他平台的行，其他平台的文件不受影响。
 6. 发布后，第 8 步也要核对 `update-windows-amd64.json` 和 `update-windows-arm64.json`。

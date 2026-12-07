@@ -607,13 +607,13 @@ func TestAgentSkillQuotesOnlyWhenNeeded(t *testing.T) {
 	}
 	// PowerShell: Codex on Windows.
 	for _, tc := range []struct{ path, want string }{
-		{`C:\Users\a\.local\bin\liubai.cmd`, `C:\Users\a\.local\bin\liubai.cmd`},
-		{`C:\Users\张三\.local\bin\liubai.cmd`, `C:\Users\张三\.local\bin\liubai.cmd`},
-		{`C:\Users\a b\.local\bin\liubai.cmd`, `& 'C:\Users\a b\.local\bin\liubai.cmd'`},
-		{`C:\Users\o'neil\.local\bin\liubai.cmd`, `& 'C:\Users\o''neil\.local\bin\liubai.cmd'`},
-		{`C:\Users\o’neil\.local\bin\liubai.cmd`, `& 'C:\Users\o’’neil\.local\bin\liubai.cmd'`},
-		{`C:\Users\a,b\.local\bin\liubai.cmd`, `& 'C:\Users\a,b\.local\bin\liubai.cmd'`},
-		{`C:\Users\$a\.local\bin\liubai.cmd`, `& 'C:\Users\$a\.local\bin\liubai.cmd'`},
+		{`C:\Users\a\AppData\Local\Programs\Liubai\liubai-cli.exe`, `C:\Users\a\AppData\Local\Programs\Liubai\liubai-cli.exe`},
+		{`C:\Users\张三\AppData\Local\Programs\Liubai\liubai-cli.exe`, `C:\Users\张三\AppData\Local\Programs\Liubai\liubai-cli.exe`},
+		{`C:\Users\a b\AppData\Local\Programs\Liubai\liubai-cli.exe`, `& 'C:\Users\a b\AppData\Local\Programs\Liubai\liubai-cli.exe'`},
+		{`C:\Users\o'neil\AppData\Local\Programs\Liubai\liubai-cli.exe`, `& 'C:\Users\o''neil\AppData\Local\Programs\Liubai\liubai-cli.exe'`},
+		{`C:\Users\o’neil\AppData\Local\Programs\Liubai\liubai-cli.exe`, `& 'C:\Users\o’’neil\AppData\Local\Programs\Liubai\liubai-cli.exe'`},
+		{`C:\Users\a,b\AppData\Local\Programs\Liubai\liubai-cli.exe`, `& 'C:\Users\a,b\AppData\Local\Programs\Liubai\liubai-cli.exe'`},
+		{`C:\Users\$a\AppData\Local\Programs\Liubai\liubai-cli.exe`, `& 'C:\Users\$a\AppData\Local\Programs\Liubai\liubai-cli.exe'`},
 	} {
 		if got := psWord(tc.path); got != tc.want {
 			t.Errorf("psWord(%q) = %q, want %q", tc.path, got, tc.want)
@@ -808,125 +808,174 @@ func TestAgentRemoveDeletesOnlyOurs(t *testing.T) {
 	})
 }
 
-func TestAgentInstallWritesWindowsLaunchers(t *testing.T) {
+// On Windows, Claude Code runs commands with Git Bash, which takes the sh
+// launcher and C:/… paths, and Codex with PowerShell, which runs Liubai only
+// through liubai-cli.exe beside Liubai.exe: without it, Codex gets no skill.
+// No liubai.cmd is written.
+func TestAgentInstallOnWindows(t *testing.T) {
 	i := agentTestInstaller(t, ".claude", ".codex")
 	i.GOOS = "windows"
-	i.Exe = `C:\Users\a\AppData\Local\Programs\Liubai\Liubai.exe`
+	i.Exe = `C:\Users\a\AppData\Local\Programs\Liubai\Liubai.exe` // no liubai-cli.exe beside it
 	sh, claude, codex := agentTestPlaces(i)
-	cmd := sh + ".cmd"
 	status, err := i.Install()
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Git Bash takes C:/… paths; a batch file has CRLF line ends.
 	if got, want := agentTestRead(t, sh), "#!/bin/sh\n# "+agentTestNote+"\nexec 'C:/Users/a/AppData/Local/Programs/Liubai/Liubai.exe' --cli \"$@\"\n"; got != want {
 		t.Errorf("sh launcher:\n%s\nwant:\n%s", got, want)
 	}
-	if got, want := agentTestRead(t, cmd), "@echo off\r\nrem "+agentTestNote+"\r\n\"C:\\Users\\a\\AppData\\Local\\Programs\\Liubai\\Liubai.exe\" --cli %*\r\n"; got != want {
-		t.Errorf("liubai.cmd:\n%q\nwant:\n%q", got, want)
-	}
-	// Claude Code runs commands with Git Bash, Codex with PowerShell.
+	agentTestGone(t, sh+".cmd")
 	if got, want := agentTestRead(t, filepath.Join(claude, "SKILL.md")), agentTestSkill(shWord(strings.ReplaceAll(sh, `\`, "/"))); got != want {
 		t.Errorf("Claude Code's skill:\n%s\nwant:\n%s", got, want)
 	}
-	if got, want := agentTestRead(t, filepath.Join(codex, "SKILL.md")), agentTestSkill(psWord(cmd)); got != want {
-		t.Errorf("Codex's skill:\n%s\nwant:\n%s", got, want)
-	}
-	want := AgentInstallStatus{Command: cmd, Agents: []string{"Claude Code", "Codex"}}
-	if !reflect.DeepEqual(status, want) {
+	agentTestGone(t, codex)
+	if want := (AgentInstallStatus{Command: sh, Agents: []string{"Claude Code"}}); !reflect.DeepEqual(status, want) {
 		t.Errorf("status %+v, want %+v", status, want)
 	}
-	// Both launchers are known for Liubai's: installing again, nothing is
-	// taken, and removing deletes both.
-	if status, err = i.Install(); err != nil || !reflect.DeepEqual(status, want) {
-		t.Errorf("installing again: %+v, %v", status, err)
+	// Nor does Refresh bring Codex's skill up to date without the helper; but
+	// Remove deletes it, as any skill of Liubai's.
+	agentTestWrite(t, filepath.Join(codex, "SKILL.md"), "from 0.7.0")
+	agentTestWrite(t, filepath.Join(codex, ".liubai-managed"), "0.7.0")
+	if err := i.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	if got := agentTestRead(t, filepath.Join(codex, "SKILL.md")); got != "from 0.7.0" {
+		t.Errorf("Refresh wrote Codex's skill without the helper:\n%s", got)
 	}
 	if err := i.Remove(); err != nil {
 		t.Fatal(err)
 	}
 	agentTestGone(t, sh)
-	agentTestGone(t, cmd)
+	agentTestGone(t, claude)
+	agentTestGone(t, codex)
 
-	t.Run("taken", func(t *testing.T) {
-		i := agentTestInstaller(t, ".claude", ".codex")
+	t.Run("launcher taken", func(t *testing.T) {
+		i := agentTestInstaller(t, ".claude")
 		i.GOOS = "windows"
 		i.Exe = `C:\Program Files\50% Off\Liubai.exe`
-		sh, claude, codex := agentTestPlaces(i)
+		sh, claude, _ := agentTestPlaces(i)
 		agentTestWrite(t, sh, "#!/bin/sh\necho another program\n")
-		agentTestWrite(t, sh+".cmd", "@echo another program\r\n")
 		status, err := i.Install()
 		if err != nil {
 			t.Fatal(err)
 		}
-		if status.Command != "" || status.CommandTaken != sh+".cmd" {
-			t.Errorf("status %+v, want liubai.cmd taken", status)
+		if status.Command != "" || status.CommandTaken != sh {
+			t.Errorf("status %+v, want the sh launcher taken", status)
 		}
 		if got, want := agentTestRead(t, filepath.Join(claude, "SKILL.md")), agentTestSkill("'C:/Program Files/50% Off/Liubai.exe' --cli"); got != want {
 			t.Errorf("Claude Code's skill:\n%s\nwant:\n%s", got, want)
 		}
-		if got, want := agentTestRead(t, filepath.Join(codex, "SKILL.md")), agentTestSkill(`& 'C:\Program Files\50% Off\Liubai.exe' --cli`); got != want {
-			t.Errorf("Codex's skill:\n%s\nwant:\n%s", got, want)
-		}
-	})
-	t.Run("percent sign", func(t *testing.T) {
-		i := agentTestInstaller(t)
-		i.GOOS = "windows"
-		i.Exe = `D:\100% Liubai\Liubai.exe`
-		sh, _, _ := agentTestPlaces(i)
-		if _, err := i.Install(); err != nil {
-			t.Fatal(err)
-		}
-		// A batch file takes %% for a % of its own.
-		if got, want := agentTestRead(t, sh+".cmd"), "@echo off\r\nrem "+agentTestNote+"\r\n\"D:\\100%% Liubai\\Liubai.exe\" --cli %*\r\n"; got != want {
-			t.Errorf("liubai.cmd:\n%q\nwant:\n%q", got, want)
-		}
 	})
 }
 
-// cmd reads a batch file in the console's code page, so liubai.cmd names a
-// program whose path is not ASCII through %LOCALAPPDATA% or %USERPROFILE%,
-// which cmd puts in after reading the line, when the rest of the path is
-// ASCII. Otherwise the path is as it is.
-func TestAgentInstallKeepsBatchFileASCII(t *testing.T) {
-	zhang := map[string]string{"LOCALAPPDATA": `C:\Users\张三\AppData\Local`, "USERPROFILE": `C:\Users\张三`}
-	for _, tc := range []struct {
-		name, exe string
-		env       map[string]string // nil: the installer has no environment
-		want      string            // the program as liubai.cmd names it
-	}{
-		{"default install under a Chinese user name", `C:\Users\张三\AppData\Local\Programs\Liubai\Liubai.exe`, zhang, `%LOCALAPPDATA%\Programs\Liubai\Liubai.exe`},
-		{"names compared regardless of case", `C:\Users\张三\AppData\Local\Programs\Liubai\Liubai.exe`, map[string]string{"LOCALAPPDATA": `c:\users\张三\appdata\local\`}, `%LOCALAPPDATA%\Programs\Liubai\Liubai.exe`},
-		{"in the user's folder only", `C:\Users\张三\Apps\Liubai\Liubai.exe`, zhang, `%USERPROFILE%\Apps\Liubai\Liubai.exe`},
-		{"a folder that only begins like LOCALAPPDATA", `C:\Users\张三\AppData\Local2\Liubai.exe`, zhang, `%USERPROFILE%\AppData\Local2\Liubai.exe`},
-		{"percent sign after the variable", `C:\Users\张三\AppData\Local\100%\Liubai.exe`, zhang, `%LOCALAPPDATA%\100%%\Liubai.exe`},
-		{"ASCII path", `C:\Users\a\AppData\Local\Programs\Liubai\Liubai.exe`, map[string]string{"LOCALAPPDATA": `C:\Users\a\AppData\Local`}, `C:\Users\a\AppData\Local\Programs\Liubai\Liubai.exe`},
-		{"non-ASCII path out of both folders", `D:\软件\Liubai\Liubai.exe`, zhang, `D:\软件\Liubai\Liubai.exe`},
-		{"non-ASCII after the variable", `C:\Users\张三\AppData\Local\Programs\留白\Liubai.exe`, zhang, `C:\Users\张三\AppData\Local\Programs\留白\Liubai.exe`},
-		{"no environment", `C:\Users\张三\AppData\Local\Programs\Liubai\Liubai.exe`, nil, `C:\Users\张三\AppData\Local\Programs\Liubai\Liubai.exe`},
+// Codex's skill on Windows names liubai-cli.exe, which adds --cli itself, as
+// PowerShell takes a path: bare when it can, else in quotes after the call
+// operator. It names neither liubai.cmd nor Liubai.exe, whether or not the
+// launcher is Liubai's.
+func TestAgentInstallNamesHelperForCodex(t *testing.T) {
+	// The names as on disk: no ~ of a short name, which would need quotes.
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ name, folder string }{
+		{"bare", "Liubai"},
+		{"with a space", "Liubai App"},
+		{"with a quote", "O'Neil"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			i := agentTestInstaller(t)
-			i.GOOS, i.Exe = "windows", tc.exe
-			if tc.env != nil {
-				i.Getenv = func(name string) string { return tc.env[name] }
+			i := agentTestInstaller(t, ".claude", ".codex")
+			i.GOOS = "windows"
+			i.Exe = filepath.Join(dir, tc.folder, "Liubai.exe")
+			helper := filepath.Join(dir, tc.folder, "liubai-cli.exe")
+			agentTestWrite(t, helper, "")
+			want := helper
+			if tc.name != "bare" {
+				want = "& '" + strings.ReplaceAll(helper, "'", "''") + "'"
 			}
-			sh, _, _ := agentTestPlaces(i)
-			if _, err := i.Install(); err != nil {
+			sh, _, codex := agentTestPlaces(i)
+			status, err := i.Install()
+			if err != nil {
 				t.Fatal(err)
 			}
-			got := agentTestRead(t, sh+".cmd")
-			if want := "@echo off\r\nrem " + agentTestNote + "\r\n\"" + tc.want + "\" --cli %*\r\n"; got != want {
-				t.Errorf("liubai.cmd:\n%q\nwant:\n%q", got, want)
+			if got := agentTestRead(t, filepath.Join(codex, "SKILL.md")); got != agentTestSkill(want) {
+				t.Errorf("Codex's skill:\n%s\nwant:\n%s", got, agentTestSkill(want))
 			}
-			if ascii := strings.IndexFunc(got, func(r rune) bool { return r > 0x7f }) < 0; strings.HasPrefix(tc.want, "%") && !ascii {
-				t.Errorf("liubai.cmd is not ASCII: %q", got)
+			if !slices.Equal(status.Agents, []string{"Claude Code", "Codex"}) {
+				t.Errorf("status %+v, want both skills", status)
 			}
-			// The sh launcher keeps the path as it is: Git Bash reads UTF-8.
-			if got, want := agentTestRead(t, sh), "exec '"+strings.ReplaceAll(tc.exe, `\`, "/")+"' --cli"; !strings.Contains(got, want) {
-				t.Errorf("sh launcher:\n%s\nwant %s", got, want)
+			// Another program takes the launcher's place: Codex's skill stays.
+			agentTestWrite(t, sh, "#!/bin/sh\necho another program\n")
+			if err := i.Refresh(); err != nil {
+				t.Fatal(err)
+			}
+			if got := agentTestRead(t, filepath.Join(codex, "SKILL.md")); got != agentTestSkill(want) {
+				t.Errorf("with the launcher taken, Codex's skill:\n%s\nwant:\n%s", got, agentTestSkill(want))
 			}
 		})
 	}
+}
+
+// Liubai wrote liubai.cmd on Windows before liubai-cli.exe. Install, Refresh
+// and Remove delete the one it wrote; a liubai.cmd of another program stays,
+// whatever Liubai does.
+func TestAgentInstallDeletesOldBatchFile(t *testing.T) {
+	const old = "@echo off\r\nrem " + agentTestNote + "\r\n\"C:\\Users\\a\\AppData\\Local\\Programs\\Liubai\\Liubai.exe\" --cli %*\r\n"
+	i := agentTestInstaller(t)
+	i.GOOS = "windows"
+	i.Exe = `C:\Users\a\AppData\Local\Programs\Liubai\Liubai.exe`
+	sh, _, _ := agentTestPlaces(i)
+	cmd := sh + ".cmd"
+	agentTestWrite(t, cmd, old)
+	if _, err := i.Install(); err != nil {
+		t.Fatal(err)
+	}
+	agentTestGone(t, cmd)
+	agentTestWrite(t, cmd, old)
+	if err := i.Refresh(); err != nil {
+		t.Fatal(err)
+	}
+	agentTestGone(t, cmd)
+	agentTestWrite(t, cmd, old)
+	if err := i.Remove(); err != nil {
+		t.Fatal(err)
+	}
+	agentTestGone(t, cmd)
+
+	// keeps runs Install, Refresh and Remove with i, and checks after each
+	// that the file at path still holds content.
+	keeps := func(t *testing.T, i agentInstaller, path, content string) {
+		t.Helper()
+		for _, step := range []struct {
+			name string
+			run  func() error
+		}{
+			{"Install", func() error { _, err := i.Install(); return err }},
+			{"Refresh", i.Refresh},
+			{"Remove", i.Remove},
+		} {
+			if err := step.run(); err != nil {
+				t.Fatalf("%s: %v", step.name, err)
+			}
+			if got := agentTestRead(t, path); got != content {
+				t.Errorf("after %s, %s became %q", step.name, path, got)
+			}
+		}
+	}
+	const theirs = "@echo off\r\necho another program\r\n"
+	agentTestWrite(t, cmd, theirs)
+	keeps(t, i, cmd, theirs)
+	if got := i.Status(); got.Command != "" || got.CommandTaken != "" {
+		t.Errorf("status %+v names liubai.cmd", got)
+	}
+	// Liubai never wrote liubai.cmd off Windows: one there, even with
+	// Liubai's note, is not this Liubai's to delete.
+	t.Run("off Windows", func(t *testing.T) {
+		i := agentTestInstaller(t)
+		sh, _, _ := agentTestPlaces(i)
+		agentTestWrite(t, sh+".cmd", old)
+		keeps(t, i, sh+".cmd", old)
+	})
 }
 
 func TestCompareVersions(t *testing.T) {

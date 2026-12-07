@@ -278,27 +278,6 @@ func TestAgentInstallThroughJunctions(t *testing.T) {
 	installer := func(home string) agentInstaller {
 		return agentInstaller{Home: home, Exe: `C:\Program Files\Liubai\Liubai.exe`, GOOS: "windows", Version: "0.8.0"}
 	}
-	// steps runs Install, Refresh and Remove, checking after each that what
-	// is in the folder shared is as it was.
-	steps := func(t *testing.T, i agentInstaller, shared string) {
-		t.Helper()
-		before := agentTestTree(t, shared)
-		for _, step := range []struct {
-			name string
-			run  func() error
-		}{
-			{"Install", func() error { _, err := i.Install(); return err }},
-			{"Refresh", i.Refresh},
-			{"Remove", i.Remove},
-		} {
-			if err := step.run(); err != nil {
-				t.Fatalf("%s: %v", step.name, err)
-			}
-			if after := agentTestTree(t, shared); !reflect.DeepEqual(after, before) {
-				t.Errorf("%s changed what the junction leads to: %q, was %q", step.name, after, before)
-			}
-		}
-	}
 
 	t.Run("skills folder out of the home folder", func(t *testing.T) {
 		home, shared := t.TempDir(), t.TempDir()
@@ -315,7 +294,7 @@ func TestAgentInstallThroughJunctions(t *testing.T) {
 		// is not this one's to rewrite or delete.
 		agentTestWrite(t, filepath.Join(shared, "liubai", "SKILL.md"), "another user's")
 		agentTestWrite(t, filepath.Join(shared, "liubai", ".liubai-managed"), "0.7.0")
-		steps(t, i, shared)
+		agentTestUntouched(t, i, shared)
 		if got := i.Status(); len(got.Agents) != 0 {
 			t.Errorf("status %+v lists the skill out of the home folder", got)
 		}
@@ -334,7 +313,7 @@ func TestAgentInstallThroughJunctions(t *testing.T) {
 		}
 		agentTestWrite(t, filepath.Join(shared, "liubai.cmd"), "@echo off\r\nrem "+agentTestNote+"\r\n\"D:\\Liubai\\Liubai.exe\" --cli %*\r\n")
 		agentTestWrite(t, filepath.Join(shared, "liubai"), "#!/bin/sh\n# "+agentTestNote+"\nexec 'D:/Liubai/Liubai.exe' --cli \"$@\"\n")
-		steps(t, i, shared)
+		agentTestUntouched(t, i, shared)
 		if got := i.Status(); got.Command != "" || got.CommandTaken != cmd {
 			t.Errorf("status %+v, want the launcher's place taken", got)
 		}

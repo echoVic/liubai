@@ -142,6 +142,28 @@ func agentTestSymlink(t *testing.T, target, link string) {
 	}
 }
 
+// agentTestUntouched runs Install, Refresh and Remove, and fails the test when
+// one of them changes what is in the folder dir.
+func agentTestUntouched(t *testing.T, i agentInstaller, dir string) {
+	t.Helper()
+	before := agentTestTree(t, dir)
+	for _, step := range []struct {
+		name string
+		run  func() error
+	}{
+		{"Install", func() error { _, err := i.Install(); return err }},
+		{"Refresh", i.Refresh},
+		{"Remove", i.Remove},
+	} {
+		if err := step.run(); err != nil {
+			t.Fatalf("%s: %v", step.name, err)
+		}
+		if after := agentTestTree(t, dir); !reflect.DeepEqual(after, before) {
+			t.Errorf("%s changed %s: %q, was %q", step.name, dir, after, before)
+		}
+	}
+}
+
 func TestAgentInstallForDetectedAgents(t *testing.T) {
 	i := agentTestInstaller(t, ".claude")
 	launcher, claude, codex := agentTestPlaces(i)
@@ -408,22 +430,7 @@ func TestAgentInstallLeavesLaunchersOutOfHome(t *testing.T) {
 			}
 
 			agentTestWrite(t, there, "#!/bin/sh\n# "+agentTestNote+"\nexec '/Users/b/Applications/Liubai.app/Contents/MacOS/Liubai' --cli \"$@\"\n")
-			before := agentTestTree(t, shared)
-			for _, step := range []struct {
-				name string
-				run  func() error
-			}{
-				{"Install", func() error { _, err := i.Install(); return err }},
-				{"Refresh", i.Refresh},
-				{"Remove", i.Remove},
-			} {
-				if err := step.run(); err != nil {
-					t.Fatalf("%s: %v", step.name, err)
-				}
-				if after := agentTestTree(t, shared); !reflect.DeepEqual(after, before) {
-					t.Errorf("%s changed what the link leads to: %q, was %q", step.name, after, before)
-				}
-			}
+			agentTestUntouched(t, i, shared)
 			if got := i.Status(); got.Command != "" || got.CommandTaken != launcher {
 				t.Errorf("status %+v, want the launcher's place taken", got)
 			}
@@ -452,7 +459,7 @@ func TestAgentInstallLeavesLaunchersOutOfHome(t *testing.T) {
 // TestAgentInstallThroughJunctions checks on Windows.
 func TestAgentInstallFollowsLinksAsEvalSymlinks(t *testing.T) {
 	root := t.TempDir()
-	for _, dir := range []string{"a/b/c", "d/e"} {
+	for _, dir := range []string{"a/b/c", "a/skills2", "d/e", "d/skills2"} {
 		if err := os.MkdirAll(filepath.Join(root, dir), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -465,10 +472,15 @@ func TestAgentInstallFollowsLinksAsEvalSymlinks(t *testing.T) {
 		"loop1":    "loop2",
 		"loop2":    "loop1",
 		"dangling": "missing",
+		// A ".." after a link goes up from where the link leads: d/up is a,
+		// and d/up2 a/skills2, not d/skills2 as the words read.
+		"d/x":   filepath.Join(root, "a", "b"),
+		"d/up":  filepath.FromSlash("x/.."),
+		"d/up2": filepath.FromSlash("x/../skills2"),
 	} {
 		agentTestSymlink(t, target, filepath.Join(root, link))
 	}
-	for _, p := range []string{".", "abs", "abs/c", "d/rel", "d/chain", "d/chain/c", "d/e/deep", "loop1", "dangling", "abs/missing", "d/chain/missing"} {
+	for _, p := range []string{".", "abs", "abs/c", "d/rel", "d/chain", "d/chain/c", "d/e/deep", "loop1", "dangling", "abs/missing", "d/chain/missing", "d/up", "d/up2"} {
 		path := filepath.Join(root, p)
 		want, wantErr := filepath.EvalSymlinks(path)
 		got, err := agentRealPath(path)
@@ -479,12 +491,82 @@ func TestAgentInstallFollowsLinksAsEvalSymlinks(t *testing.T) {
 		// disk on Windows, and elsewhere would follow what agentResolve did
 		// not: agentResolve must follow every link itself.
 		if runtime.GOOS != "windows" {
-			links := 0
-			if got, err := agentResolve(path, &links); got != want || (err == nil) != (wantErr == nil) {
+			if got, err := agentResolve(path); got != want || (err == nil) != (wantErr == nil) {
 				t.Errorf("agentResolve(%s) = %q, %v; EvalSymlinks gives %q, %v", p, got, err, want, wantErr)
 			}
 		}
 	}
+}
+
+// A ".." in a link's target, after another link, goes up from where that
+// link leads, as the system takes it. A skills or launcher folder reached so
+// is out of the home folder, though the same words read as text name a
+// folder in it: nothing there is written or deleted.
+func TestAgentInstallFollowsDotDotAfterLinks(t *testing.T) {
+	for _, tc := range []struct {
+		name, folder string
+		theirs       map[string]string // what another user's Liubai put there
+	}{
+		{"skills folder", ".claude/skills", map[string]string{
+			"liubai/SKILL.md":        "another user's",
+			"liubai/.liubai-managed": "0.7.0",
+		}},
+		{"launcher folder", ".local/bin", map[string]string{
+			"liubai": "#!/bin/sh\n# " + agentTestNote + "\nexec '/Users/b/Applications/Liubai.app/Contents/MacOS/Liubai' --cli \"$@\"\n",
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			i := agentTestInstaller(t, ".claude")
+			launcher, _, _ := agentTestPlaces(i)
+			out := t.TempDir()
+			folder := filepath.Join(i.Home, filepath.FromSlash(tc.folder))
+			other := filepath.Base(folder) + "2"
+			// x leads out of the home folder, to out/a/b; the folder leads to
+			// x/../<other>: out/a/<other>, which <folder>/../<other> is not.
+			agentTestSymlink(t, filepath.Join(out, "a", "b"), filepath.Join(filepath.Dir(folder), "x"))
+			for _, dir := range []string{filepath.Join(out, "a", "b"), filepath.Join(filepath.Dir(folder), other)} {
+				if err := os.MkdirAll(dir, 0o755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			for name, content := range tc.theirs {
+				agentTestWrite(t, filepath.Join(out, "a", other, filepath.FromSlash(name)), content)
+			}
+			agentTestSymlink(t, filepath.FromSlash("x/../"+other), folder)
+			agentTestUntouched(t, i, out)
+			if _, err := i.Install(); err != nil {
+				t.Fatal(err)
+			}
+			status := i.Status()
+			if tc.folder == ".claude/skills" && len(status.Agents) != 0 {
+				t.Errorf("status %+v lists the skill out of the home folder", status)
+			}
+			if tc.folder == ".local/bin" && (status.Command != "" || status.CommandTaken != launcher) {
+				t.Errorf("status %+v, want the launcher's place taken", status)
+			}
+		})
+	}
+	// The other way round: x/../../../out leads, as the system goes, from x
+	// deep in the home folder up to a folder in it, and, as text, out of it.
+	// Should the system take the text's way, as Windows may, Liubai cannot
+	// tell where writing there goes, and writes nothing. Either way, what is
+	// out of the home folder stays as it was.
+	t.Run("up past the home folder as text", func(t *testing.T) {
+		base := t.TempDir()
+		i := agentTestInstaller(t)
+		i.Home = filepath.Join(base, "home")
+		for _, dir := range []string{"dotfiles/a/b/c", "dotfiles/out", ".claude"} {
+			if err := os.MkdirAll(filepath.Join(i.Home, filepath.FromSlash(dir)), 0o755); err != nil {
+				t.Fatal(err)
+			}
+		}
+		agentTestSymlink(t, filepath.Join(i.Home, "dotfiles", "a", "b", "c"), filepath.Join(i.Home, ".claude", "x"))
+		agentTestSymlink(t, filepath.FromSlash("x/../../../out"), filepath.Join(i.Home, ".claude", "skills"))
+		theirs := filepath.Join(base, "out")
+		agentTestWrite(t, filepath.Join(theirs, "liubai", "SKILL.md"), "another user's")
+		agentTestWrite(t, filepath.Join(theirs, "liubai", ".liubai-managed"), "0.7.0")
+		agentTestUntouched(t, i, theirs)
+	})
 }
 
 func TestAgentSkillQuotesOnlyWhenNeeded(t *testing.T) {

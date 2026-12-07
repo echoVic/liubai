@@ -234,8 +234,8 @@ func (i agentInstaller) skillDir(a agentSkill) (string, bool) {
 // exist yet, Liubai makes in the folder above it. A link that cannot be
 // followed may lead anywhere, so out of it too.
 func (i agentInstaller) inHome(path string) bool {
-	home, err := agentRealPath(i.Home)
-	if err != nil {
+	home, ok := agentReal(i.Home)
+	if !ok {
 		return false
 	}
 	for {
@@ -249,12 +249,29 @@ func (i agentInstaller) inHome(path string) bool {
 		}
 		path = parent
 	}
-	resolved, err := agentRealPath(path)
-	if err != nil {
+	resolved, ok := agentReal(path)
+	if !ok {
 		return false
 	}
 	rel, err := filepath.Rel(home, resolved)
 	return err == nil && filepath.IsLocal(rel)
+}
+
+// agentReal is agentRealPath(path), and whether it is where the system goes
+// by path: it is not when the system follows a link otherwise than Liubai,
+// as Windows may a ".." in a link's target, and then Liubai cannot tell
+// where writing there goes.
+func agentReal(path string) (string, bool) {
+	resolved, err := agentRealPath(path)
+	if err != nil {
+		return "", false
+	}
+	there, err := os.Stat(path)
+	if err != nil {
+		return "", false
+	}
+	here, err := os.Stat(resolved)
+	return resolved, err == nil && os.SameFile(there, here)
 }
 
 // agentRealPath is path, an absolute path, with each link on the way
@@ -263,8 +280,7 @@ func (i agentInstaller) inHome(path string) bool {
 // Like EvalSymlinks, it fails for a path that does not exist, and for a link
 // it cannot follow.
 func agentRealPath(path string) (string, error) {
-	links := 0
-	resolved, err := agentResolve(filepath.Clean(path), &links)
+	resolved, err := agentResolve(path)
 	if err != nil {
 		return "", err
 	}
@@ -273,46 +289,95 @@ func agentRealPath(path string) (string, error) {
 	return filepath.EvalSymlinks(resolved)
 }
 
-// agentResolve is agentRealPath for a clean path, links counting the links
-// followed so far.
-func agentResolve(path string, links *int) (string, error) {
-	parent := filepath.Dir(path)
-	if parent == path {
-		return path, nil // a root
+// agentResolve follows the links in path, an absolute path, one part at a
+// time, as filepath.EvalSymlinks and the system do: a ".." goes up from where
+// the parts before it lead, even when one of them is a link.
+func agentResolve(path string) (string, error) {
+	if !filepath.IsAbs(path) {
+		return "", errors.New(path + " is not an absolute path")
 	}
-	dir, err := agentResolve(parent, links)
-	if err != nil {
-		return "", err
+	root := agentRootLen(path)
+	dest, links := path[:root], 0
+	for start, end := root, root; start < len(path); start = end {
+		for start < len(path) && os.IsPathSeparator(path[start]) {
+			start++
+		}
+		end = start
+		for end < len(path) && !os.IsPathSeparator(path[end]) {
+			end++
+		}
+		switch part := path[start:end]; part {
+		case "", ".":
+			continue
+		case "..":
+			dest = agentUp(dest, root)
+			continue
+		default:
+			if !os.IsPathSeparator(dest[len(dest)-1]) {
+				dest += string(filepath.Separator)
+			}
+			dest += part
+		}
+		info, err := os.Lstat(dest)
+		if err != nil {
+			return "", err
+		}
+		// A junction is irregular and no folder; a folder may be irregular
+		// too, as OneDrive's are, and is no link.
+		if mode := info.Mode(); mode&fs.ModeSymlink == 0 && (mode&fs.ModeIrregular == 0 || mode.IsDir()) {
+			if !mode.IsDir() && end < len(path) {
+				return "", errors.New(dest + " is not a folder")
+			}
+			continue
+		}
+		if links++; links > 255 {
+			return "", errors.New(dest + ": too many links")
+		}
+		target, err := os.Readlink(dest)
+		if err != nil {
+			// The link is there, whatever err says: not fs.ErrNotExist.
+			return "", errors.New(dest + " is a link that cannot be followed: " + err.Error())
+		}
+		// The rest of the path goes on from where the link leads.
+		switch {
+		case filepath.IsAbs(target):
+			path = target + path[end:]
+			root = agentRootLen(path)
+			dest, end = path[:root], root
+		case filepath.VolumeName(target) != "":
+			// C:x is in the current folder of drive C:, which Liubai does not know.
+			return "", errors.New(dest + " leads to " + target)
+		case target != "" && os.IsPathSeparator(target[0]):
+			// \x is on the link's drive.
+			path = filepath.VolumeName(dest) + target + path[end:]
+			root = agentRootLen(path)
+			dest, end = path[:root], root
+		default:
+			path = target + path[end:]
+			dest, end = agentUp(dest, root), 0
+		}
 	}
-	path = filepath.Join(dir, filepath.Base(path))
-	info, err := os.Lstat(path)
-	if err != nil {
-		return "", err
+	return filepath.Clean(dest), nil
+}
+
+// agentRootLen is the length of the root of path, an absolute path: "/", or on
+// Windows a volume and the separator after it, such as C:\.
+func agentRootLen(path string) int {
+	n := len(filepath.VolumeName(path))
+	if n < len(path) && os.IsPathSeparator(path[n]) {
+		n++
 	}
-	// A junction is irregular and no folder; a folder may be irregular too,
-	// as OneDrive's are, and is no link.
-	if mode := info.Mode(); mode&fs.ModeSymlink == 0 && (mode&fs.ModeIrregular == 0 || mode.IsDir()) {
-		return path, nil
+	return n
+}
+
+// agentUp is the folder above dest, whose root is dest[:root]; the root's own
+// is the root.
+func agentUp(dest string, root int) string {
+	i := len(dest) - 1
+	for i >= root && !os.IsPathSeparator(dest[i]) {
+		i--
 	}
-	if *links++; *links > 40 {
-		return "", errors.New(path + ": too many links")
-	}
-	target, err := os.Readlink(path)
-	if err != nil {
-		// The link is there, whatever err says: not fs.ErrNotExist.
-		return "", errors.New(path + " is a link that cannot be followed: " + err.Error())
-	}
-	switch {
-	case filepath.IsAbs(target):
-	case filepath.VolumeName(target) != "":
-		// C:x is in the current folder of drive C:, which Liubai does not know.
-		return "", errors.New(path + " leads to " + target)
-	case target != "" && os.IsPathSeparator(target[0]):
-		target = filepath.VolumeName(dir) + target // \x is on the link's drive
-	default:
-		target = filepath.Join(dir, target)
-	}
-	return agentResolve(filepath.Clean(target), links)
+	return dest[:max(i, root)]
 }
 
 // managedSkill reports whether dir is a skill folder that Liubai wrote, a

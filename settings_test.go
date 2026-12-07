@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -810,14 +811,67 @@ func agentTestCount(texts []string, s string) int {
 	return n
 }
 
-// agentTestTab shows the settings window s, at the Agent tab.
+// agentTestTab shows the settings window s, at the Agent tab, in a window
+// of the size it opens at.
 func agentTestTab(t *testing.T, s *settingsWindow) *ui.Tester {
 	t.Helper()
-	tt := ui.NewTester(s.view, 720, 760)
+	return agentTestTabIn(t, s, 720, 760)
+}
+
+// agentTestTabIn shows the settings window s, at the Agent tab, in a window
+// of width by height.
+func agentTestTabIn(t *testing.T, s *settingsWindow, width, height int) *ui.Tester {
+	t.Helper()
+	tt := ui.NewTester(s.view, width, height)
 	if err := tt.Click("Agent"); err != nil {
 		t.Fatal(err)
 	}
 	return tt
+}
+
+// agentTestLongLog has Codex create n drafts, "Note 1" to "Note n": a log
+// that the smallest settings window (640×500) shows only the top of.
+func agentTestLongLog(t *testing.T, w *Workspace, n int) []AgentResult {
+	t.Helper()
+	var changes []AgentResult
+	for i := 1; i <= n; i++ {
+		args := AgentArgs{Title: fmt.Sprintf("Note %d", i), Content: "Text\n"}
+		changes = append(changes, agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "new", Args: args}))
+	}
+	return changes
+}
+
+// agentTestInView is the box of the text s in the smallest settings window,
+// and fails the test unless the text is in view there: the box of a text
+// that the window's scrolling hides is empty.
+func agentTestInView(t *testing.T, tt *ui.Tester, s string) ui.Rect {
+	t.Helper()
+	r, ok := tt.Find(s)
+	if !ok || !onScreen(r, 640, 500) {
+		t.Fatalf("%q is not in view: %+v (found %v); texts %q", s, r, ok, tt.Texts())
+	}
+	return r
+}
+
+// agentTestTextWith is the first text the window shows that has part in it.
+func agentTestTextWith(t *testing.T, tt *ui.Tester, part string) string {
+	t.Helper()
+	for _, text := range tt.Texts() {
+		if strings.Contains(text, part) {
+			return text
+		}
+	}
+	t.Fatalf("no text has %q: %q", part, tt.Texts())
+	return ""
+}
+
+// agentTestBetween fails the test unless the box r, of what, lies below the
+// box above and over the box below.
+func agentTestBetween(t *testing.T, what string, r, above, below ui.Rect) {
+	t.Helper()
+	if r.Y < above.Y+above.H || r.Y+r.H > below.Y {
+		t.Errorf("%s at %+v is not between %+v and %+v", what, r, above, below)
+	}
 }
 
 func TestSettingsAgentTabInstallsAndRemoves(t *testing.T) {
@@ -848,17 +902,18 @@ func TestSettingsAgentTabInstallsAndRemoves(t *testing.T) {
 
 // macOS runs an app opened where it was downloaded from a temporary copy,
 // which is gone once it quits: nothing is installed for it, and the user is
-// told to move Liubai first.
+// told to move Liubai first, under the button, however long the log is.
 func TestSettingsAgentRefusesTranslocatedApp(t *testing.T) {
 	s, home := agentTestSettings(t, agentTestTranslocated, ".claude")
-	tt := agentTestTab(t, s)
+	agentTestLongLog(t, s.desktop.w, 15)
+	tt := agentTestTabIn(t, s, 640, 500)
 	if err := tt.Click("Install for Agents"); err != nil {
 		t.Fatal(err)
 	}
-	if !tt.HasText("Move Liubai to the Applications folder first, then install it for agents.") {
-		t.Fatalf("the page does not say why nothing was installed: %q", tt.Texts())
-	}
-	if s.desktop.w.AgentEnabled() || !tt.HasText("Install for Agents") {
+	refusal := agentTestInView(t, tt, "Move Liubai to the Applications folder first, then install it for agents.")
+	button, log := agentTestInView(t, tt, "Install for Agents"), agentTestInView(t, tt, "Changes by agents (kept for 30 days)")
+	agentTestBetween(t, "the refusal", refusal, button, log)
+	if s.desktop.w.AgentEnabled() {
 		t.Fatalf("agents were let in: %q", tt.Texts())
 	}
 	if got := agentTestTree(t, home); !reflect.DeepEqual(got, map[string]string{".": "/", ".claude": "/"}) {
@@ -966,30 +1021,34 @@ func TestSettingsAgentLogListsAndUndoes(t *testing.T) {
 	}
 }
 
-// An undo that leaves a document as it is says so below the list.
+// An undo that leaves a document as it is says so in the row of the change,
+// in view where the user clicked, however long the log is.
 func TestSettingsAgentUndoSaysWhatItKept(t *testing.T) {
 	s, _ := agentTestSettings(t, agentTestApp)
 	w := s.desktop.w
-	change := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "new", Args: AgentArgs{Title: "Meeting notes", Content: "# Agenda\n"}})
-	d := agentTestGet(t, w, change.Reply.ID)
+	changes := agentTestLongLog(t, w, 15)
+	d := agentTestGet(t, w, changes[14].Reply.ID) // Note 15, listed first
 	if _, err := w.Update(Edit{ID: d.ID, Revision: d.Revision, Content: d.Content + "My conclusion\n"}); err != nil {
 		t.Fatal(err)
 	}
-	tt := agentTestTab(t, s)
+	tt := agentTestTabIn(t, s, 640, 500)
 	if err := tt.Click("Undo"); err != nil {
 		t.Fatal(err)
 	}
-	if !tt.HasText("“Meeting notes” changed afterwards, so it was kept.") || !tt.HasText("Undone") {
-		t.Fatalf("the page does not say the document was kept: %q", tt.Texts())
+	kept := agentTestInView(t, tt, "“Note 15” changed afterwards, so it was kept.")
+	agentTestBetween(t, "the note", kept, agentTestInView(t, tt, "Created “Note 15”"), agentTestInView(t, tt, "Created “Note 14”"))
+	if agentTestCount(tt.Texts(), "Undone") != 1 {
+		t.Errorf("want Note 15 undone: %q", tt.Texts())
 	}
 	agentTestGet(t, w, d.ID)
 }
 
-// An undo that fails says why, and the change can be undone later.
+// An undo that fails says why in the row of the change, in view where the
+// user clicked, however long the log is, and the change can be undone later.
 func TestSettingsAgentShowsWhyUndoFailed(t *testing.T) {
 	s, _ := agentTestSettings(t, agentTestApp)
 	w := s.desktop.w
-	change := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "new", Args: AgentArgs{Title: "Meeting notes", Content: "# Agenda\n"}})
+	changes := agentTestLongLog(t, w, 15)
 	// A file where the trash goes keeps the draft out of it.
 	trash := filepath.Join(w.root, "trash")
 	if err := os.RemoveAll(trash); err != nil {
@@ -998,17 +1057,103 @@ func TestSettingsAgentShowsWhyUndoFailed(t *testing.T) {
 	if err := os.WriteFile(trash, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	tt := agentTestTab(t, s)
+	tt := agentTestTabIn(t, s, 640, 500)
 	if err := tt.Click("Undo"); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.errors[3]; err == nil || !strings.Contains(err.Error(), "trash") || !tt.HasText(err.Error()) {
-		t.Fatalf("the failure is not shown: %v, %q", err, tt.Texts())
-	}
-	if _, ok := tt.Find("Undo"); !ok || tt.HasText("Undone") {
+	failure := agentTestInView(t, tt, agentTestTextWith(t, tt, trash))
+	agentTestBetween(t, "the failure", failure, agentTestInView(t, tt, "Created “Note 15”"), agentTestInView(t, tt, "Created “Note 14”"))
+	if agentTestCount(tt.Texts(), "Undo") != 15 || tt.HasText("Undone") {
 		t.Errorf("the change cannot be undone again: %q", tt.Texts())
 	}
-	agentTestGet(t, w, change.Reply.ID)
+	agentTestGet(t, w, changes[14].Reply.ID)
+}
+
+// A Remove that turns agents away but cannot delete what was installed says
+// so under the button, which offers to install again, however long the log
+// is.
+func TestSettingsAgentRemoveErrorShowsUnderItsButton(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("a folder's permissions do not keep Windows from deleting the files in it")
+	}
+	if os.Geteuid() == 0 {
+		t.Skip("permissions do not stop root")
+	}
+	s, home := agentTestSettings(t, agentTestApp, ".claude")
+	agentTestLongLog(t, s.desktop.w, 15)
+	tt := agentTestTabIn(t, s, 640, 500)
+	if err := tt.Click("Install for Agents"); err != nil {
+		t.Fatal(err)
+	}
+	// The launcher's folder keeps the launcher from being deleted.
+	launcher, _, _ := agentTestPlaces(agentInstaller{Home: home})
+	bin := filepath.Dir(launcher)
+	if err := os.Chmod(bin, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(bin, 0o755) })
+	if err := tt.Click("Remove"); err != nil {
+		t.Fatal(err)
+	}
+	if s.desktop.w.AgentEnabled() {
+		t.Error("agents are still let in")
+	}
+	failure := agentTestInView(t, tt, agentTestTextWith(t, tt, launcher))
+	button, log := agentTestInView(t, tt, "Install for Agents"), agentTestInView(t, tt, "Changes by agents (kept for 30 days)")
+	agentTestBetween(t, "the failure", failure, button, log)
+	agentTestRead(t, launcher)
+}
+
+// An Undo clicked while the page still undoes another change is refused, in
+// its own row, and the other change's result, when it comes, leaves that
+// refusal where it is; the row's next Undo clears it.
+func TestSettingsAgentBusyUndoKeepsItsRow(t *testing.T) {
+	s, _ := agentTestSettings(t, agentTestApp)
+	w := s.desktop.w
+	first := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "new", Args: AgentArgs{Title: "Meeting notes", Content: "# Agenda\n"}})
+	second := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "new", Args: AgentArgs{Title: "Inbox", Content: "Text\n"}})
+	tt := agentTestTabIn(t, s, 640, 500)
+	// The page refuses the second at once, and answers the first once it is
+	// done with it.
+	busy := locales.In("en").FCaptureBusy()
+	s.agentUndone(second.Reply.Change, AgentResult{Error: &AgentFailure{Code: "busy", Message: busy}})
+	s.agentUndone(first.Reply.Change, s.desktop.UndoAgentChange(first.Reply.Change))
+	tt.Frame()
+	refusal := agentTestInView(t, tt, busy)
+	agentTestBetween(t, "the refusal", refusal, agentTestInView(t, tt, "Created “Inbox”"), agentTestInView(t, tt, "Created “Meeting notes”"))
+	if agentTestCount(tt.Texts(), "Undo") != 1 || agentTestCount(tt.Texts(), "Undone") != 1 {
+		t.Errorf("want Inbox to offer Undo and Meeting notes undone: %q", tt.Texts())
+	}
+	if err := tt.Click("Undo"); err != nil {
+		t.Fatal(err)
+	}
+	if tt.HasText(busy) || agentTestCount(tt.Texts(), "Undone") != 2 {
+		t.Errorf("want both undone, and the refusal gone: %q", tt.Texts())
+	}
+}
+
+// What the Agent tab said of the clicks before, under the button and in the
+// rows of the log, is gone when the settings window is shown again.
+func TestSettingsAgentShownAgainForgetsWhatItSaid(t *testing.T) {
+	s, _ := agentTestSettings(t, agentTestTranslocated)
+	w := s.desktop.w
+	first := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "new", Args: AgentArgs{Title: "Meeting notes", Content: "# Agenda\n"}})
+	tt := agentTestTabIn(t, s, 640, 500)
+	if err := tt.Click("Install for Agents"); err != nil {
+		t.Fatal(err)
+	}
+	busy := locales.In("en").FCaptureBusy()
+	s.agentUndone(first.Reply.Change, AgentResult{Error: &AgentFailure{Code: "busy", Message: busy}})
+	tt.Frame()
+	refusal := "Move Liubai to the Applications folder first, then install it for agents."
+	if !tt.HasText(refusal) || !tt.HasText(busy) {
+		t.Fatalf("want the refusal and the busy undo shown: %q", tt.Texts())
+	}
+	s.open("agent")
+	tt.Frame()
+	if tt.HasText(refusal) || tt.HasText(busy) {
+		t.Errorf("the window shown again says what it said before: %q", tt.Texts())
+	}
 }
 
 func TestSettingsAgentLogEmpty(t *testing.T) {

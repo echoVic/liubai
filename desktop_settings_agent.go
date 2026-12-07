@@ -2,7 +2,6 @@ package main
 
 import (
 	"cmp"
-	"errors"
 	"strings"
 	"time"
 
@@ -14,9 +13,11 @@ import (
 
 // agentView is the Agent tab: whether agents may use Liubai, what was
 // installed for them, and the log of the changes they made, each of which the
-// user can undo.
+// user can undo. What a click did not do is said beside what was clicked, not
+// below the log, which can be longer than the window.
 func (s *settingsWindow) agentView(c *ui.Context, m locales.Messages) {
 	t, scale, locale := c.Theme(), c.Preferences().TextScale, s.locale()
+	note := func(text string, color ui.Color) { ui.Text(c, text).FontSize(12 * scale).TextColor(color) }
 	enabled := s.desktop.w.AgentEnabled()
 	ui.Column(c).FillWidth().Gap(10).Children(func() {
 		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(12).Children(func() {
@@ -27,10 +28,12 @@ func (s *settingsWindow) agentView(c *ui.Context, m locales.Messages) {
 				ui.Button(c, m.FAgentInstall()).OnClick(s.installAgent)
 			}
 		})
+		if err := s.errors[3]; err != nil {
+			note(errorIn(err, locale), t.Danger)
+		}
 		if !enabled {
 			return
 		}
-		note := func(text string, color ui.Color) { ui.Text(c, text).FontSize(12 * scale).TextColor(color) }
 		installed := s.agentInstalled()
 		if len(installed.Agents) > 0 {
 			note(m.FAgentInstalled(agentNames(installed.Agents, locale)), t.TextMuted)
@@ -50,30 +53,45 @@ func (s *settingsWindow) agentView(c *ui.Context, m locales.Messages) {
 		changes := s.desktop.w.AgentChanges()
 		if len(changes) == 0 {
 			ui.Text(c, m.FAgentLogEmpty()).TextColor(t.TextMuted)
-		} else {
-			now := time.Now()
-			// Columns, so that the changes line up: when, who, what, and Undo.
-			grid := ui.Grid(c).FillWidth().ColumnTracks(ui.FitContent(), ui.FitContent(), ui.Fr(1), ui.FitContent())
-			grid.Gap(12).AlignItems(ui.Center).Children(func() {
-				for _, v := range changes {
-					action := agentActionText(v, m)
-					ui.Text(c, agentTimeLabel(v.Time, now, m, locale)).TextColor(t.TextMuted)
-					ui.Text(c, cmp.Or(v.Agent, m.FAgentUnknown())).TextColor(t.TextMuted)
+			return
+		}
+		now := time.Now()
+		// Columns, so that the changes line up: when, who, what, and Undo,
+		// by their first lines, above what the undo of the change said.
+		grid := ui.Grid(c).FillWidth().ColumnTracks(ui.FitContent(), ui.FitContent(), ui.Fr(1), ui.FitContent())
+		grid.Gap(12).AlignItems(ui.Baseline).Children(func() {
+			for _, v := range changes {
+				action := agentActionText(v, m)
+				ui.Text(c, agentTimeLabel(v.Time, now, m, locale)).TextColor(t.TextMuted)
+				ui.Text(c, cmp.Or(v.Agent, m.FAgentUnknown())).TextColor(t.TextMuted)
+				ui.Column(c).Gap(4).Children(func() {
 					ui.Text(c, action)
-					if v.Undone.IsZero() {
-						// Keyed by the change: the focus stays with its button
-						// as newer changes come in above it.
-						ui.Button(c.Key(v.ID), m.FAgentUndo()).Description(action).OnClick(func() { s.undoAgentChange(v.ID) })
-					} else {
-						ui.Text(c, m.FAgentUndone()).TextColor(t.TextMuted)
+					said := s.undoNotes[v.ID]
+					for _, u := range said.docs {
+						note(agentUndoText(u, m), t.TextMuted)
 					}
+					if said.failure != "" {
+						note(said.failure, t.Danger)
+					}
+				})
+				if v.Undone.IsZero() {
+					// Keyed by the change: the focus stays with its button
+					// as newer changes come in above it.
+					ui.Button(c.Key(v.ID), m.FAgentUndo()).Description(action).OnClick(func() { s.undoAgentChange(v.ID) })
+				} else {
+					ui.Text(c, m.FAgentUndone()).TextColor(t.TextMuted)
 				}
-			})
-		}
-		for _, u := range s.undone {
-			ui.Text(c, agentUndoText(u, m))
-		}
+			}
+		})
 	})
+}
+
+// agentUndoNote is what the last undo of a change from the Agent tab said, in
+// the row of the change: why it failed, or the documents it did not put back
+// as they were.
+type agentUndoNote struct {
+	failure string
+	docs    []AgentUndoDoc
 }
 
 // agentInstalled is what is installed for agents, as the Agent tab shows it.
@@ -89,47 +107,61 @@ func (s *settingsWindow) agentInstalled() AgentInstallStatus {
 }
 
 // installAgent installs the liubai command and the skills, and lets agents in.
+// Why it did not goes under the button, until the next Install or Remove.
 func (s *settingsWindow) installAgent() {
 	_, s.errors[3] = s.desktop.installAgent()
 	s.installed = nil
 }
 
 // removeAgent turns agents away, and removes what was installed for them.
+// What it could not do goes under the button, until the next Install or
+// Remove.
 func (s *settingsWindow) removeAgent() {
 	s.errors[3], s.installed = s.desktop.removeAgent(), nil
 }
 
-// undoAgentChange undoes the change id, and shows what that did. While the
-// page is ready the undo goes through it (Desktop.undoAgentChange) and waits
-// for it, so in the app it runs off the main thread, without w.mu, and what it
-// did comes back to the main thread through the window. Without the window
-// integration, as in tests, it runs at once.
+// undoAgentChange undoes the change id, and shows in its row what that did,
+// in place of what its last undo said. While the page is ready the undo goes
+// through it (Desktop.undoAgentChange) and waits for it, so in the app it runs
+// off the main thread, without w.mu, and what it did comes back to the main
+// thread through the window. Without the window integration, as in tests, it
+// runs at once.
 func (s *settingsWindow) undoAgentChange(id string) {
+	delete(s.undoNotes, id)
 	if s.desktop.native == nil || s.win == nil {
-		s.agentUndone(s.desktop.undoAgentChange(id))
+		s.agentUndone(id, s.desktop.undoAgentChange(id))
 		return
 	}
 	win := s.win
 	go func() {
 		result := s.desktop.undoAgentChange(id)
-		win.Update(func() { s.agentUndone(result) })
+		win.Update(func() { s.agentUndone(id, result) })
 	}()
 }
 
-// agentUndone shows what undoing a change did: why it failed, or which
-// documents it could not put back as they were. The main window says so too
-// when the undo went through the page.
-func (s *settingsWindow) agentUndone(result AgentResult) {
-	s.errors[3], s.undone = nil, nil
+// agentUndone shows in the row of the change id what undoing it did: why it
+// failed, or which documents it could not put back as they were. The main
+// window says so too when the undo went through the page. Each row keeps its
+// own: an undo refused while the page undid another change keeps saying so
+// when the other's result comes.
+func (s *settingsWindow) agentUndone(id string, result AgentResult) {
+	var said agentUndoNote
 	if result.Error != nil {
-		s.errors[3] = errors.New(result.Error.Message)
-		return
+		said.failure = result.Error.Message
 	}
 	for _, u := range result.Undo {
 		if u.Result != "restored" {
-			s.undone = append(s.undone, u)
+			said.docs = append(said.docs, u)
 		}
 	}
+	if said.failure == "" && len(said.docs) == 0 {
+		delete(s.undoNotes, id)
+		return
+	}
+	if s.undoNotes == nil {
+		s.undoNotes = map[string]agentUndoNote{}
+	}
+	s.undoNotes[id] = said
 }
 
 // agentUndoText says what undoing a change did to a document it could not put

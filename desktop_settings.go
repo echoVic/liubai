@@ -20,8 +20,8 @@ type settingsWindow struct {
 	tab       int
 	recording bool
 	errors    [4]error
-	installed *AgentInstallStatus // what the Agent tab shows installed, nil until it looks (agentInstalled)
-	undone    []AgentUndoDoc      // what the last undo from the Agent tab could not put back as it was
+	installed *AgentInstallStatus      // what the Agent tab shows installed, nil until it looks (agentInstalled)
+	undoNotes map[string]agentUndoNote // what undoing a change from the Agent tab said, by change
 }
 
 // ShowSettings is also called from the WebView bridge; window state belongs
@@ -35,17 +35,7 @@ func (d *Desktop) ShowSettings(tab string) {
 			d.settings = &settingsWindow{desktop: d}
 		}
 		s := d.settings
-		switch tab {
-		case "appearance":
-			s.tab = 0
-		case "capture":
-			s.tab = 1
-		case "language":
-			s.tab = 2
-		case "agent":
-			s.tab = 3
-		}
-		s.recording, s.installed = false, nil
+		s.open(tab)
 		if s.win == nil {
 			s.win = mygo.NewWindow(mygo.WindowOptions{
 				Title: s.text("fSettingsTitle"), Content: ui.View(s.view),
@@ -57,6 +47,23 @@ func (d *Desktop) ShowSettings(tab string) {
 		s.win.Show()
 		s.win.Focus()
 	})
+}
+
+// open readies s to be shown again, at the tab named tab when there is one:
+// a shortcut is no longer being recorded, the Agent tab looks again at what
+// is installed, and what it said of the clicks before is gone.
+func (s *settingsWindow) open(tab string) {
+	switch tab {
+	case "appearance":
+		s.tab = 0
+	case "capture":
+		s.tab = 1
+	case "language":
+		s.tab = 2
+	case "agent":
+		s.tab = 3
+	}
+	s.recording, s.installed, s.errors[3], s.undoNotes = false, nil, nil, nil
 }
 
 func (s *settingsWindow) locale() string { return s.desktop.locale() }
@@ -92,7 +99,9 @@ func (s *settingsWindow) view(c *ui.Context) {
 				case 3:
 					s.agentView(c, m)
 				}
-				if err := s.errors[s.tab]; err != nil {
+				// The Agent tab says what went wrong beside what was clicked
+				// (agentView): below its log, it would be out of sight.
+				if err := s.errors[s.tab]; err != nil && s.tab != 3 {
 					ui.Text(c, errorIn(err, s.locale())).TextColor(c.Theme().Danger)
 				}
 			})

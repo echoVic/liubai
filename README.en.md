@@ -31,6 +31,14 @@ Liubai checks for updates in the background every 4 hours, and you can check you
 
 Shortcuts: `⌘N` new, `⌘O` open, `⌘S` save, `⌘K` all commands, `⌘F` find, `⌘\` toggle split view, `⌘⇧R` reading mode, `⌘P` export PDF; `⌘1`–`⌘6` headings, `⌘0` body text, `⌘B` bold, `⌘I` italic, `⌘U` underline, `⌘⇧X` strikethrough, `⌘⇧H` highlight, `⌘E` inline code. The full list is in All Commands; on Windows ⌘ is Ctrl and ⇧ is Shift.
 
+## Let agents use Liubai
+
+- **Setup**: click Install for Agents in Settings › Agent to install the `liubai` command and skills for Claude Code and Codex found on this computer (uses `~/.local/bin/liubai` on macOS and in Git Bash on Windows, and the bundled `liubai-cli.exe` helper for Codex on Windows).
+- **Capabilities**: agents can list documents, search text and tags, list tags and backlinks, resolve `[[Title]]` targets, and read full documents, as well as create drafts, append text, rewrite with a revision check, rename drafts while updating wiki links across documents, add or remove tags, and delete (drafts go to trash; opened files leave the sidebar with the file on disk untouched).
+- **Approval in Codex**: the first time Codex runs the command, approve it outside its sandbox and choose to always allow it so later reads and `--file` writes run without prompting again.
+- **Undo and removal**: every change is logged for 30 days in Settings › Agent and can be undone individually—if you edited a document afterwards, undo keeps your work or saves a recovery copy. Click Remove at any time to delete the command and skills and close the socket.
+- **All commands**: run `liubai help` in your terminal to list every command, or `liubai skill` for the full agent guide.
+
 ## Performance
 
 Long documents keep up: in a document shaped like a novel (paragraphs of tens to hundreds of characters), a keystroke takes about 8 ms at a million characters and 10–12 ms at two million, within one frame (about 16.7 ms); a million-character document shows its text about 0.1 s after it opens. Denser formatting costs more: with a table and an image every two or three hundred characters, a keystroke stays within a frame up to about 200,000 characters and takes about 20 ms at 300,000; notes as dense with math, diagrams and footnotes take about 10 ms at 100,000 characters.

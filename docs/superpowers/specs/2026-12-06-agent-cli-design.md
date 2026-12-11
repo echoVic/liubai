@@ -231,7 +231,7 @@ Agent 的沙箱：
 
 - **写命令**：
   - macOS 写 `~/.local/bin/liubai`，一个调用留白程序的 sh 脚本。
-  - Windows 写 `~/.local/bin/liubai.cmd`，给 PowerShell 和 cmd 用；同一目录再写一个 sh 脚本 `liubai`，给 Git Bash 用。
+  - Windows 写 sh 脚本 `~/.local/bin/liubai`，给 Git Bash（如 Claude Code）用；PowerShell（如 Codex）调用随附在 `Liubai.exe` 同目录的控制台助手 `liubai-cli.exe`（由 `cmd/liubai-cli` 构建），避免 `cmd.exe` 解析 `.cmd` 参数。旧版留下的已标记 `~/.local/bin/liubai.cmd` 会在安装、刷新或移除时删除；若安装包中缺少 `liubai-cli.exe`，Windows 上不为 Codex 安装或更新 skill。
   - 装好以后，每次启动都重写，留白挪了位置也能跟上（我定）。
   - macOS 上从 App Translocation 的临时路径运行时不写（我定）。
   - 脚本里带一行标记。那个位置已经有别人的文件，就不覆盖，在这一页上说明；skill 里写的命令改为留白程序的绝对路径加 `--cli`。

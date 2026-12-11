@@ -55,9 +55,10 @@ type agentServer struct {
 }
 
 // listenAgent serves requests at path, one line each way, until Close. handle
-// answers a request, and reject a line that is none: too long (invalid) or not
-// JSON (usage). A socket left at path by a Liubai that did not quit is
-// replaced; anything else there stays, and is an error.
+// answers a request, and reject a line that is none — too long (invalid) or
+// not JSON (usage) — or a panic recovered from handle. A socket left at path
+// by a Liubai that did not quit is replaced; anything else there stays, and is
+// an error.
 func listenAgent(path string, handle func(agentRequest) agentResponse, reject func(error) agentResponse) (*agentServer, error) {
 	if err := clearAgentSocket(path); err != nil {
 		return nil, err
@@ -138,8 +139,8 @@ func (s *agentServer) serve(handle func(agentRequest) agentResponse, reject func
 }
 
 // answer reads a request from conn and writes one line back: handle's answer,
-// or reject's to a line too long or not JSON. A client that sends no line in
-// time, or none at all, gets no answer.
+// or reject's to a line too long, not JSON, or a recovered panic in handle. A
+// client that sends no line in time, or none at all, gets no answer.
 func (s *agentServer) answer(conn net.Conn, handle func(agentRequest) agentResponse, reject func(error) agentResponse) {
 	defer conn.Close()
 	// Only the request has a time limit: the answer may wait for the page.
@@ -164,6 +165,9 @@ func (s *agentServer) answer(conn net.Conn, handle func(agentRequest) agentRespo
 		b, _ = agentLine(reject(err))
 	}
 	_, _ = conn.Write(b)
+	if uc, ok := conn.(*net.UnixConn); ok {
+		_ = uc.CloseWrite()
+	}
 }
 
 // agentAnswer is handle's answer to req. A panic in handle, a bug the request

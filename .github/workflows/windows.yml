@@ -20,10 +20,8 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go vet ./...
-      - run: go test -skip '^TestAgent(LaunchersOnWindows|WindowsSocketProbe)$' ./...
+      - run: go test -skip '^TestAgentLaunchersOnWindows$' ./...
       # The liubai launchers through cmd, Git Bash and PowerShell, run once on
       # their own with -v, which shows what PowerShell prints without the UTF-8
       # statement Codex puts first.
       - run: go test -count=1 -v -run '^TestAgentLaunchersOnWindows$' .
-      - if: always()
-        run: go test -count=1 -v -run '^TestAgentWindowsSocketProbe$' .

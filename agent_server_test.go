@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -72,11 +73,11 @@ func agentTestCall(t *testing.T, path, line string) string {
 			t.Fatal(err)
 		}
 	}
-	reply, err := io.ReadAll(conn)
-	if err != nil {
-		t.Fatal(err)
+	var reply bytes.Buffer
+	if _, err := io.Copy(&reply, conn); err != nil {
+		t.Fatalf("after %d bytes (%.200q): %v", reply.Len(), reply.String(), err)
 	}
-	return string(reply)
+	return reply.String()
 }
 
 // agentTestReply is a reply as the liubai command reads it.

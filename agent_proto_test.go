@@ -761,3 +761,18 @@ func TestAgentFailureCodes(t *testing.T) {
 		t.Errorf("zh-Hans failure = %+v", zh)
 	}
 }
+
+func TestAgentUndoResponseRejectsEmptyResult(t *testing.T) {
+	got := agentUndoResponse(AgentResult{}, "en")
+	if got.Error == nil || got.Error.Code != "failed" || got.Error.Message != "the undo gave no reply" {
+		t.Fatalf("empty result = %+v, want failed error", got)
+	}
+	ok := AgentResult{Undo: []AgentUndoDoc{{ID: "d1", Title: "T", Result: "restored"}}}
+	if got := agentUndoResponse(ok, "en"); !reflect.DeepEqual(got, ok) {
+		t.Fatalf("valid undo = %+v, want unchanged %+v", got, ok)
+	}
+	busy := AgentResult{Error: &AgentFailure{Code: "busy", Message: "busy"}}
+	if got := agentUndoResponse(busy, "en"); !reflect.DeepEqual(got, busy) {
+		t.Fatalf("error undo = %+v, want unchanged %+v", got, busy)
+	}
+}

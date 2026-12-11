@@ -827,3 +827,22 @@ func TestCLIBinaryRunsWithoutTheApp(t *testing.T) {
 		}
 	}
 }
+
+func TestCLIChecksUsageBeforeReadingText(t *testing.T) {
+	env, dials, launches := cliTestEnv(t)
+	env.Stdin = cliTestUnread{t}
+	env.StdinTTY = false
+
+	code, out := cliTestRun(t, env, "write", "abc", "--file", "/nonexistent/path/for/liubai-test.md")
+	if failure := cliTestFailure(t, out); code != 1 || failure.Code != "usage" || !strings.Contains(failure.Message, "--revision") {
+		t.Fatalf("write without revision: code %d, failure %+v", code, failure)
+	}
+
+	code, out = cliTestRun(t, env, "append")
+	if failure := cliTestFailure(t, out); code != 1 || failure.Code != "usage" {
+		t.Fatalf("append without id: code %d, failure %+v", code, failure)
+	}
+	if d, l := dials.Load(), launches.Load(); d != 0 || l != 0 {
+		t.Fatalf("usage errors dialed %d times and launched %d times", d, l)
+	}
+}

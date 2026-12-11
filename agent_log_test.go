@@ -673,3 +673,33 @@ func TestAgentChangeLogCallsRunUnderTheWorkspaceLock(t *testing.T) {
 		t.Fatalf("AgentChanges = %+v, want the change", got)
 	}
 }
+
+func TestAgentChangesIgnoreUnsafeIDsOnPurge(t *testing.T) {
+	w := agentTestWorkspace(t)
+	agentDir := filepath.Join(w.root, "agent")
+	if err := os.MkdirAll(agentDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	// A crafted file named "..json" with id ".." and an old timestamp must not
+	// be loaded or cause purgeAgentChanges to RemoveAll(agent/..).
+	if err := os.WriteFile(filepath.Join(agentDir, "..json"), []byte(`{"id":"..","time":1,"agent":"Codex","action":"write","docs":[{"id":"d1","title":"t"}]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	sentinel := filepath.Join(w.root, "keep.txt")
+	if err := os.WriteFile(sentinel, []byte("keep"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := purgeAgentChanges(w.root, time.Now()); err != nil {
+		t.Fatalf("purgeAgentChanges: %v", err)
+	}
+	if _, err := os.Stat(sentinel); err != nil {
+		t.Fatalf("workspace root was affected by purge: %v", err)
+	}
+	reopened, err := openWorkspace(w.root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := reopened.AgentChanges(); len(got) != 0 {
+		t.Fatalf("changes = %+v, want none", got)
+	}
+}

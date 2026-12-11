@@ -686,3 +686,51 @@ func TestAgentApplyUndoesChangesItCannotLog(t *testing.T) {
 		}
 	})
 }
+
+func TestAgentTagNoOpPreservesFormattingAndChecksDisk(t *testing.T) {
+	w := agentTestWorkspace(t)
+	const block = "---\ntags:\n  - 读书\n  - 笔记\n---\n\n正文\n"
+	d := agentTestDoc(t, w, "读书笔记", block)
+	rev := d.Revision
+	res := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "tag", Args: AgentArgs{ID: d.ID, Add: []string{"读书"}}})
+	if res.Reply == nil || res.Reply.Change != "" || res.Reply.Revision != rev {
+		t.Fatalf("no-op tag reply = %+v, want empty change and revision %d", res.Reply, rev)
+	}
+	if got := agentTestGet(t, w, d.ID); got.Content != block || got.Revision != rev {
+		t.Fatalf("no-op tag rewrote doc: rev %d->%d, content %q", rev, got.Revision, got.Content)
+	}
+	if got := w.AgentChanges(); len(got) != 0 {
+		t.Fatalf("no-op tag logged %+v, want none", got)
+	}
+
+	// An opened file changed on disk is still refused even on a no-op tag.
+	p, file := openFile(t, w, "note.md", block)
+	rewrite(t, p, block+"\n外部修改\n")
+	if _, err := w.AgentApply(AgentApplyRequest{Agent: "Codex", Command: "tag", Args: AgentArgs{ID: file.ID, Add: []string{"读书"}}}, "en"); err == nil {
+		t.Fatal("expected disk_changed error on no-op tag")
+	}
+}
+
+func TestAgentRestoreReportsFileWriteBackFailure(t *testing.T) {
+	requirePermissionChecks(t)
+	w := agentTestWorkspace(t)
+	p, file := openFile(t, w, "note.md", "原文\n")
+	t.Cleanup(func() { _ = os.Chmod(p, 0o644) })
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	d := w.docs[file.ID]
+	before := *d
+	if _, err := w.updateLocked(Edit{ID: d.ID, Revision: d.Revision, Content: "改写\n"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(p, 0o444); err != nil {
+		t.Fatal(err)
+	}
+	err := w.agentRestore(d, before)
+	if err == nil {
+		t.Fatal("expected agentRestore to report non-fileSaved write-back")
+	}
+	if d.Content != before.Content || d.Revision != before.Revision || d.Title != before.Title {
+		t.Fatalf("draft fields not restored: got %+v, want %+v", *d, before)
+	}
+}

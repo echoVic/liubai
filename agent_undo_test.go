@@ -1003,3 +1003,37 @@ func TestReloadRecoveryCopyKeepsTextAndPictures(t *testing.T) {
 		t.Fatalf("file = %q (%s), want what is on disk", got.Content, got.StatusCode)
 	}
 }
+
+func TestAgentUndoDeleteKeepsReopenedFileSingle(t *testing.T) {
+	w := agentTestWorkspace(t)
+	p := filepath.Join(t.TempDir(), "note.md")
+	if err := os.WriteFile(p, []byte("原文\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	opened, err := w.Open(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	deleted := agentTestApply(t, w, AgentApplyRequest{Agent: "Codex", Command: "delete", Args: AgentArgs{ID: opened.Current.ID}})
+	reopened, err := w.Open(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result := agentTestUndo(t, w, deleted.Reply.Change)
+	if len(result.Undo) != 1 || result.Undo[0].Result != "kept" || result.Undo[0].ID != opened.Current.ID {
+		t.Fatalf("undo = %+v, want kept for deleted doc %s", result.Undo, opened.Current.ID)
+	}
+	count := 0
+	w.mu.Lock()
+	_, hasReopened := w.docs[reopened.Current.ID]
+	_, hasDeleted := w.docs[opened.Current.ID]
+	for _, d := range w.docs {
+		if d.Path == reopened.Current.Path {
+			count++
+		}
+	}
+	w.mu.Unlock()
+	if count != 1 || !hasReopened || hasDeleted {
+		t.Fatalf("docs for %s = %d (reopened=%v deleted=%v), want 1 reopened only", reopened.Current.Path, count, hasReopened, hasDeleted)
+	}
+}

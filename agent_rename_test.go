@@ -386,3 +386,20 @@ func TestAgentRenameThatCannotBeLoggedIsUndone(t *testing.T) {
 		}
 	}
 }
+
+func TestAgentRenameSkipsLinksWhenNewTitleDoesNotRoundTripAsLink(t *testing.T) {
+	for _, bad := range []string{`foo\`, `foo\\\`} {
+		t.Run(bad, func(t *testing.T) {
+			w := agentTestWorkspace(t)
+			target := agentTestDoc(t, w, "目标", "目标正文")
+			linker := agentTestDoc(t, w, "引用者", "参见 [[目标]]。")
+			res := agentTestRename(t, w, target.ID, bad)
+			if res.Reply == nil || res.Reply.Links == nil || res.Reply.Links.Note != "invalid-name" {
+				t.Fatalf("links = %+v, want note invalid-name", res.Reply)
+			}
+			if got := agentTestGet(t, w, linker.ID).Content; got != "参见 [[目标]]。" {
+				t.Fatalf("linker content = %q, want links untouched", got)
+			}
+		})
+	}
+}

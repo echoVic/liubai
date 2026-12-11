@@ -164,6 +164,9 @@ func (w *Workspace) relinkNote(d *Document, title string) string {
 	if name, ok := wikiName(title); !ok || name != title {
 		return "invalid-name"
 	}
+	if refs := wikiReferences("[[" + title + "]]"); len(refs) != 1 || refs[0].Target != title {
+		return "invalid-name"
+	}
 	return ""
 }
 

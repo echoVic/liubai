@@ -154,6 +154,11 @@ func (w *Workspace) undoRevise(c agentChange, result *AgentResult, locale string
 // be undone later. An opened file comes back to the sidebar even when it is no
 // longer on disk ("file-missing").
 func (w *Workspace) undoDelete(doc agentChangeDoc, result *AgentResult, locale string) (AgentUndoDoc, error) {
+	if doc.Path != "" {
+		if existing := w.docFor(doc.Path); existing != nil && existing.ID != doc.ID {
+			return undoneAs(existing, doc, "kept", locale), nil
+		}
+	}
 	d, err := w.restoreTrashed(doc.Trash, doc.ID)
 	if d == nil {
 		if errors.Is(err, os.ErrNotExist) {

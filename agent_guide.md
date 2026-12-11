@@ -19,7 +19,7 @@ Run each command by itself, as one plain command:
 
 - Don't join it to other commands with `|`, `&&` or `;`, and don't pipe its output anywhere (no `| jq`, no `| head`): read the JSON it prints.
 - Don't use redirections (`>`, `2>&1`, `<`), `$variables`, `~`, wildcards, or variable assignments before the command. Write every path in full, as an absolute path.
-- Put an argument in single quotes when it has a space or any other character your shell treats specially: `liubai search 'reading notes'`.
+- Put each title, tag or search text in single quotes when it has spaces or special characters (including `#`, `^`, `{`, `}`, `\`, `*`, `?`, `[`, `]` or a leading `=`): `liubai search 'reading notes'`. If the text itself contains an apostrophe (`'`), use double quotes instead and avoid `$`, `` ` ``, `\` and `"` inside them (Codex's parser refuses `'\''`).
 - Write tags without `#`: `--tag reading`, not `--tag #reading`.
 
 Why: Codex runs a command outside its sandbox under the user's "always allow" rule only when the whole line is plain commands that the rules allow. Its parser (`codex-rs/shell-command/src/bash.rs`) takes redirections, heredocs, `$`, `~`, wildcards and a quoted command name as not plain, and a pipe adds a command that the rule does not cover. Codex then asks the user again, or runs the command in its sandbox, where it can't reach Liubai. Other agents match "always allow" rules on the start of the command too, so writing it one way every time works for all of them.
@@ -28,17 +28,20 @@ Why: Codex runs a command outside its sandbox under the user's "always allow" ru
 
 `new`, `append` and `write` take the text of the document:
 
-1. Write the text to a file with your own file-writing tool, for example `/tmp/liubai-note.md`.
-2. Pass the file's absolute path with `--file`: `liubai append 0123abcd --file /tmp/liubai-note.md`
+1. Write the text to a unique temporary file with your own file-writing tool, for example `/tmp/liubai-note-<unique>.md`.
+2. Pass the file's absolute path with `--file`: `liubai append 0123abcd --file /tmp/liubai-note-<unique>.md`
+3. Delete the temporary file afterwards.
 
-That works everywhere. Outside Codex, you may instead give the text on standard input with a quoted heredoc:
+That works everywhere. Outside Codex, you may instead give the text on standard input with a quoted heredoc (`EOF` at column 0):
 
-    liubai append 0123abcd <<'EOF'
-    The text to add.
-    EOF
+```sh
+liubai append 0123abcd <<'EOF'
+The text to add.
+EOF
+```
 
 - In Codex, never use a heredoc: Codex asks the user every time, even after they chose "always allow".
-- In Windows PowerShell, use `--file`. Don't put a statement that sets the output encoding before the command: Codex sets PowerShell's output to UTF-8 itself (`UTF8_OUTPUT_PREFIX` in `codex-rs/shell-command/src/powershell.rs`), and the extra statement makes the line more than one plain command.
+- In Windows PowerShell, use `--file`. Don't put a statement that sets the output encoding before the command: Codex sets PowerShell's output to UTF-8 itself (`UTF8_OUTPUT_PREFIX` in `codex-rs/shell-command/src/powershell.rs`), and the extra statement makes the line more than one plain command. Also note that Windows PowerShell 5.1 strips embedded double quotes from command-line arguments, so pass text containing `"` via `--file` and avoid double quotes in titles or search queries there.
 
 The text must be UTF-8. A byte order mark at its start is dropped, and Windows line ends (CRLF) become LF. A document holds at most 8 MB.
 
@@ -74,13 +77,13 @@ Options can go anywhere after the command, and `--tag x` is the same as `--tag=x
 
 - `liubai new [--title <title>] [--tag <tag>]... [--file <path>]`
   Creates a draft with the text, the title and the tags. Without `--title`, Liubai takes the title from the text, as it does for the user. The draft shows in the sidebar; what the user is looking at stays.
-  Example: `liubai new --title 'Meeting notes' --tag work --file /tmp/liubai-note.md`
+  Example: `liubai new --title 'Meeting notes' --tag work --file /tmp/liubai-note-<unique>.md`
 - `liubai append <id> [--tag <tag>]... [--file <path>]`
   Adds the text at the end of the document, after a blank line. `--tag` also adds tags to its front matter.
-  Example: `liubai append 0123abcd --tag reading --file /tmp/liubai-note.md`
+  Example: `liubai append 0123abcd --tag reading --file /tmp/liubai-note-<unique>.md`
 - `liubai write <id> --revision <n> [--file <path>]`
   Replaces the whole text of the document, front matter included. The revision is the one your latest `read` gave.
-  Example: `liubai write 0123abcd --revision 7 --file /tmp/liubai-note.md`
+  Example: `liubai write 0123abcd --revision 7 --file /tmp/liubai-note-<unique>.md`
 
 ### Organizing
 

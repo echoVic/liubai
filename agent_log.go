@@ -180,6 +180,28 @@ func (w *Workspace) clock() time.Time {
 	return time.Now()
 }
 
+// safeAgentChangeID reports whether id has the "<digits>-<8 lowercase hex>"
+// shape that recordAgentChange makes, so loadAgentChanges and purgeAgentChanges
+// never act on a path traversal name like "..".
+func safeAgentChangeID(id string) bool {
+	dash := strings.IndexByte(id, '-')
+	if dash < 13 || len(id)-dash-1 != 8 {
+		return false
+	}
+	for i := 0; i < dash; i++ {
+		if id[i] < '0' || id[i] > '9' {
+			return false
+		}
+	}
+	for i := dash + 1; i < len(id); i++ {
+		c := id[i]
+		if (c < '0' || c > '9') && (c < 'a' || c > 'f') {
+			return false
+		}
+	}
+	return true
+}
+
 // loadAgentChanges reads the log from the data folder root, oldest first. A
 // file that cannot be read, or that is not an entry of its own name with a
 // document, is skipped and left where it is.
@@ -189,7 +211,7 @@ func loadAgentChanges(root string) []agentChange {
 	var log []agentChange
 	for _, entry := range entries {
 		id, ok := strings.CutSuffix(entry.Name(), ".json")
-		if !ok || entry.IsDir() {
+		if !ok || entry.IsDir() || !safeAgentChangeID(id) {
 			continue
 		}
 		b, err := readLimited(filepath.Join(dir, entry.Name()), 64<<20)

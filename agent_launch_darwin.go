@@ -24,6 +24,14 @@ func launchCommand(exe string) (*exec.Cmd, error) {
 	return &exec.Cmd{Path: "/usr/bin/open", Args: []string{"open", "-g", app}}, nil
 }
 
+func startLaunchCommand(exe string) (*exec.Cmd, error) {
+	cmd, err := launchCommand(exe)
+	if err != nil {
+		return nil, err
+	}
+	return cmd, cmd.Start()
+}
+
 // systemLanguage is the first of the languages the user prefers in System
 // Settings, or "" when it cannot be told.
 func systemLanguage() string {

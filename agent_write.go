@@ -2,6 +2,8 @@ package main
 
 import (
 	"errors"
+	"fmt"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -229,8 +231,24 @@ func (w *Workspace) agentReplace(d *Document, revision int, content string) erro
 	return err
 }
 
+// agentTagsOf returns the normalized tags in content's front matter, or nil
+// when it has none.
+func agentTagsOf(content string) []string {
+	end := frontMatterEnd(content)
+	if end == 0 {
+		return nil
+	}
+	p, err := findTagsProperty(content, end)
+	if err != nil || !p.found {
+		return nil
+	}
+	tags, _ := normalizeTags(p.tags)
+	return tags
+}
+
 // agentRetag adds the tags add to the front matter of d and then removes the
-// tags remove.
+// tags remove. When the resulting normalized tag set is unchanged, d's content
+// and formatting are left as they are.
 func (w *Workspace) agentRetag(d *Document, add, remove []string) error {
 	content, _, err := captureTags(d.Content, add)
 	if err == nil {
@@ -238,6 +256,9 @@ func (w *Workspace) agentRetag(d *Document, add, remove []string) error {
 	}
 	if err != nil {
 		return err
+	}
+	if slices.Equal(agentTagsOf(d.Content), agentTagsOf(content)) {
+		return w.agentReplace(d, d.Revision, d.Content)
 	}
 	return w.agentReplace(d, d.Revision, content)
 }
@@ -282,14 +303,18 @@ func (w *Workspace) agentDelete(req AgentApplyRequest, locale string) (AgentResu
 // title a draft from its text; so do the revision and the time of the last
 // change: a page that still holds that revision can then save as usual.
 func (w *Workspace) agentRestore(d *Document, before Document) error {
+	var writeErr error
 	if d.Content != before.Content {
 		if _, err := w.updateLocked(Edit{ID: d.ID, Revision: d.Revision, Content: before.Content, Position: before.Position}); err != nil {
 			return err
 		}
+		if d.Path != "" && d.StatusCode != "fileSaved" {
+			writeErr = fmt.Errorf("restore %s: %s", d.Path, d.StatusCode)
+		}
 	}
 	d.Title, d.CustomTitle, d.GeneratedTitleSuffix = before.Title, before.CustomTitle, before.GeneratedTitleSuffix
 	d.Revision, d.Updated = before.Revision, before.Updated
-	return w.persist(d)
+	return errors.Join(writeErr, w.persist(d))
 }
 
 // agentUndelete puts back d, which deleteLocked moved to the trash folder,

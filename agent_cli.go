@@ -242,6 +242,11 @@ func cliRequest(command string, args []string, env cliEnv) (agentRequest, error)
 		}
 	}
 	if takes, _ := cliOption(usage, "file"); takes {
+		pre := a
+		pre.Content = "x"
+		if err := checkAgentArgs(command, pre); err != nil {
+			return agentRequest{}, err
+		}
 		text, err := cliText(env, file, given["file"])
 		if err != nil {
 			return agentRequest{}, err
@@ -422,11 +427,8 @@ func agentName(getenv func(string) string) string {
 
 // launchLiubai opens the Liubai that exe belongs to, and does not wait for it.
 func launchLiubai(exe string) error {
-	cmd, err := launchCommand(exe)
+	cmd, err := startLaunchCommand(exe)
 	if err != nil {
-		return err
-	}
-	if err := cmd.Start(); err != nil {
 		return err
 	}
 	go func() { _ = cmd.Wait() }() // so that it leaves nothing behind once done

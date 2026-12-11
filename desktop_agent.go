@@ -75,7 +75,16 @@ func (d *Desktop) undoAgentChange(id string) AgentResult {
 	if !d.agentPageReady() {
 		return d.UndoAgentChange(id)
 	}
-	return d.askAgentPage("liubaiAgentUndo", id)
+	return agentUndoResponse(d.askAgentPage("liubaiAgentUndo", id), d.locale())
+}
+
+// agentUndoResponse turns an empty answer from the page (no error and no undo
+// outcome) into a failed result, like agentChangeResponse does for changes.
+func agentUndoResponse(result AgentResult, locale string) AgentResult {
+	if result.Error == nil && len(result.Undo) == 0 {
+		return agentFailed(errors.New("the undo gave no reply"), locale)
+	}
+	return result
 }
 
 // agentChanged tells the windows that agents changed documents. The main

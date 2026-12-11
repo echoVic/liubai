@@ -18,10 +18,12 @@ func TestLaunchCommand(t *testing.T) {
 		t.Errorf("%s %q, want %s with no arguments", cmd.Path, cmd.Args, exe)
 	}
 	// In the background, with no console, and on its own: the command that
-	// opened it may end at once.
-	const detached = 0x00000008 // DETACHED_PROCESS
-	if cmd.SysProcAttr == nil || cmd.SysProcAttr.CreationFlags&detached == 0 || cmd.SysProcAttr.CreationFlags&syscall.CREATE_NEW_PROCESS_GROUP == 0 {
-		t.Errorf("SysProcAttr = %+v, want DETACHED_PROCESS and CREATE_NEW_PROCESS_GROUP", cmd.SysProcAttr)
+	// opened it may end at once, and it breaks away from the caller's job so
+	// interrupting the command does not kill Liubai.
+	const detached = 0x00000008  // DETACHED_PROCESS
+	const breakaway = 0x01000000 // CREATE_BREAKAWAY_FROM_JOB
+	if cmd.SysProcAttr == nil || cmd.SysProcAttr.CreationFlags&detached == 0 || cmd.SysProcAttr.CreationFlags&syscall.CREATE_NEW_PROCESS_GROUP == 0 || cmd.SysProcAttr.CreationFlags&breakaway == 0 {
+		t.Errorf("SysProcAttr = %+v, want DETACHED_PROCESS, CREATE_NEW_PROCESS_GROUP and CREATE_BREAKAWAY_FROM_JOB", cmd.SysProcAttr)
 	}
 	// It does not hold on to the folder the agent works in.
 	if cmd.Dir != `C:\Program Files\Liubai` {

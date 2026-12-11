@@ -166,7 +166,10 @@ async function saveForAction(){const ok=await save();if(!ok&&dirty){toast(messag
 // and not as the user's typing; next is the document as the service saved it. An edit without changes, such as a rename, brings next's title.
 async function takeChange(changes:{from:number;to:number;insert:string}[],next:Doc){
  loading=true;
- try{view.dispatch({changes,annotations:isolateHistory.of('full')})}finally{loading=false}
+ try{
+  view.dispatch({changes,annotations:isolateHistory.of('full')});
+  if(!dirty&&view.state.doc.toString()!==next.content)view.dispatch({changes:{from:0,to:view.state.doc.length,insert:next.content},annotations:isolateHistory.of('full')});
+ }finally{loading=false}
  doc=next;dirty=false;savedPosition='';seedRecovery();header();documentFind?.changed(true);scheduleWordCount(true);scheduleOutline(true);preview.changed(true,view.state.doc.lineAt(view.state.selection.main.head).number-1);preview.saved();
  if(doc.conflict||statusFailed(doc))banner(statusText(doc),doc.conflict?'conflict':'error');else banner();
  await save();
@@ -227,25 +230,37 @@ window.liubaiAgentApply=async request=>{
  const editing=dirty||compositionActive||view.composing||!!saveFlight||Date.now()-lastEdit<3000;
  // The page holds still meanwhile, but the editor locks only for a change that can reach the open document while the user is not typing: one
  // to it, or a rename, which can relink it. While they type the service refuses those, and any other change leaves the open document alone.
- const editable=editing||request.args.id!==doc.id&&request.command!=='rename';
+ const singleTarget=request.command==='new'||request.command==='append'||request.command==='write'||request.command==='tag'||request.command==='delete';
+ const editable=editing||singleTarget&&request.args?.id!==doc.id;
  setBusy(true,editable);
  try{
-  const result=await call<AgentResult>('AgentApply',{...request,currentID:doc.id,editing});
-  if(!result.error)await applyAgentResult(result,request);
+  let result:AgentResult;
+  try{result=await call<AgentResult>('AgentApply',{...request,currentID:doc.id,editing})}
+  catch(error){return agentRefusal(errorText(error))}
+  if(!result.error){
+   try{await applyAgentResult(result,request)}
+   catch(error){console.error('applyAgentResult failed after commit:',error);try{load(await call<WorkspaceState>('State'))}catch{}}
+  }
   return result;
- }catch(error){return agentRefusal(errorText(error))}finally{setBusy(false,editable)}
+ }finally{setBusy(false,editable)}
 };
 // Undo in the toast comes through here, and so does Undo in the settings (desktop_agent.go).
 window.liubaiAgentUndo=async id=>{
  if(busy||!view)return agentRefusal(messages.fCaptureBusy());
  setBusy(true);
  try{
-  // The undo compares the documents as saved with the change, so what the user typed is saved first.
-  if(!await saveForAction())return agentRefusal(messages.fTrySavingAgainYourTextIsStillHere());
-  const result=await call<AgentResult>('UndoAgentChange',id);
-  if(!result.error){await applyAgentResult(result);toast(undoneText(result.undo))}
+  let result:AgentResult;
+  try{
+   // The undo compares the documents as saved with the change, so what the user typed is saved first.
+   if(!await saveForAction())return agentRefusal(messages.fTrySavingAgainYourTextIsStillHere());
+   result=await call<AgentResult>('UndoAgentChange',id);
+  }catch(error){return agentRefusal(errorText(error))}
+  if(!result.error){
+   try{await applyAgentResult(result);toast(undoneText(result.undo))}
+   catch(error){console.error('applyAgentResult failed after undo:',error);try{load(await call<WorkspaceState>('State'))}catch{}}
+  }
   return result;
- }catch(error){return agentRefusal(errorText(error))}finally{setBusy(false)}
+ }finally{setBusy(false)}
 };
 async function resolveImageFor(documentID:string,dest:string):Promise<string>{
  if(/^https?:\/\//.test(dest))return dest;

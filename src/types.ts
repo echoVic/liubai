@@ -29,7 +29,15 @@ export interface LocaleNotice {key?:string;args?:Record<string,unknown>;text?:st
 export interface WorkspaceState {current:Doc;recent:Summary[];appearance:Appearance;notices?:string[];noticeMessages?:LocaleNotice[];quarantineDir?:string}
 export interface ImageResult {destination:string;url:string;name:string;markdown:string}
 export interface ExportResult {path:string;missing:string[];external:number;document:Doc;cancelled:boolean;changes?:{from:number;to:number;insert:string}[]}
-declare global {interface Window {liubaiAppendCapture(request:CaptureRequest):Promise<Summary>;mygo?:{locale?:string;call<T>(method:string,...args:unknown[]):Promise<T>;on<T>(name:string,fn:(data:T)=>void):void}}}
+// A change an agent asks for with the liubai command, and what it did (agent_write.go, agent_undo.go).
+interface AgentArgs {id?:string;query?:string;title?:string;tag?:string;tags?:string[];add?:string[];remove?:string[];limit?:number;revision?:number;content?:string}
+export interface AgentApplyRequest {agent:string;command:string;args:AgentArgs;currentID?:string;editing?:boolean}
+interface AgentReply {id:string;title:string;revision?:number;change?:string;warning?:string}
+interface AgentEdit {id:string;changes:{from:number;to:number;insert:string}[];document:Doc}
+interface AgentFailure {code:string;message:string}
+export interface AgentUndoDoc {id:string;title:string;result:'restored'|'recovery'|'kept'|'missing'|'title-changed'|'file-missing';copy?:string}
+export interface AgentResult {reply?:AgentReply;undo?:AgentUndoDoc[];error?:AgentFailure;edits:AgentEdit[];recent:Summary[];deleted:string[];state?:WorkspaceState}
+declare global {interface Window {liubaiAppendCapture(request:CaptureRequest):Promise<Summary>;liubaiAgentApply(request:AgentApplyRequest):Promise<AgentResult>;liubaiAgentUndo(id:string):Promise<AgentResult>;mygo?:{locale?:string;call<T>(method:string,...args:unknown[]):Promise<T>;on<T>(name:string,fn:(data:T)=>void):void}}}
 export const desktop=!!window.mygo;
 export async function call<T>(method:string,...args:unknown[]):Promise<T>{
  if(window.mygo)return window.mygo.call<T>('Desktop.'+method,...args);

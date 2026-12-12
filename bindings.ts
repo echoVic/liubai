@@ -4,6 +4,118 @@ import { bind, event } from "mygo-runtime";
 
 // ---- Types ----
 
+/**
+ * AgentApplyRequest is a change an agent asks for, with what the page knows
+ * about the user's typing.
+ */
+export interface AgentApplyRequest {
+  agent: string;
+  command: string;
+  args: AgentArgs;
+  /** the document open in the page */
+  currentID?: string;
+  /** the user is typing in it */
+  editing?: boolean;
+}
+
+/** AgentArgs are the arguments of a command of the liubai command. */
+export interface AgentArgs {
+  id?: string;
+  query?: string;
+  title?: string;
+  tag?: string;
+  tags?: string[];
+  add?: string[];
+  remove?: string[];
+  limit?: number;
+  revision?: number;
+  content?: string;
+}
+
+/**
+ * AgentEdit is a document whose text or title a change changed, for the page
+ * to show.
+ */
+export interface AgentEdit {
+  id: string;
+  /** UTF-16 offsets into the content before */
+  changes: TextChange[];
+  document: unknown;
+}
+
+/** AgentFailure is why a command failed, as the liubai command prints it. */
+export interface AgentFailure {
+  code: string;
+  message: string;
+}
+
+/**
+ * AgentLinks is what a rename did to the links to the document it renamed.
+ * Note says why it left them all as they were.
+ */
+export interface AgentLinks {
+  updated: AgentRef[];
+  skipped: AgentSkip[];
+  /** "unnamed" | "ambiguous" | "invalid-name" */
+  note?: string;
+}
+
+/** AgentRef is a document a change touched. */
+export interface AgentRef {
+  id: string;
+  title: string;
+}
+
+/** AgentReply is what the liubai command prints for a change. */
+export interface AgentReply {
+  id: string;
+  title: string;
+  revision?: number;
+  change?: string;
+  /** an opened file could not be written */
+  warning?: string;
+  /** what a rename did to the links */
+  links?: AgentLinks;
+}
+
+/** AgentResult is what a change did, for the command and for the page. */
+export interface AgentResult {
+  reply?: AgentReply;
+  /** what an undo did, document by document */
+  undo?: AgentUndoDoc[];
+  /** set by Desktop, never by Workspace */
+  error?: AgentFailure;
+  edits: AgentEdit[];
+  /** created or changed documents, for the sidebar */
+  recent: Summary[];
+  deleted: string[];
+  /** when the current document changed */
+  state?: WorkspaceState;
+}
+
+/** AgentSkip is a document whose links a rename left as they were, and why. */
+export interface AgentSkip {
+  id: string;
+  title: string;
+  /** "disk_changed" | "failed" */
+  reason: string;
+}
+
+/**
+ * AgentUndoDoc is what undoing a change did to a document. Title is the title
+ * the document has after the undo, or the one in the log when the document is
+ * gone. Copy is the title of the recovery copy that keeps the text from
+ * before the change, when the document changed since.
+ */
+export interface AgentUndoDoc {
+  id: string;
+  title: string;
+  /** restored | recovery | kept | missing | title-changed | file-missing */
+  result: string;
+  /** title of the recovery copy */
+  copy?: string;
+}
+
 export interface Appearance {
   theme: string;
   auto: string;
@@ -50,7 +162,7 @@ export interface BacklinkResponse {
 export type BacklinkStatus = "ready" | "unnamed" | "ambiguous";
 
 export interface CaptureAppendResult {
-  document: Document;
+  document: unknown;
   changes: TextChange[];
   summary: Summary;
 }
@@ -67,14 +179,8 @@ export interface CaptureRequest {
   revision: number;
 }
 
-export interface CaptureSettings {
-  enabled: boolean;
-  shortcut: string;
-  openAtLogin: boolean;
-}
-
 export interface CaptureStatus {
-  settings: CaptureSettings;
+  settings: unknown;
   error: string;
 }
 
@@ -97,34 +203,6 @@ export interface DocStatus {
   conflict: boolean;
   status: string;
   statusCode: string;
-}
-
-export interface Document {
-  recoverySourceID?: string;
-  recoverySourceHash?: string;
-  recoveryContentHash?: string;
-  id: string;
-  title: string;
-  customTitle?: boolean;
-  generatedTitleSuffix?: string;
-  content: string;
-  excerpt?: string;
-  path: string;
-  updated: number;
-  revision: number;
-  position: Position;
-  diskHash: string;
-  diskContentHash: string;
-  diskSize?: number;
-  diskModTime?: number;
-  diskInode?: number;
-  bom: boolean;
-  crlf: boolean;
-  conflict: boolean;
-  status: string;
-  statusCode: string;
-  pinned?: boolean;
-  imageAliases?: Record<string, string>;
 }
 
 export interface DocumentFilterItem {
@@ -158,7 +236,7 @@ export interface ExportResult {
   path: string;
   missing: string[];
   external: number;
-  document: Document;
+  document: unknown;
   cancelled: boolean;
   changes?: TextChange[];
 }
@@ -272,7 +350,7 @@ export interface Summary {
 }
 
 export interface TagEditResult {
-  document: Document;
+  document: unknown;
   changes: TextChange[];
   summary: Summary;
 }
@@ -306,8 +384,8 @@ export interface WikiResolveRequest {
 }
 
 export interface WorkspaceState {
-  capture: CaptureSettings;
-  current: Document;
+  capture: unknown;
+  current: unknown;
   recent: Summary[];
   appearance: Appearance;
   notices?: string[];
@@ -321,6 +399,12 @@ export const Desktop = {
   about: bind<[], void>("Desktop.About", () => []),
   activate: bind<[string], WorkspaceState>("Desktop.Activate", (id: string) => [id]),
   activateSearch: bind<[string], WorkspaceState>("Desktop.ActivateSearch", (id: string) => [id]),
+  /**
+   * AgentApply makes a change an agent asked for with the liubai command, and
+   * returns what the page has to show of it. A change that is refused is the
+   * Error of the result, with the code the command reports.
+   */
+  agentApply: bind<[AgentApplyRequest], AgentResult>("Desktop.AgentApply", (req: AgentApplyRequest) => [req]),
   /** Appearance has no caller in the page (it sends UpdateAppearance); scripts/shoot-themes.py sets themes with it through /api. */
   appearance: bind<[Appearance], void>("Desktop.Appearance", (p: Appearance) => [p]),
   appendCapture: bind<[CaptureRequest], CaptureAppendResult>("Desktop.AppendCapture", (req: CaptureRequest) => [req]),
@@ -371,7 +455,7 @@ export const Desktop = {
   savePosition: bind<[string, Position], void>("Desktop.SavePosition", (id: string, p: Position) => [id, p]),
   /** Search has no caller in the page (the sidebar filters); scripts/check-search.py tests it through /api. */
   search: bind<[string], SearchResponse>("Desktop.Search", (query: string) => [query]),
-  setCaptureSettings: bind<[CaptureSettings], void>("Desktop.SetCaptureSettings", (p: CaptureSettings) => [p]),
+  setCaptureSettings: bind<[unknown], void>("Desktop.SetCaptureSettings", (p: unknown) => [p]),
   /**
    * SetLocale changes the native app's persisted preference. Browser pages keep
    * their own preference and send it with each request instead of mutating App.
@@ -389,7 +473,12 @@ export const Desktop = {
   stageRecovery: bind<[RecoveryUpdate], void>("Desktop.StageRecovery", (update: RecoveryUpdate) => [update]),
   state: bind<[], WorkspaceState>("Desktop.State", () => []),
   status: bind<[string], DocStatus>("Desktop.Status", (id: string) => [id]),
-  update: bind<[Edit], Document>("Desktop.Update", (e: Edit) => [e]),
+  /**
+   * UndoAgentChange undoes a change an agent made, and returns what the page has
+   * to show of it. A change that cannot be undone is the Error of the result.
+   */
+  undoAgentChange: bind<[string], AgentResult>("Desktop.UndoAgentChange", (id: string) => [id]),
+  update: bind<[Edit], unknown>("Desktop.Update", (e: Edit) => [e]),
   updateAppearance: bind<[AppearanceChange], Appearance>("Desktop.UpdateAppearance", (change: AppearanceChange) => [change]),
 } as const;
 

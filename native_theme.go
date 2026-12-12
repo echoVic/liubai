@@ -5,6 +5,7 @@ import (
 	"runtime"
 	"strings"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,7 @@ type nativeTheme struct {
 	// page is the page's own background, for the window before it loads.
 	page string
 	// muted is the track of a segmented control, as on the page.
-	muted ui.Color
+	muted s.Color
 }
 
 func (t nativeTheme) withPreferences(p ui.Preferences) nativeTheme {
@@ -49,12 +50,12 @@ var nativeThemes = func() map[string]nativeTheme {
 				roles[strings.TrimSpace(key)] = strings.TrimSpace(value)
 			}
 		}
-		colour := func(role string) ui.Color {
+		colour := func(role string) s.Color {
 			value := roles["--"+role]
 			if !strings.HasPrefix(value, "#") {
 				panic("missing theme colour: " + spec.ID + "/" + role)
 			}
-			return ui.Hex(value)
+			return s.Hex(value)
 		}
 		t := ui.LightTheme()
 		if spec.Dark {

@@ -65,8 +65,8 @@ func (d *Desktop) UpdateAppearance(change AppearanceChange) (Appearance, error) 
 		_ = captureAppearance.Broadcast(p)
 		if d.win != nil {
 			d.win.Update(func() {
-				if d.settings != nil && d.settings.win != nil {
-					d.settings.win.Invalidate()
+				if d.settings != nil {
+					d.settings.refreshAppearance()
 				}
 			})
 		}

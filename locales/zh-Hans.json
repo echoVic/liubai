@@ -2434,5 +2434,343 @@
   "fMoveToTrash": "移至废纸篓",
   "fNoUnusedImages": "当前文稿没有未引用的本地图片",
   "fCleanedUnusedImages": "已将 {count} 张图片移至废纸篓（释放 {size}）",
-  "@fCleanedUnusedImages": {"placeholders": {"count": {"type": "int"}, "size": {"type": "String"}}}
+  "@fCleanedUnusedImages": {"placeholders": {"count": {"type": "int"}, "size": {"type": "String"}}},
+  "bAgentBusy": "用户正在编辑「{title}」，过几秒再试",
+  "@bAgentBusy": {
+    "description": "liubai command error: the user is typing in the document an agent wants to change.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "bAgentUnknownCommand": "没有这个命令：{command}。运行 liubai help 查看全部命令",
+  "@bAgentUnknownCommand": {
+    "description": "liubai command error: an agent ran a command the liubai command does not have.",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "bAgentRevisionRequired": "改写要带上 --revision，版本号用 liubai read 读出",
+  "@bAgentRevisionRequired": {
+    "description": "liubai command error: liubai write needs the revision that liubai read reports."
+  },
+  "bAgentNoContent": "正文从标准输入或 --file 传入",
+  "@bAgentNoContent": {
+    "description": "liubai command error: the text for new, append or write is missing; it comes on standard input or from a file given with --file."
+  },
+  "bAgentTitleTaken": "已经有文稿叫「{title}」",
+  "@bAgentTitleTaken": {
+    "description": "liubai command error: an agent wants to rename a draft to a title another document already has, which would make [[title]] link to both.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "bAgentAlreadyUndone": "这条改动已经撤回过了",
+  "@bAgentAlreadyUndone": {
+    "description": "Error when the user undoes a change an agent made to their documents, but that change was already undone."
+  },
+  "bAgentUsage": "用法：{usage}",
+  "@bAgentUsage": {
+    "description": "liubai command error: the arguments an agent gave a command are not enough; usage is the usage line of that command.",
+    "placeholders": {
+      "usage": {
+        "type": "String"
+      }
+    }
+  },
+  "bAgentVersionMismatch": "留白已经更新，请重启留白后再试",
+  "@bAgentVersionMismatch": {
+    "description": "liubai command error: the liubai command is of another version than the running Liubai, which has to be restarted."
+  },
+  "bAgentUnavailable": "连不上留白，也没能打开它",
+  "@bAgentUnavailable": {
+    "description": "liubai command error: the command could not reach the running Liubai, and could not open Liubai either (or Liubai did not answer)."
+  },
+  "bAgentBlocked": "连接留白被 Agent 的沙箱拦下了，请在沙箱外运行这条命令",
+  "@bAgentBlocked": {
+    "description": "liubai command error: the sandbox of the agent that ran the command (such as Claude Code or Codex) kept it from connecting to Liubai; the agent should run the command again outside its sandbox."
+  },
+  "fAgentUndo": "撤回",
+  "@fAgentUndo": {
+    "description": "Button that undoes a change an agent (such as Claude Code or Codex) made to the user's documents with the liubai command."
+  },
+  "fAgentUndone": "已撤回",
+  "@fAgentUndone": {
+    "description": "Notice after the user undid a change an agent made to their documents, when every document is back as it was before the change."
+  },
+  "fAgentUnknown": "Agent",
+  "@fAgentUnknown": {
+    "description": "Name shown for the agent that changed the user's documents with the liubai command, when it is not known which agent it was."
+  },
+  "fAgentToastAppend": "{agent} 在这篇末尾追加了内容",
+  "@fAgentToastAppend": {
+    "description": "Notice in the editor, with an Undo button: an agent added text at the end of the document the user has open. agent is its name, such as Claude Code.",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentToastWrite": "{agent} 改写了这篇",
+  "@fAgentToastWrite": {
+    "description": "Notice in the editor, with an Undo button: an agent replaced the text of the document the user has open. agent is its name, such as Claude Code.",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentToastRename": "{agent} 改了这篇的标题",
+  "@fAgentToastRename": {
+    "description": "Notice in the editor, with an Undo button: an agent gave the document the user has open another title. agent is its name, such as Claude Code.",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentToastLinks": "{agent} 更新了这篇里的链接",
+  "@fAgentToastLinks": {
+    "description": "Notice in the editor, with an Undo button: an agent renamed another document, and the [[links]] to it in the document the user has open now use the new title. agent is its name, such as Claude Code.",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentToastTag": "{agent} 改了这篇的标签",
+  "@fAgentToastTag": {
+    "description": "Notice in the editor, with an Undo button: an agent added or removed tags of the document the user has open. agent is its name, such as Claude Code.",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentToastDelete": "{agent} 删除了「{title}」",
+  "@fAgentToastDelete": {
+    "description": "Notice in the editor, with an Undo button: an agent deleted the document the user had open, and another document is now open. agent is its name, such as Claude Code; title is the deleted document's.",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentUndoRecovery": "「{title}」之后又改过，改动前的版本放在「{copy}」",
+  "@fAgentUndoRecovery": {
+    "description": "Notice after undoing an agent's change: the document changed again after it, so it keeps its text, and the text from before the agent's change is in a new recovery copy. copy is the copy's title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "copy": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentUndoKept": "「{title}」之后又改过，留着没删",
+  "@fAgentUndoKept": {
+    "description": "Notice after undoing an agent's change: the agent created this document, but it changed afterwards, so the undo did not delete it.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentUndoMissing": "「{title}」已经找不到了，没法恢复",
+  "@fAgentUndoMissing": {
+    "description": "Notice after undoing an agent's change: the document, or the text it had before the change, can no longer be found (for example, it left the trash), so nothing was restored.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentUndoTitleChanged": "「{title}」的标题之后又改过，没有改回去",
+  "@fAgentUndoTitleChanged": {
+    "description": "Notice after undoing an agent's rename: the document's title changed again afterwards, so the undo left the title as it is now.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentUndoFileMissing": "「{title}」回到了侧栏，但文件已经不在原处",
+  "@fAgentUndoFileMissing": {
+    "description": "Notice after undoing an agent's deletion of an opened Markdown file: the document is listed in the sidebar again, but the file is no longer where it was on disk.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "bAgentMoveToApplications": "先把留白移到“应用程序”文件夹，再安装到 Agent",
+  "@bAgentMoveToApplications": {
+    "description": "Error in the Agent settings: macOS runs Liubai from a temporary copy (App Translocation), as it does an app opened where it was downloaded, so nothing was installed for agents; the user moves Liubai to the Applications folder first."
+  },
+  "fAgent": "Agent",
+  "@fAgent": {
+    "description": "Title of the settings tab where the user lets agents (such as Claude Code or Codex) use Liubai through the liubai command, and sees and undoes their changes."
+  },
+  "fAgentUseLiubai": "让 Agent 使用留白",
+  "@fAgentUseLiubai": {
+    "description": "Label in the Agent settings, beside the button that installs or removes the liubai command and the skills with which agents (such as Claude Code or Codex) use Liubai."
+  },
+  "fAgentInstall": "安装到 Agent",
+  "@fAgentInstall": {
+    "description": "Button in the Agent settings: installs the liubai command, and the skill of each agent found on this computer (Claude Code, Codex), and lets agents use Liubai."
+  },
+  "fAgentRemove": "移除",
+  "@fAgentRemove": {
+    "description": "Button in the Agent settings: removes the liubai command and the skills Liubai installed, so that agents no longer use Liubai. The log of their changes stays."
+  },
+  "fAgentInstalled": "已安装：{agents}",
+  "@fAgentInstalled": {
+    "description": "Status in the Agent settings: the agents Liubai installed its skill for. agents is their names, such as “Claude Code, Codex”.",
+    "placeholders": {
+      "agents": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentNoAgentFound": "已装好 liubai 命令，但没有找到 Claude Code 或 Codex",
+  "@fAgentNoAgentFound": {
+    "description": "Status in the Agent settings: the liubai command is installed, but neither Claude Code nor Codex is on this computer, so no agent got Liubai's skill."
+  },
+  "fAgentCommandTaken": "{path} 已被别的程序占用，skill 改用留白程序的完整路径",
+  "@fAgentCommandTaken": {
+    "description": "Note in the Agent settings: a file of another program is where the liubai command goes, so Liubai left it alone, and the agents' skills run Liubai's program by its full path. path is that file's path.",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentSocketFailed": "Agent 连接没能打开：{error}",
+  "@fAgentSocketFailed": {
+    "description": "Error in the Agent settings: Liubai could not open the local connection that the liubai command reaches it through, so agents cannot use it now. error is the system's reason, in English.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentLog": "Agent 改动记录（保留 30 天）",
+  "@fAgentLog": {
+    "description": "Title of the list, in the Agent settings, of the changes agents made to the user's documents with the liubai command. Each change stays in it for 30 days."
+  },
+  "fAgentLogEmpty": "还没有 Agent 改动过文稿",
+  "@fAgentLogEmpty": {
+    "description": "Shown in the Agent settings in place of the list of changes, when no agent has changed a document in the last 30 days."
+  },
+  "fAgentToday": "今天 {time}",
+  "@fAgentToday": {
+    "description": "When an agent made a change today, in the list of changes in the Agent settings. time is the time of day, such as 14:32.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentYesterday": "昨天 {time}",
+  "@fAgentYesterday": {
+    "description": "When an agent made a change yesterday, in the list of changes in the Agent settings. time is the time of day, such as 09:05.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentCreated": "新建「{title}」",
+  "@fAgentCreated": {
+    "description": "A change in the list of changes in the Agent settings: an agent created this document. title is its title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentAppended": "追加到「{title}」",
+  "@fAgentAppended": {
+    "description": "A change in the list of changes in the Agent settings: an agent added text at the end of this document. title is its title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentAppendedTimes": "追加到「{title}」（{count} 次）",
+  "@fAgentAppendedTimes": {
+    "description": "A change in the list of changes in the Agent settings: an agent added text at the end of this document several times in a row, which the list shows as one change. title is its title; count is how many times, 2 or more.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fAgentRewrote": "改写「{title}」",
+  "@fAgentRewrote": {
+    "description": "A change in the list of changes in the Agent settings: an agent replaced the text of this document. title is its title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentRetitled": "改标题「{old}」→「{new}」",
+  "@fAgentRetitled": {
+    "description": "A change in the list of changes in the Agent settings: an agent gave a document another title. old is the title before, new the title after.",
+    "placeholders": {
+      "old": {
+        "type": "String"
+      },
+      "new": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentRetitledLinks": "改标题「{old}」→「{new}」，并更新 {count} 篇里的链接",
+  "@fAgentRetitledLinks": {
+    "description": "A change in the list of changes in the Agent settings: an agent gave a document another title, and the [[links]] to it in count other documents now use the new title. old is the title before, new the title after.",
+    "placeholders": {
+      "old": {
+        "type": "String"
+      },
+      "new": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fAgentTagged": "改标签「{title}」",
+  "@fAgentTagged": {
+    "description": "A change in the list of changes in the Agent settings: an agent added or removed tags of this document. title is its title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "fAgentDeleted": "删除「{title}」",
+  "@fAgentDeleted": {
+    "description": "A change in the list of changes in the Agent settings: an agent moved this document to the trash. title is its title.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

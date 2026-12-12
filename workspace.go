@@ -108,6 +108,7 @@ type index struct {
 	Current          string           `json:"current"`
 	Appearance       Appearance       `json:"appearance"`
 	Folders          []string         `json:"folders,omitempty"`
+	Agent            bool             `json:"agent,omitempty"`
 }
 type Edit struct {
 	RecoverySequence uint64   `json:"recoverySequence,omitempty"`
@@ -130,6 +131,9 @@ type Workspace struct {
 	localePreference string
 	quarantineDir    string
 	folders          []string
+	agentLog         []agentChange    // what agents changed, oldest first
+	now              func() time.Time // the clock of the agent log; time.Now when nil
+	agentEnabled     bool             // the user lets agents use Liubai through the liubai command
 }
 
 func uid() string {
@@ -289,6 +293,7 @@ func openWorkspace(root string) (*Workspace, error) {
 			if x.Capture != nil {
 				w.capture = *x.Capture
 			}
+			w.agentEnabled = x.Agent
 			if validTheme(x.Appearance.Theme) {
 				x.Appearance.Layout = normalizeLayout(x.Appearance.Layout)
 				normalizeAppearance(&x.Appearance)
@@ -331,9 +336,11 @@ func openWorkspace(root string) (*Workspace, error) {
 	}
 	// Cleanup is best effort: it must never keep the app from starting.
 	_ = w.purgeTrash()
+	_ = purgeAgentChanges(root, time.Now())
+	w.agentLog = loadAgentChanges(root)
 	for id, d := range w.docs {
 		if id != w.current && disposable(d) {
-			_ = w.trash(d)
+			_, _ = w.trash(d)
 		}
 	}
 	if err := errors.Join(w.flushPositions(), w.saveIndex()); err != nil {
@@ -394,14 +401,18 @@ func (w *Workspace) purgeTrash() error {
 	}
 	return nil
 }
-func (w *Workspace) trash(d *Document) error {
+
+// trash moves d with its pictures to a folder of its own under trash/ and
+// returns the folder's name.
+func (w *Workspace) trash(d *Document) (string, error) {
 	dir := filepath.Join(w.root, "trash")
 	if err := os.MkdirAll(dir, 0700); err != nil {
-		return err
+		return "", err
 	}
-	target := filepath.Join(dir, time.Now().Format("20060102-150405")+"-"+d.ID)
+	folder := time.Now().Format("20060102-150405") + "-" + d.ID
+	target := filepath.Join(dir, folder)
 	if err := os.Mkdir(target, 0700); err != nil {
-		return err
+		return "", err
 	}
 	assets := filepath.Join(w.root, "assets", d.ID)
 	movedAssets := false
@@ -409,19 +420,54 @@ func (w *Workspace) trash(d *Document) error {
 		movedAssets = true
 	} else if !errors.Is(err, os.ErrNotExist) {
 		_ = os.Remove(target)
-		return err
+		return "", err
 	}
 	if err := renameFile(filepath.Join(w.root, "drafts", d.ID+".json"), filepath.Join(target, "draft.json")); err != nil {
 		if movedAssets {
 			err = errors.Join(err, renameFile(filepath.Join(target, "assets"), assets))
 		}
 		_ = os.Remove(target)
-		return err
+		return "", err
 	}
 	delete(w.docs, d.ID)
 	delete(w.positions, d.ID)
 	w.positionsDirty = true
-	return nil
+	return folder, nil
+}
+
+// untrash moves the draft and the pictures of document id back from
+// trash/<folder>, where trash put them, and removes the folder: it is named
+// to the second, so the document could not go to the trash again within that
+// second while the folder is there. The pictures go first, and go back when
+// the draft cannot follow, so when moved is false the folder holds both as it
+// did; should the pictures not go back either, the error says so too, and
+// they are where the next untrash would put them. When moved is true, the
+// draft and the pictures are back, and an error only says the emptied folder
+// could not be removed.
+func (w *Workspace) untrash(folder, id string) (moved bool, err error) {
+	dir := filepath.Join(w.root, "trash", folder)
+	pictures, assets := filepath.Join(dir, "assets"), filepath.Join(w.root, "assets", id)
+	// Looked for first, unlike in trash: without the assets folder, the move
+	// would fail as if there were no pictures.
+	_, err = os.Lstat(pictures)
+	hasPictures := err == nil
+	if hasPictures {
+		if err = os.MkdirAll(filepath.Dir(assets), 0700); err == nil {
+			err = renameFile(pictures, assets)
+		}
+	} else if errors.Is(err, os.ErrNotExist) {
+		err = nil
+	}
+	if err != nil {
+		return false, err
+	}
+	if err = renameFile(filepath.Join(dir, "draft.json"), filepath.Join(w.root, "drafts", id+".json")); err != nil {
+		if hasPictures {
+			err = errors.Join(err, renameFile(assets, pictures))
+		}
+		return false, err
+	}
+	return true, os.Remove(dir)
 }
 
 // discard removes a document that was never shown, with its pictures; unlike
@@ -433,7 +479,7 @@ func (w *Workspace) discard(d *Document) {
 }
 func (w *Workspace) activate(d *Document) (WorkspaceState, error) {
 	if current := w.docs[w.current]; current != nil && current.ID != d.ID && disposable(current) {
-		_ = w.trash(current) // best effort: an empty draft that cannot move stays listed
+		_, _ = w.trash(current) // best effort: an empty draft that cannot move stays listed
 	}
 	return w.selectDocument(d)
 }
@@ -479,6 +525,7 @@ func (w *Workspace) restoreIndex(b []byte) {
 		LocalePreference json.RawMessage            `json:"localePreference"`
 		Appearance       map[string]json.RawMessage `json:"appearance"`
 		Folders          json.RawMessage            `json:"folders"`
+		Agent            json.RawMessage            `json:"agent"`
 	}
 	_ = json.Unmarshal(b, &x)
 	_ = json.Unmarshal(x.Current, &w.current)
@@ -486,6 +533,7 @@ func (w *Workspace) restoreIndex(b []byte) {
 	if json.Unmarshal(x.Folders, &folders) == nil {
 		w.folders = normalizeFolderList(folders)
 	}
+	_ = json.Unmarshal(x.Agent, &w.agentEnabled)
 	var locale string
 	if json.Unmarshal(x.LocalePreference, &locale) == nil && knownLocale(locale) {
 		w.localePreference = locale
@@ -536,7 +584,7 @@ func safeID(s string) bool {
 	return err == nil
 }
 func (w *Workspace) saveIndex() error {
-	b, err := json.Marshal(index{Version: 1, Current: w.current, LocalePreference: w.localePreference, Appearance: w.appearance, Capture: &w.capture, Folders: w.folders})
+	b, err := json.Marshal(index{Version: 1, Current: w.current, LocalePreference: w.localePreference, Appearance: w.appearance, Capture: &w.capture, Folders: w.folders, Agent: w.agentEnabled})
 	if err != nil {
 		return err
 	}
@@ -728,25 +776,38 @@ func (w *Workspace) Delete(id string) (WorkspaceState, error) {
 	if d == nil {
 		return WorkspaceState{}, messageError("bDocumentMissing", nil)
 	}
+	folder, err := w.deleteLocked(d)
+	if folder == "" {
+		return WorkspaceState{}, err
+	}
+	return w.snapshot(), err
+}
+
+// deleteLocked moves d to the trash and returns the name of its folder there.
+// An empty draft stands in for the last document, and the latest other one
+// becomes current in place of d. An error that comes with a folder means d is
+// in the trash, but the positions or the index could not be saved. The caller
+// holds w.mu.
+func (w *Workspace) deleteLocked(d *Document) (string, error) {
 	var replacement *Document
 	if len(w.docs) == 1 {
 		var err error
 		if replacement, err = w.newLocked(""); err != nil {
-			return WorkspaceState{}, err
+			return "", err
 		}
 	}
-	if err := w.trash(d); err != nil {
+	folder, err := w.trash(d)
+	if err != nil {
 		if replacement != nil {
 			w.discard(replacement)
 		}
-		return WorkspaceState{}, err
+		return "", err
 	}
-	if w.current == id {
+	if w.current == d.ID {
 		w.current = w.latest().ID
 		w.check(w.docs[w.current], true)
 	}
-	err := errors.Join(w.flushPositions(), w.saveIndex())
-	return w.snapshot(), err
+	return folder, errors.Join(w.flushPositions(), w.saveIndex())
 }
 func (w *Workspace) Activate(id string) (WorkspaceState, error) {
 	w.mu.Lock()
@@ -1135,23 +1196,9 @@ func (w *Workspace) Reload(id string) (WorkspaceState, error) {
 		return WorkspaceState{}, err
 	}
 	if digest([]byte(d.Content)) != d.DiskContentHash {
-		backup := *d
-		backup.ID = uid()
-		backup.Path = ""
-		backup.Title = d.Title + locales.BRecoverySuffix()
-		backup.GeneratedTitleSuffix = "recovery"
-		backup.DiskHash, backup.DiskContentHash = "", ""
-		backup.recordDiskInfo(nil)
-		backup.Conflict = false
-		backup.setStatus("draftSaved")
-		backup.Updated = time.Now().UnixMilli()
-		if err = w.copyAssets(d, &backup); err != nil {
+		if _, err = w.recoveryCopy(d, d.Title, d.Content); err != nil {
 			return WorkspaceState{}, err
 		}
-		if err = w.persist(&backup); err != nil {
-			return WorkspaceState{}, err
-		}
-		w.docs[backup.ID] = &backup
 	}
 	d.Content = content
 	d.ImageAliases = nil
@@ -1168,6 +1215,39 @@ func (w *Workspace) Reload(id string) (WorkspaceState, error) {
 		return WorkspaceState{}, err
 	}
 	return w.snapshot(), nil
+}
+
+// recoveryCopy keeps content, a text of d, in a new draft titled title with
+// the recovery suffix, which the sidebar lists. The pictures the text shows
+// are copied from where d has them, so that the copy keeps them whatever
+// becomes of d. When d is gone (nil), the copy has the text alone.
+func (w *Workspace) recoveryCopy(d *Document, title, content string) (*Document, error) {
+	var backup Document
+	if d != nil {
+		backup = *d
+	}
+	backup.ID = uid()
+	backup.Path = ""
+	backup.Title = title + locales.BRecoverySuffix()
+	backup.GeneratedTitleSuffix = "recovery"
+	backup.Content = content
+	backup.DiskHash, backup.DiskContentHash = "", ""
+	backup.recordDiskInfo(nil)
+	backup.Conflict = false
+	backup.setStatus("draftSaved")
+	backup.Updated = time.Now().UnixMilli()
+	if d != nil {
+		source := *d
+		source.Content = content
+		if err := w.copyAssets(&source, &backup); err != nil {
+			return nil, err
+		}
+	}
+	if err := w.persist(&backup); err != nil {
+		return nil, err
+	}
+	w.docs[backup.ID] = &backup
+	return &backup, nil
 }
 func (w *Workspace) Overwrite(id string) (WorkspaceState, error) {
 	w.mu.Lock()

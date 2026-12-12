@@ -4,13 +4,13 @@ import (
 	"math"
 	"testing"
 
-	"github.com/egoist/mygo/ui"
+	s "github.com/egoist/mygo/style"
 )
 
 // colourDistance is the OKLab distance x100 that scripts/check-themes.mjs
 // uses for the page's roles: 2 is about the smallest step seen side by side.
-func colourDistance(a, b ui.Color) float64 {
-	lab := func(c ui.Color) [3]float64 {
+func colourDistance(a, b s.Color) float64 {
+	lab := func(c s.Color) [3]float64 {
 		linear := func(v uint8) float64 {
 			x := float64(v) / 255
 			if x <= 0.04045 {
@@ -42,7 +42,7 @@ func TestNativeThemesShowHoverAndPress(t *testing.T) {
 		nt := nativeThemes[theme.ID]
 		for _, pair := range []struct {
 			name string
-			a, b ui.Color
+			a, b s.Color
 		}{
 			{"hover on Surface", nt.SurfaceHover, nt.Surface},
 			{"hover on Background", nt.SurfaceHover, nt.Background},

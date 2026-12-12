@@ -46,6 +46,11 @@ type Desktop struct {
 	allowClose   atomic.Bool
 	pending      atomic.Bool
 	pageReady    atomic.Bool
+	agentMu      sync.Mutex   // guards agent and agentErr
+	agent        *agentServer // the socket the liubai command reaches Liubai through, while it is open
+	agentErr     error        // why the socket could not open, for the settings page
+	agentHome    string       // the home folder the liubai command and the skills go in, for tests; the user's when empty
+	agentExe     string       // the program the liubai command runs, for tests; this one when empty
 }
 
 // openPath opens a file from Finder, a drop or a second launch. Once the page
@@ -93,6 +98,7 @@ func (d *Desktop) openFailure(path string, err error) {
 
 func (d *Desktop) State() WorkspaceState {
 	d.pageReady.Store(true)
+	d.startAgent()
 	defer d.syncNative("")
 	return valueIn(d.w.State(), i18n.Locale()).(WorkspaceState)
 }
@@ -656,6 +662,11 @@ func menuTemplateFor(goos string, msgs locales.Messages, action func(string) fun
 }
 
 func main() {
+	// The liubai command, before anything that may start the interface: the
+	// flags' help below asks the interface for its language.
+	if len(os.Args) > 1 && os.Args[1] == "--cli" {
+		os.Exit(runCLI(os.Args[2:], defaultCLIEnv()))
+	}
 	webAddr := flag.String("web", "", locales.BWebHelp())
 	dataDir := flag.String("data-dir", "", locales.BDataDirHelp())
 	flag.Parse()
@@ -724,6 +735,13 @@ func main() {
 		}
 		return
 	}
+	// The liubai command and the skills follow Liubai when it moved or was
+	// updated. The -web server leaves them to the app.
+	if w.AgentEnabled() {
+		if err := d.agentInstaller().Refresh(); err != nil {
+			log.Print(err)
+		}
+	}
 	// Check every 4 hours instead of the default day, so a new release shows up the same day.
 	mygo.Use(updater.New(updater.Options{Interval: 4 * time.Hour}))
 	if runtime.GOOS != "darwin" {
@@ -743,6 +761,7 @@ func main() {
 			log.Print(err)
 		}
 	})
+	mygo.App.OnQuit(d.stopAgent)
 	mygo.App.WhenReady(func() {
 		w.mu.Lock()
 		appearance := w.appearance
@@ -1143,6 +1162,18 @@ func serveWeb(addr string, web fs.FS, d *Desktop) error {
 			}
 			if e == nil {
 				value, e = d.Rename(id, title)
+			}
+		case "AgentApply":
+			var request AgentApplyRequest
+			e = arg(0, &request)
+			if e == nil {
+				value = d.agentApplyIn(request, req.Locale)
+			}
+		case "UndoAgentChange":
+			var id string
+			e = arg(0, &id)
+			if e == nil {
+				value = d.undoAgentChangeIn(id, req.Locale)
 			}
 		case "ReadImage":
 			var id, dest string

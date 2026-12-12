@@ -152,6 +152,13 @@ func summaryOf(d *Document) Summary {
 	return s
 }
 
+// validTagName reports whether tag, once trimmed, can be a tag: valid UTF-8, at
+// most 80 characters and no control characters. The tags in documents and the
+// tag a filter asks for follow the same rule.
+func validTagName(tag string) bool {
+	return utf8.ValidString(tag) && utf8.RuneCountInString(tag) <= 80 && !strings.ContainsFunc(tag, unicode.IsControl)
+}
+
 func normalizeTags(tags []string) ([]string, error) {
 	result := []string{}
 	seen := map[string]bool{}
@@ -160,7 +167,7 @@ func normalizeTags(tags []string) ([]string, error) {
 		if tag == "" {
 			continue
 		}
-		if !utf8.ValidString(tag) || utf8.RuneCountInString(tag) > 80 || strings.ContainsFunc(tag, unicode.IsControl) {
+		if !validTagName(tag) {
 			return nil, messageError("bCaptureInvalidTags", nil)
 		}
 		if !seen[tag] {
@@ -205,6 +212,104 @@ func captureIndent(line string) string {
 	return line[:len(line)-len(strings.TrimLeft(line, " "))]
 }
 
+// tagsProperty is the tags property of a document's front matter, as
+// captureTags and removeTags rewrite it. Without one, it is where captureTags
+// puts one: at the start of the properties.
+type tagsProperty struct {
+	found    bool
+	tags     []string       // the tags it holds, as written
+	from, to int            // the bytes of its lines
+	indent   string         // how its key, or else the first key, is indented
+	comment  string         // the comment that ends its key's line
+	after    string         // the comments of its other lines, each on a line of its own
+	values   map[string]any // every property of the front matter
+}
+
+// findTagsProperty reads the front matter of content, which ends at end. YAML
+// it cannot rewrite safely is refused with bCaptureTagsMetadata.
+func findTagsProperty(content string, end int) (tagsProperty, error) {
+	lines := capturePropertyLines(content, end)
+	raw := strings.Join(lines[1:len(lines)-1], "")
+	var node yaml.Node
+	if yaml.Unmarshal([]byte(raw), &node) != nil {
+		return tagsProperty{}, messageError("bCaptureTagsMetadata", nil)
+	}
+	p := tagsProperty{from: len(lines[0]), to: len(lines[0])}
+	mapping := &yaml.Node{Kind: yaml.MappingNode}
+	if len(node.Content) > 0 {
+		mapping = node.Content[0]
+		if mapping.Kind != yaml.MappingNode || mapping.Style&yaml.FlowStyle != 0 || node.Decode(&p.values) != nil {
+			return tagsProperty{}, messageError("bCaptureTagsMetadata", nil)
+		}
+	}
+	// Indent like the key's line: an explicit key ("? a") does not start it.
+	if len(mapping.Content) > 0 {
+		p.indent = captureIndent(lines[mapping.Content[0].Line])
+	}
+	comments := map[string]bool{}
+	captureComments(&node, comments)
+	for i := 0; i < len(mapping.Content); i += 2 {
+		key, value := mapping.Content[i], mapping.Content[i+1]
+		if key.Value != "tags" {
+			continue
+		}
+		tags, err := captureTagValues(value)
+		if err != nil {
+			return tagsProperty{}, err
+		}
+		anchored := key.Anchor != "" || value.Anchor != ""
+		for _, tag := range value.Content {
+			anchored = anchored || tag.Anchor != ""
+		}
+		if anchored {
+			return tagsProperty{}, messageError("bCaptureTagsMetadata", nil)
+		}
+		p.found, p.tags = true, tags
+		// Node line numbers are relative to the YAML body.
+		p.from = len(strings.Join(lines[:key.Line], ""))
+		p.indent = captureIndent(lines[key.Line])
+		// Scalars may span multiple physical lines.
+		var last int
+		if i+2 < len(mapping.Content) {
+			last = mapping.Content[i+2].Line - 1
+		} else {
+			last = len(strings.Split(strings.TrimSuffix(raw, "\n"), "\n"))
+		}
+		for last > value.Line {
+			line := strings.TrimSpace(lines[last])
+			if line != "" && captureComment(line, comments) != line {
+				break
+			}
+			last--
+		}
+		p.to = len(strings.Join(lines[:last+1], ""))
+		// Comments on these lines are kept: the key line's after the new
+		// value, the others on lines of their own below it.
+		p.comment = captureComment(lines[key.Line], comments)
+		for _, line := range lines[key.Line+1 : last+1] {
+			if comment := captureComment(line, comments); comment != "" {
+				p.after += p.indent + comment + "\n"
+			}
+		}
+		break
+	}
+	return p, nil
+}
+
+// line is the tags property holding tags, written where p is, with p's comments.
+func (p tagsProperty) line(tags []string) string {
+	// json.Marshal would write & < > as \u escapes into the user's Markdown.
+	var encoded strings.Builder
+	encoder := json.NewEncoder(&encoded)
+	encoder.SetEscapeHTML(false)
+	_ = encoder.Encode(tags)
+	line := p.indent + "tags: " + strings.TrimSuffix(encoded.String(), "\n")
+	if p.comment != "" {
+		line += " " + p.comment
+	}
+	return line + "\n" + p.after
+}
+
 // Only the tags field is rewritten; other properties, comments and body stay verbatim.
 func captureTags(content string, input []string) (string, []TextChange, error) {
 	return rewriteDocumentTags(content, input, false)
@@ -215,94 +320,28 @@ func rewriteDocumentTags(content string, input []string, replace bool) (string, 
 	if err != nil || (!replace && len(tags) == 0) {
 		return content, nil, err
 	}
-	from, to := 0, 0
-	insertPrefix, insertSuffix, trailing, after := "---\n", "\n---\n\n", "", ""
-	var values map[string]any
+	var p tagsProperty
+	var insert string
 	if end := frontMatterEnd(content); end > 0 {
-		lines := capturePropertyLines(content, end)
-		raw := strings.Join(lines[1:len(lines)-1], "")
-		var node yaml.Node
-		if yaml.Unmarshal([]byte(raw), &node) != nil {
-			return content, nil, messageError("bCaptureTagsMetadata", nil)
+		if p, err = findTagsProperty(content, end); err != nil {
+			return content, nil, err
 		}
-		mapping := &yaml.Node{Kind: yaml.MappingNode}
-		if len(node.Content) > 0 {
-			mapping = node.Content[0]
-			if mapping.Kind != yaml.MappingNode || mapping.Style&yaml.FlowStyle != 0 || node.Decode(&values) != nil {
-				return content, nil, messageError("bCaptureTagsMetadata", nil)
-			}
-		}
-		from = len(lines[0])
-		to = from
-		insertPrefix, insertSuffix = "", "\n"
-		// Indent like the key's line: an explicit key ("? a") does not start it.
-		if len(mapping.Content) > 0 {
-			insertPrefix = captureIndent(lines[mapping.Content[0].Line])
-		}
-		comments := map[string]bool{}
-		captureComments(&node, comments)
-		foundTags := false
-		rem := raw
-		for i := 0; i < len(mapping.Content); i += 2 {
-			key, value := mapping.Content[i], mapping.Content[i+1]
-			if key.Value != "tags" {
-				continue
-			}
-			foundTags = true
-			existing, err := captureTagValues(value)
-			if err != nil {
+		if p.found && !replace {
+			if tags, err = normalizeTags(append(p.tags, tags...)); err != nil {
 				return content, nil, err
 			}
-			anchored := key.Anchor != "" || value.Anchor != ""
-			for _, tag := range value.Content {
-				anchored = anchored || tag.Anchor != ""
-			}
-			if anchored {
-				return content, nil, messageError("bCaptureTagsMetadata", nil)
-			}
-			if !replace {
-				tags, err = normalizeTags(append(existing, tags...))
-				if err != nil {
-					return content, nil, err
-				}
-			}
-			// Node line numbers are relative to the YAML body.
-			from = len(strings.Join(lines[:key.Line], ""))
-			insertPrefix = captureIndent(lines[key.Line])
-			// Scalars may span multiple physical lines.
-			var last int
-			if i+2 < len(mapping.Content) {
-				last = mapping.Content[i+2].Line - 1
-			} else {
-				last = len(strings.Split(strings.TrimSuffix(raw, "\n"), "\n"))
-			}
-			for last > value.Line {
-				line := strings.TrimSpace(lines[last])
-				if line != "" && captureComment(line, comments) != line {
-					break
-				}
-				last--
-			}
-			to = len(strings.Join(lines[:last+1], ""))
-			rem = strings.Join(lines[1:key.Line], "") + strings.Join(lines[last+1:len(lines)-1], "")
-			// Comments on the replaced lines are kept: the key line's after the
-			// new value, the others on lines of their own below it.
-			trailing = captureComment(lines[key.Line], comments)
-			if trailing != "" {
-				trailing = " " + trailing
-			}
-			for _, line := range lines[key.Line+1 : last+1] {
-				if comment := captureComment(line, comments); comment != "" {
-					after += insertPrefix + comment + "\n"
-				}
-			}
-			break
 		}
 		if len(tags) == 0 {
-			if !foundTags {
+			if !p.found {
 				return content, nil, nil
 			}
-			if len(mapping.Content) == 2 && trailing == "" && after == "" && strings.TrimSpace(rem) == "" {
+			comments := p.after
+			if p.comment != "" {
+				comments = p.indent + p.comment + "\n" + comments
+			}
+			lines := capturePropertyLines(content, end)
+			rem := content[len(lines[0]):p.from] + content[p.to:end-len(lines[len(lines)-1])]
+			if len(p.values) == 1 && comments == "" && strings.TrimSpace(rem) == "" {
 				cut := end
 				if strings.HasPrefix(content[end:], "\r\n") {
 					cut += 2
@@ -313,61 +352,54 @@ func rewriteDocumentTags(content string, input []string, replace bool) (string, 
 				change := TextChange{0, len(utf16.Encode([]rune(content[:cut]))), ""}
 				return result, []TextChange{change}, nil
 			}
-			insert := ""
-			if trailing != "" {
-				insert += insertPrefix + strings.TrimSpace(trailing) + "\n"
-			}
-			insert += after
-			result := content[:from] + insert + content[to:]
-			if !captureKeepsProperties(values, result, nil) {
+			result := content[:p.from] + comments + content[p.to:]
+			if !captureKeepsProperties(p.values, result, nil) {
 				return content, nil, messageError("bCaptureTagsMetadata", nil)
 			}
-			change := TextChange{len(utf16.Encode([]rune(content[:from]))), len(utf16.Encode([]rune(content[:to]))), insert}
+			change := TextChange{len(utf16.Encode([]rune(content[:p.from]))), len(utf16.Encode([]rune(content[:p.to]))), comments}
 			return result, []TextChange{change}, nil
 		}
+		insert = p.line(tags)
 	} else if strings.HasPrefix(content, "---\n") || strings.HasPrefix(content, "---\r\n") {
 		return content, nil, messageError("bCaptureTagsMetadata", nil)
 	} else if len(tags) == 0 {
 		return content, nil, nil
+	} else {
+		insert = "---\n" + p.line(tags) + "---\n\n"
 	}
-	// json.Marshal would write & < > as \u escapes into the user's Markdown.
-	var encoded strings.Builder
-	encoder := json.NewEncoder(&encoded)
-	encoder.SetEscapeHTML(false)
-	_ = encoder.Encode(tags)
-	insert := insertPrefix + "tags: " + strings.TrimSuffix(encoded.String(), "\n") + trailing + insertSuffix + after
-	result := content[:from] + insert + content[to:]
-	if from > 0 && !captureKeepsProperties(values, result, tags) {
+	result := content[:p.from] + insert + content[p.to:]
+	if p.from > 0 && !captureKeepsProperties(p.values, result, tags) {
 		return content, nil, messageError("bCaptureTagsMetadata", nil)
 	}
-	change := TextChange{len(utf16.Encode([]rune(content[:from]))), len(utf16.Encode([]rune(content[:to]))), insert}
+	change := TextChange{len(utf16.Encode([]rune(content[:p.from]))), len(utf16.Encode([]rune(content[:p.to]))), insert}
 	return result, []TextChange{change}, nil
 }
 
 // captureKeepsProperties reports whether content's front matter decodes to
-// before with only its tags replaced (or removed when tags is nil), so that a
-// YAML shape this rewrite does not foresee is refused rather than given another meaning.
+// before with only its tags replaced, or removed when there are none left,
+// so that a YAML shape this rewrite does not foresee is refused rather than
+// given another meaning.
 func captureKeepsProperties(before map[string]any, content string, tags []string) bool {
 	want := map[string]any{}
 	for key, value := range before {
 		want[key] = value
 	}
-	if tags == nil {
-		delete(want, "tags")
-	} else {
+	delete(want, "tags")
+	if len(tags) > 0 {
 		list := make([]any, len(tags))
 		for i, tag := range tags {
 			list[i] = tag
 		}
 		want["tags"] = list
 	}
-	end := frontMatterEnd(content)
-	if end == 0 {
-		return false
-	}
-	lines := capturePropertyLines(content, end)
 	got := map[string]any{}
-	return yaml.Unmarshal([]byte(strings.Join(lines[1:len(lines)-1], "")), &got) == nil && reflect.DeepEqual(got, want)
+	if end := frontMatterEnd(content); end > 0 {
+		lines := capturePropertyLines(content, end)
+		if yaml.Unmarshal([]byte(strings.Join(lines[1:len(lines)-1], "")), &got) != nil {
+			return false
+		}
+	}
+	return reflect.DeepEqual(got, want)
 }
 
 func (w *Workspace) CaptureWithTags(text string, tags []string) (Summary, error) {
@@ -387,6 +419,12 @@ func (w *Workspace) CaptureWithTags(text string, tags []string) (Summary, error)
 func (w *Workspace) AppendCapture(req CaptureRequest) (CaptureAppendResult, error) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
+	return w.appendLocked(req)
+}
+
+// appendLocked appends a quick note to the document it names. The caller
+// holds w.mu.
+func (w *Workspace) appendLocked(req CaptureRequest) (CaptureAppendResult, error) {
 	d := w.docs[req.TargetID]
 	if d == nil {
 		return CaptureAppendResult{}, messageError("bDocumentMissing", nil)

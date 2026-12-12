@@ -5,6 +5,7 @@ import (
 
 	"liubai/locales"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,241 +30,276 @@ var themeTextKeys = map[string][3]string{
 	"catlight": {"fCatlight", "fCatlightCaption", "fStudioCatlightTag"}, "gruvlite": {"fGruvlite", "fGruvliteCaption", "fStudioGruvliteTag"},
 }
 
-func (s *settingsWindow) themeOptions(dark bool) []settingsOption[string] {
+func (sw *settingsWindow) themeOptions(locale string, dark bool) []settingsOption[string] {
 	var options []settingsOption[string]
 	for _, theme := range themes {
 		if theme.Dark == dark {
-			options = append(options, settingsOption[string]{theme.ID, s.text(themeTextKeys[theme.ID][0])})
+			options = append(options, settingsOption[string]{theme.ID, sw.textIn(locale, themeTextKeys[theme.ID][0])})
 		}
 	}
 	return options
 }
 
-func (s *settingsWindow) appearanceView(c *ui.Context, m locales.Messages, p Appearance, current string) {
-	width, _ := c.Size()
-	scale := c.Preferences().TextScale
-	choice, activated := current, false
-	ui.RadioGroup(c, func() {
-		s.themeCards(c, "hours", m.FHours(), m.FOnePageInTheChangingLightOfADay(), &choice, &activated)
-		s.themeCards(c, "seasons", m.FSeasons(), m.FTheColoursOfTheYear(), &choice, &activated)
-		s.themeCards(c, "studio", m.FStudio(), m.FThemesForCodingAndNotes(), &choice, &activated)
-	}).Label(m.FTheme()).FillWidth().Gap(20)
-	if activated {
-		p.Auto, current = "off", choice
-		s.saveAppearance(AppearanceChange{Theme: &choice, Auto: &p.Auto})
-	}
-	ui.Divider(c).FillWidth()
-	ui.Column(c).FillWidth().Gap(10).Children(func() {
-		row := ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(16)
-		if width < 700*scale {
-			row.Column().AlignItems(ui.Stretch)
-		}
-		row.Children(func() {
-			ui.Text(c, m.FSwitchAutomatically()).Grow(1)
+func (sw *settingsWindow) appearanceView(locale string, m locales.Messages, currentThemeID *ui.Memo[string]) {
+	c := ui.Current()
+	size := c.Size()
+
+	ui.RadioGroup(func() {
+		sw.themeCards(locale, "hours", m.FHours(), m.FOnePageInTheChangingLightOfADay(), currentThemeID)
+		sw.themeCards(locale, "seasons", m.FSeasons(), m.FTheColoursOfTheYear(), currentThemeID)
+		sw.themeCards(locale, "studio", m.FStudio(), m.FThemesForCodingAndNotes(), currentThemeID)
+	}).Label(m.FTheme()).Style(s.Width(s.Fill), s.Gap(20))
+
+	ui.Divider().Style(s.Width(s.Fill))
+
+	ui.Column().Style(s.Width(s.Fill), s.Gap(10)).Children(func() {
+		ui.Box().Style(s.Width(s.Fill), s.Gap(16), s.Dynamic(func() s.Attr {
+			if size.Get().Width < 700*c.Preferences().TextScale {
+				return s.Of(s.Direction(s.Vertical), s.Align(s.Stretch))
+			}
+			return s.Of(s.Direction(s.Horizontal), s.Align(s.Center))
+		})).Children(func() {
+			ui.Text(m.FSwitchAutomatically()).Style(s.Grow(1))
 			options := []settingsOption[string]{
 				{"off", m.FOff()}, {"system", m.FFollowSystem()},
 				{"hours", m.FFollowTheHours()}, {"seasons", m.FFollowTheSeasons()},
 			}
-			selected := 0
-			for i, option := range options {
-				if option.value == p.Auto {
-					selected = i
-				}
-			}
-			t := c.Theme()
-			segments := ui.SegmentedBase(c, &selected, len(options))
-			track := segments.Track.Label(m.FSwitchAutomatically()).Padding(3).Gap(2).
-				Radius(8).Background(nativeThemes[current].muted).Border(1, t.Border)
-			if width < 700*scale {
-				track.FillWidth()
-			}
-			twoRows := width < 560*scale
-			if twoRows {
-				track.Wrap()
-			}
-			track.Children(func() {
-				for i, option := range options {
-					b := segments.Segment(i).Label(option.label).Padding(7, 10).Radius(5)
-					if twoRows {
-						b.Width((width - 48 - 6 - 2) / 2)
+			segments := ui.SegmentedBase(sw.autoIdx)
+			segments.Group.Label(m.FSwitchAutomatically()).OnChange(func() {
+				auto := options[sw.autoIdx.Peek()].value
+				cur := currentThemeID.Peek()
+				sw.saveAppearance(AppearanceChange{Auto: &auto, Theme: &cur})
+			}).Style(
+				s.Padding(3), s.Gap(2), s.Radius(8), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
+				s.Background(func() s.Color { return nativeThemes[currentThemeID.Get()].muted }),
+				s.Dynamic(func() s.Attr {
+					w, scale := size.Get().Width, c.Preferences().TextScale
+					switch {
+					case w < 560*scale:
+						return s.Of(s.Width(s.Fill), s.Wrap(true))
+					case w < 700*scale:
+						return s.Width(s.Fill)
+					default:
+						return s.Attr{}
 					}
-					if i == selected {
+				}),
+			).Children(func() {
+				for _, option := range options {
+					segments.Segment().Label(option.label).Style(
+						s.Padding(7, 10), s.Radius(5), s.TextColor(s.Palette.TextMuted),
 						// The ring shows the choice where the theme gives the
 						// segment and the track one colour, as on the page.
-						b.Background(t.Background).InsetShadow(0, 0, 0, 1, t.Accent)
-					} else {
-						b.TextColor(t.TextMuted)
-					}
-					b.Children(func() { ui.Text(c, option.label).SingleLine() })
+						s.Checked(
+							s.Background(s.Palette.Background),
+							s.TextColor(s.Palette.Text),
+							s.Shadow(s.BoxShadow{Spread: 1, Color: s.Palette.Accent, Inset: true}),
+						),
+						s.Dynamic(func() s.Attr {
+							if w := size.Get().Width; w < 560*c.Preferences().TextScale {
+								return s.Width((w - 48 - 6 - 2) / 2)
+							}
+							return s.Attr{}
+						}),
+					).Children(func() { ui.Text(option.label).Style(s.SingleLine(true)) })
 				}
 			})
-			if segments.Track.Changed() {
-				p.Auto = options[selected].value
-				s.saveAppearance(AppearanceChange{Auto: &p.Auto, Theme: &current})
-			}
 		})
-		ui.Text(c, s.text(map[string]string{
-			"off": "fAlwaysUseTheSelectedTheme", "system": "fChooseAThemeForLightAndDarkMode",
-			"hours": "fHoursSchedule", "seasons": "fSeasonsSchedule",
-		}[p.Auto])).FontSize(12 * scale).TextColor(c.Theme().TextMuted)
+		autoDescs := map[string]string{
+			"off":     sw.textIn(locale, "fAlwaysUseTheSelectedTheme"),
+			"system":  sw.textIn(locale, "fChooseAThemeForLightAndDarkMode"),
+			"hours":   sw.textIn(locale, "fHoursSchedule"),
+			"seasons": sw.textIn(locale, "fSeasonsSchedule"),
+		}
+		ui.Text(func() string { return autoDescs[sw.appearance.Get().Auto] }).Style(
+			s.FontSize(func() float32 { return 12 * c.Preferences().TextScale }),
+			s.TextColor(s.Palette.TextMuted),
+		)
 	})
-	if p.Auto == "system" {
-		ui.Row(c).FillWidth().Gap(24).Children(func() {
+
+	ui.Show(func() bool { return sw.appearance.Get().Auto == "system" }, func() {
+		ui.Row().Style(s.Width(s.Fill), s.Gap(24)).Children(func() {
 			for _, pair := range []struct {
 				label string
 				dark  bool
 			}{{m.FLightMode(), false}, {m.FDarkMode(), true}} {
-				ui.Column(c).Grow(1).Gap(8).Children(func() {
-					ui.Text(c, pair.label)
-					value := p.LightTheme
+				ui.Column().Style(s.Grow(1), s.Gap(8)).Children(func() {
+					ui.Text(pair.label)
 					if pair.dark {
-						value = p.DarkTheme
-					}
-					if settingsSelect(c, &value, pair.label, s.themeOptions(pair.dark)) {
-						if pair.dark {
-							s.saveAppearance(AppearanceChange{DarkTheme: &value})
-						} else {
-							s.saveAppearance(AppearanceChange{LightTheme: &value})
-						}
+						settingsSelect(sw.darkTheme, pair.label, sw.themeOptions(locale, true), func(v string) {
+							sw.saveAppearance(AppearanceChange{DarkTheme: &v})
+						})
+					} else {
+						settingsSelect(sw.lightTheme, pair.label, sw.themeOptions(locale, false), func(v string) {
+							sw.saveAppearance(AppearanceChange{LightTheme: &v})
+						})
 					}
 				})
 			}
 		})
-	}
-	typography := ui.Row(c).FillWidth().Gap(24)
-	if width < 560*scale {
-		typography.Column()
-	}
-	typography.Children(func() {
-		ui.Row(c).Grow(1).AlignItems(ui.Center).Gap(12).Children(func() {
-			ui.Text(c, m.FFontSize()).Grow(1)
-			ui.Box(c).Width(72 * scale).Children(func() {
-				font := p.FontSize
-				if font == 0 {
-					font = 18
-				}
+	})
+
+	ui.Box().Style(s.Width(s.Fill), s.Gap(24), s.Dynamic(func() s.Attr {
+		if size.Get().Width < 560*c.Preferences().TextScale {
+			return s.Direction(s.Vertical)
+		}
+		return s.Direction(s.Horizontal)
+	})).Children(func() {
+		ui.Row().Style(s.Grow(1), s.Align(s.Center), s.Gap(12)).Children(func() {
+			ui.Text(m.FFontSize()).Style(s.Grow(1))
+			ui.Box().Style(s.Width(func() float32 { return 72 * c.Preferences().TextScale })).Children(func() {
 				var sizes []settingsOption[int]
 				for size := 15; size <= 22; size++ {
 					sizes = append(sizes, settingsOption[int]{size, strconv.Itoa(size)})
 				}
-				if settingsSelect(c, &font, m.FBodyFontSize(), sizes) {
-					s.saveAppearance(AppearanceChange{FontSize: &font})
-				}
+				settingsSelect(sw.fontSize, m.FBodyFontSize(), sizes, func(v int) {
+					sw.saveAppearance(AppearanceChange{FontSize: &v})
+				})
 			})
 		})
-		ui.Row(c).Grow(1).AlignItems(ui.Center).Gap(12).Children(func() {
-			ui.Text(c, m.FLineWidth()).Grow(1)
-			ui.Box(c).Width(140 * scale).Children(func() {
-				width := p.LineWidth
-				if width == "" {
-					width = "normal"
-				}
-				if settingsSelect(c, &width, m.FBodyLineWidth(), []settingsOption[string]{
+		ui.Row().Style(s.Grow(1), s.Align(s.Center), s.Gap(12)).Children(func() {
+			ui.Text(m.FLineWidth()).Style(s.Grow(1))
+			ui.Box().Style(s.Width(func() float32 { return 140 * c.Preferences().TextScale })).Children(func() {
+				settingsSelect(sw.lineWidth, m.FBodyLineWidth(), []settingsOption[string]{
 					{"normal", m.FComfortable()}, {"wide", m.FWide()}, {"full", m.FFullWidth()},
-				}) {
-					s.saveAppearance(AppearanceChange{LineWidth: &width})
-				}
+				}, func(v string) {
+					sw.saveAppearance(AppearanceChange{LineWidth: &v})
+				})
 			})
 		})
 	})
 }
 
-func (s *settingsWindow) themeCards(c *ui.Context, series, title, subtitle string, choice *string, activated *bool) {
-	width, _ := c.Size()
-	scale := c.Preferences().TextScale
-	columns := 6
-	if series == "seasons" {
-		columns = 5
-	} else if series == "studio" {
-		columns = 4
-	}
-	if width < 640*scale {
-		columns = 3
-	}
-	cardWidth := (width - 48 - 8*float32(columns-1)) / float32(columns)
-	ui.Column(c).FillWidth().Gap(10).Children(func() {
-		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(10).Children(func() {
-			ui.Text(c, title).FontSize(15 * scale).Bold()
-			ui.Text(c, subtitle).TextColor(c.Theme().TextMuted)
+func (sw *settingsWindow) themeCards(locale, series, title, subtitle string, currentThemeID *ui.Memo[string]) {
+	c := ui.Current()
+	size := c.Size()
+	cardWidth := ui.NewMemo(func() float32 {
+		width, scale := size.Get().Width, c.Preferences().TextScale
+		columns := 6
+		if series == "seasons" {
+			columns = 5
+		} else if series == "studio" {
+			columns = 4
+		}
+		if width < 640*scale {
+			columns = 3
+		}
+		return (width - 48 - 8*float32(columns-1)) / float32(columns)
+	})
+
+	hoveredID := ui.NewSignal("")
+	focusedID := ui.NewSignal("")
+	captions := map[string]string{}
+
+	ui.Column().Style(s.Width(s.Fill), s.Gap(10)).Children(func() {
+		ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(10)).Children(func() {
+			ui.Text(title).Style(s.FontSize(func() float32 { return 15 * c.Preferences().TextScale }), s.FontWeight(s.Bold))
+			ui.Text(subtitle).Style(s.TextColor(s.Palette.TextMuted))
 		})
-		selectedCaption, focusedCaption, hoveredCaption := "", "", ""
-		ui.Row(c).FillWidth().Wrap().Gap(8).Children(func() {
+		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(8)).Children(func() {
 			for _, theme := range themes {
 				if theme.Series != series {
 					continue
 				}
-				keys := themeTextKeys[theme.ID]
-				name, note, tag := s.text(keys[0]), s.text(keys[1]), s.text(keys[2])
-				t := nativeThemes[theme.ID].withPreferences(c.Preferences())
-				card := ui.RadioBase(c, choice, theme.ID).Label(name).Description(note).Column().Width(cardWidth).
-					Height(96*scale).Radius(9).Clip().Background(t.Surface).TextColor(t.Text).Border(1, t.Border)
-				if card.Clicked() || card.Changed() {
-					*activated = true
-				}
-				selected := *choice == theme.ID
-				if selected {
-					// Doubled inside the border, so the content stays put.
-					card.Border(1, t.Accent).InsetShadow(0, 0, 0, 1, t.Accent)
-				} else if card.Hovered() {
-					card.Border(1, t.Accent)
-				}
+				themeID := theme.ID
+				keys := themeTextKeys[themeID]
+				name, note, tag := sw.textIn(locale, keys[0]), sw.textIn(locale, keys[1]), sw.textIn(locale, keys[2])
+				captions[themeID] = name + " · " + note
+				nt := nativeThemes[themeID]
+				isSelected := ui.NewMemo(func() bool { return currentThemeID.Get() == themeID })
+
+				card := ui.RadioBase(sw.displayedID, themeID).Label(name).Description(note).
+					OnClick(func() { sw.chooseTheme(themeID) }).
+					OnHover(func(in bool) {
+						if in {
+							hoveredID.Set(themeID)
+						} else if hoveredID.Peek() == themeID {
+							hoveredID.Set("")
+						}
+					}).
+					OnFocus(func(in bool) {
+						if in {
+							focusedID.Set(themeID)
+						} else if focusedID.Peek() == themeID {
+							focusedID.Set("")
+						}
+					}).
+					Style(
+						s.Direction(s.Vertical), s.Width(cardWidth),
+						s.Height(func() float32 { return 96 * c.Preferences().TextScale }),
+						s.Radius(9), s.Overflow(s.Clip), s.Background(nt.Surface), s.TextColor(nt.Text), s.BorderWidth(1),
+						s.Dynamic(func() s.Attr {
+							if isSelected.Get() {
+								// Doubled inside the border, so the content stays put.
+								return s.Of(s.BorderColor(nt.Accent), s.Shadow(s.BoxShadow{Spread: 1, Color: nt.Accent, Inset: true}))
+							}
+							if hoveredID.Get() == themeID {
+								return s.BorderColor(nt.Accent)
+							}
+							return s.BorderColor(nt.withPreferences(c.Preferences()).Border)
+						}),
+					)
 				card.Children(func() {
 					if series == "hours" {
-						ui.Column(c).Fill().Center().Gap(4).Padding(0, 0, 6, 0).Children(func() {
-							ui.Text(c, tag).Font(t.font).FontSize(28 * scale)
-							ui.Text(c, name).Font(t.font).FontSize(13 * scale).SingleLine()
+						ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Gap(4), s.Padding(0, 0, 6, 0)).Children(func() {
+							ui.Text(tag).Style(s.Font(nt.font), s.FontSize(func() float32 { return 28 * c.Preferences().TextScale }))
+							ui.Text(name).Style(s.Font(nt.font), s.FontSize(func() float32 { return 13 * c.Preferences().TextScale }), s.SingleLine(true))
 						})
 					} else {
 						titleSize := float32(21)
-						if s.locale() == "en" {
+						if locale == "en" {
 							titleSize = 17
 						}
-						ui.Column(c).Fill().Padding(16, 16).Gap(8).Children(func() {
-							ui.Text(c, name).Font(t.font).FontSize(titleSize * scale).Bold().Grow(1)
+						ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Padding(16, 16), s.Gap(8)).Children(func() {
+							ui.Text(name).Style(s.Font(nt.font), s.FontSize(func() float32 { return titleSize * c.Preferences().TextScale }), s.FontWeight(s.Bold), s.Grow(1))
 							// The name can reach the card's right edge (Catppuccin
 							// Latte), so the check sits beside the short tag.
-							ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(6).Children(func() {
-								ui.Text(c, tag).Font(t.font).FontSize(12 * scale).TextColor(t.TextMuted).Grow(1)
-								if selected {
-									ui.Icon(c, settingsCheck).Size(14, 14).TextColor(t.Accent)
-								} else {
-									ui.Box(c).Size(14, 14)
-								}
+							ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(6)).Children(func() {
+								ui.Text(tag).Style(
+									s.Font(nt.font), s.FontSize(func() float32 { return 12 * c.Preferences().TextScale }),
+									s.TextColor(func() s.Color { return nt.withPreferences(c.Preferences()).TextMuted }),
+									s.Grow(1),
+								)
+								ui.Show(isSelected, func() {
+									ui.Icon(settingsCheck).Style(s.Width(14), s.Height(14), s.TextColor(nt.Accent))
+								}, func() {
+									ui.Box().Style(s.Width(14), s.Height(14))
+								})
 							})
 						})
 					}
 				})
 				card.DrawOver(func(p *ui.Painter, r ui.Rect) {
 					if series == "hours" {
-						p.Fill(ui.Rect{X: r.X + (r.W-32)/2, Y: r.Y + r.H - 10, W: 32, H: 2}, t.Accent, 1)
+						p.Fill(ui.Rect{X: r.X + (r.W-32)/2, Y: r.Y + r.H - 10, W: 32, H: 2}, nt.Accent, 1)
 					} else {
 						p.Clip(r, 9, func() {
-							p.Fill(ui.Rect{X: r.X + 1, Y: r.Y + 1, W: 4, H: r.H - 2}, t.Accent, 0)
+							p.Fill(ui.Rect{X: r.X + 1, Y: r.Y + 1, W: 4, H: r.H - 2}, nt.Accent, 0)
 						})
 					}
-					if selected && series == "hours" {
-						p.Icon(settingsCheck, ui.Rect{X: r.X + r.W - 22, Y: r.Y + 8, W: 14, H: 14}, t.Accent)
+					if isSelected.Peek() && series == "hours" {
+						p.Icon(settingsCheck, ui.Rect{X: r.X + r.W - 22, Y: r.Y + 8, W: 14, H: 14}, nt.Accent)
 					}
 				})
-				caption := name + " · " + note
-				if selected {
-					selectedCaption = caption
-				}
-				if card.Focused() {
-					focusedCaption = caption
-				}
-				if card.Hovered() {
-					hoveredCaption = caption
+				if series == "hours" {
+					ui.Effect(func() {
+						isSelected.Get()
+						card.Repaint()
+					})
 				}
 			}
 		})
-		caption := selectedCaption
-		if focusedCaption != "" {
-			caption = focusedCaption
-		}
-		if hoveredCaption != "" {
-			caption = hoveredCaption
-		}
-		ui.Text(c, caption).MinHeight(18 * scale).FontSize(12 * scale).TextColor(c.Theme().TextMuted)
+		ui.Text(func() string {
+			if id := hoveredID.Get(); id != "" {
+				return captions[id]
+			}
+			if id := focusedID.Get(); id != "" {
+				return captions[id]
+			}
+			return captions[currentThemeID.Get()]
+		}).Style(
+			s.MinHeight(func() float32 { return 18 * c.Preferences().TextScale }),
+			s.FontSize(func() float32 { return 12 * c.Preferences().TextScale }),
+			s.TextColor(s.Palette.TextMuted),
+		)
 	})
 }

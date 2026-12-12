@@ -148,9 +148,11 @@ func (d *Desktop) refreshLocale() {
 	if d.win != nil {
 		d.win.SetTitle(locales.BMenuAppName())
 		d.win.Update(func() {
-			if d.settings != nil && d.settings.win != nil {
-				d.settings.win.SetTitle(d.settings.text("fSettingsTitle"))
-				d.settings.win.Invalidate()
+			if d.settings != nil {
+				if d.settings.win != nil {
+					d.settings.win.SetTitle(d.settings.text("fSettingsTitle"))
+				}
+				d.settings.refresh()
 			}
 		})
 	}

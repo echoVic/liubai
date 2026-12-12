@@ -99,8 +99,8 @@ func (d *Desktop) agentChanged() {
 		return
 	}
 	d.win.Update(func() {
-		if d.settings != nil && d.settings.win != nil {
-			d.settings.win.Invalidate()
+		if d.settings != nil {
+			d.settings.refreshAgent()
 		}
 	})
 }

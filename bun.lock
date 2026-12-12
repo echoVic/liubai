@@ -21,7 +21,7 @@
         "markdown-it": "^14.1.0",
         "markdown-it-footnote": "4.0.0",
         "mermaid": "12.1.0",
-        "mygo-runtime": "0.11.1",
+        "mygo-runtime": "1.0.0-beta.11",
         "turndown": "7.2.0",
         "turndown-plugin-gfm": "1.0.2",
       },
@@ -427,7 +427,7 @@
 
     "minimalistic-assert": ["minimalistic-assert@1.0.1", "", {}, "sha512-UtJcAD4yEaGtjPezWuO9wC4nwUnVH/8/Im3yEHQP4b67cXlD/Qr9hdITCU1xDbSEXg2XKNaP8jsReV7vQd00/A=="],
 
-    "mygo-runtime": ["mygo-runtime@0.11.1", "", {}, "sha512-gIiMYrGPgbC/3kofFGPjQooDazAbZrUMBckxUXCl5kAGOkm1lRtmQoGEa5R94z9fqsjUEXzNb/Ldm9GRoGYoBw=="],
+    "mygo-runtime": ["mygo-runtime@1.0.0-beta.11", "", {}, "sha512-GRZQf/ECDo+77DMfcJlhloH5hmIowCHoRtuAMoNmTWY7JouscGmCv5Zp5wP8oHf2ObLrXPOTcil1FwAq39Z25w=="],
 
     "nanoid": ["nanoid@6.0.2", "", { "bin": { "nanoid": "bin/nanoid.js" } }, "sha512-hIvVOb9Qr1p/9CNNLOe0OlWvgx/ziTsVwKN/GDSsuArN2K0wDiafP3s0SWmsm7o2BdnyS8Z9Z64NFBUbn6ziBg=="],
 

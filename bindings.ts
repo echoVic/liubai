@@ -40,7 +40,7 @@ export interface AgentEdit {
   id: string;
   /** UTF-16 offsets into the content before */
   changes: TextChange[];
-  document: Document;
+  document: unknown;
 }
 
 /** AgentFailure is why a command failed, as the liubai command prints it. */
@@ -160,7 +160,7 @@ export interface BacklinkResponse {
 export type BacklinkStatus = "ready" | "unnamed" | "ambiguous";
 
 export interface CaptureAppendResult {
-  document: Document;
+  document: unknown;
   changes: TextChange[];
   summary: Summary;
 }
@@ -177,14 +177,8 @@ export interface CaptureRequest {
   revision: number;
 }
 
-export interface CaptureSettings {
-  enabled: boolean;
-  shortcut: string;
-  openAtLogin: boolean;
-}
-
 export interface CaptureStatus {
-  settings: CaptureSettings;
+  settings: unknown;
   error: string;
 }
 
@@ -202,33 +196,6 @@ export interface DocStatus {
   conflict: boolean;
   status: string;
   statusCode: string;
-}
-
-export interface Document {
-  recoverySourceID?: string;
-  recoverySourceHash?: string;
-  recoveryContentHash?: string;
-  id: string;
-  title: string;
-  customTitle?: boolean;
-  generatedTitleSuffix?: string;
-  content: string;
-  excerpt?: string;
-  path: string;
-  updated: number;
-  revision: number;
-  position: Position;
-  diskHash: string;
-  diskContentHash: string;
-  diskSize?: number;
-  diskModTime?: number;
-  diskInode?: number;
-  bom: boolean;
-  crlf: boolean;
-  conflict: boolean;
-  status: string;
-  statusCode: string;
-  imageAliases?: Record<string, string>;
 }
 
 export interface DocumentFilterItem {
@@ -262,7 +229,7 @@ export interface ExportResult {
   path: string;
   missing: string[];
   external: number;
-  document: Document;
+  document: unknown;
   cancelled: boolean;
   changes?: TextChange[];
 }
@@ -376,8 +343,8 @@ export interface WikiResolveRequest {
 }
 
 export interface WorkspaceState {
-  capture: CaptureSettings;
-  current: Document;
+  capture: unknown;
+  current: unknown;
   recent: Summary[];
   appearance: Appearance;
   notices?: string[];
@@ -438,7 +405,7 @@ export const Desktop = {
   savePosition: bind<[string, Position], void>("Desktop.SavePosition", (id: string, p: Position) => [id, p]),
   /** Search has no caller in the page (the sidebar filters); scripts/check-search.py tests it through /api. */
   search: bind<[string], SearchResponse>("Desktop.Search", (query: string) => [query]),
-  setCaptureSettings: bind<[CaptureSettings], void>("Desktop.SetCaptureSettings", (p: CaptureSettings) => [p]),
+  setCaptureSettings: bind<[unknown], void>("Desktop.SetCaptureSettings", (p: unknown) => [p]),
   /**
    * SetLocale changes the native app's persisted preference. Browser pages keep
    * their own preference and send it with each request instead of mutating App.
@@ -459,7 +426,7 @@ export const Desktop = {
    * to show of it. A change that cannot be undone is the Error of the result.
    */
   undoAgentChange: bind<[string], AgentResult>("Desktop.UndoAgentChange", (id: string) => [id]),
-  update: bind<[Edit], Document>("Desktop.Update", (e: Edit) => [e]),
+  update: bind<[Edit], unknown>("Desktop.Update", (e: Edit) => [e]),
   updateAppearance: bind<[AppearanceChange], Appearance>("Desktop.UpdateAppearance", (change: AppearanceChange) => [change]),
 } as const;
 

@@ -38,7 +38,9 @@ func In(locale string) Messages { return Messages{locale} }
 // in the language the app shows.
 //
 // Interface text for Paper.
-func FPaper() string { return In(i18n.Locale()).FPaper() }
+func FPaper() string {
+	return i18n.Say(func(l string) string { return In(l).FPaper() })
+}
 
 // FPaper says "纸白"
 // in the language of msgs.
@@ -52,7 +54,9 @@ func (msgs Messages) FPaper() string {
 // in the language the app shows.
 //
 // Interface text for Warm.
-func FWarm() string { return In(i18n.Locale()).FWarm() }
+func FWarm() string {
+	return i18n.Say(func(l string) string { return In(l).FWarm() })
+}
 
 // FWarm says "暖纸"
 // in the language of msgs.
@@ -66,7 +70,9 @@ func (msgs Messages) FWarm() string {
 // in the language the app shows.
 //
 // Interface text for Mist.
-func FMist() string { return In(i18n.Locale()).FMist() }
+func FMist() string {
+	return i18n.Say(func(l string) string { return In(l).FMist() })
+}
 
 // FMist says "雾绿"
 // in the language of msgs.
@@ -80,7 +86,9 @@ func (msgs Messages) FMist() string {
 // in the language the app shows.
 //
 // Interface text for Ink.
-func FInk() string { return In(i18n.Locale()).FInk() }
+func FInk() string {
+	return i18n.Say(func(l string) string { return In(l).FInk() })
+}
 
 // FInk says "夜墨"
 // in the language of msgs.
@@ -95,7 +103,7 @@ func (msgs Messages) FInk() string {
 //
 // Interface text for Local Development · Separate Drafts.
 func FLocalDevelopmentSeparateDrafts() string {
-	return In(i18n.Locale()).FLocalDevelopmentSeparateDrafts()
+	return i18n.Say(func(l string) string { return In(l).FLocalDevelopmentSeparateDrafts() })
 }
 
 // FLocalDevelopmentSeparateDrafts says "本地开发版 · 独立草稿存档"
@@ -110,7 +118,9 @@ func (msgs Messages) FLocalDevelopmentSeparateDrafts() string {
 // in the language the app shows.
 //
 // Interface text for Typing.
-func FTyping() string { return In(i18n.Locale()).FTyping() }
+func FTyping() string {
+	return i18n.Say(func(l string) string { return In(l).FTyping() })
+}
 
 // FTyping says "正在输入"
 // in the language of msgs.
@@ -124,7 +134,9 @@ func (msgs Messages) FTyping() string {
 // in the language the app shows.
 //
 // Interface text for Unsaved.
-func FUnsaved() string { return In(i18n.Locale()).FUnsaved() }
+func FUnsaved() string {
+	return i18n.Say(func(l string) string { return In(l).FUnsaved() })
+}
 
 // FUnsaved says "待保存"
 // in the language of msgs.
@@ -138,7 +150,9 @@ func (msgs Messages) FUnsaved() string {
 // in the language the app shows.
 //
 // Interface text for Body.
-func FBody() string { return In(i18n.Locale()).FBody() }
+func FBody() string {
+	return i18n.Say(func(l string) string { return In(l).FBody() })
+}
 
 // FBody says "正文"
 // in the language of msgs.
@@ -152,7 +166,9 @@ func (msgs Messages) FBody() string {
 // in the language the app shows.
 //
 // Interface text for Saving.
-func FSaving() string { return In(i18n.Locale()).FSaving() }
+func FSaving() string {
+	return i18n.Say(func(l string) string { return In(l).FSaving() })
+}
 
 // FSaving says "正在保存"
 // in the language of msgs.
@@ -167,7 +183,7 @@ func (msgs Messages) FSaving() string {
 //
 // Interface text for Save Failed · Your Text Is Still Here.
 func FSaveFailedYourTextIsStillHere() string {
-	return In(i18n.Locale()).FSaveFailedYourTextIsStillHere()
+	return i18n.Say(func(l string) string { return In(l).FSaveFailedYourTextIsStillHere() })
 }
 
 // FSaveFailedYourTextIsStillHere says "保存失败 · 当前输入仍在"
@@ -183,7 +199,7 @@ func (msgs Messages) FSaveFailedYourTextIsStillHere() string {
 //
 // Interface text for Try saving again. Your text is still here..
 func FTrySavingAgainYourTextIsStillHere() string {
-	return In(i18n.Locale()).FTrySavingAgainYourTextIsStillHere()
+	return i18n.Say(func(l string) string { return In(l).FTrySavingAgainYourTextIsStillHere() })
 }
 
 // FTrySavingAgainYourTextIsStillHere says "请先重试保存，当前输入仍保留"
@@ -199,7 +215,7 @@ func (msgs Messages) FTrySavingAgainYourTextIsStillHere() string {
 //
 // Interface text for Add a # heading to see the outline here..
 func FAddAHeadingToSeeTheOutlineHere() string {
-	return In(i18n.Locale()).FAddAHeadingToSeeTheOutlineHere()
+	return i18n.Say(func(l string) string { return In(l).FAddAHeadingToSeeTheOutlineHere() })
 }
 
 // FAddAHeadingToSeeTheOutlineHere says "输入 # 标题后，大纲会出现在这里。"
@@ -214,7 +230,9 @@ func (msgs Messages) FAddAHeadingToSeeTheOutlineHere() string {
 // in the language the app shows.
 //
 // Interface text for A document waiting to begin.
-func FADocumentWaitingToBegin() string { return In(i18n.Locale()).FADocumentWaitingToBegin() }
+func FADocumentWaitingToBegin() string {
+	return i18n.Say(func(l string) string { return In(l).FADocumentWaitingToBegin() })
+}
 
 // FADocumentWaitingToBegin says "一篇等待开始的文稿"
 // in the language of msgs.
@@ -228,7 +246,9 @@ func (msgs Messages) FADocumentWaitingToBegin() string {
 // in the language the app shows.
 //
 // Interface text for Confirm Removal.
-func FConfirmRemoval() string { return In(i18n.Locale()).FConfirmRemoval() }
+func FConfirmRemoval() string {
+	return i18n.Say(func(l string) string { return In(l).FConfirmRemoval() })
+}
 
 // FConfirmRemoval says "确认移除"
 // in the language of msgs.
@@ -242,7 +262,9 @@ func (msgs Messages) FConfirmRemoval() string {
 // in the language the app shows.
 //
 // Interface text for Remove from Recent Documents.
-func FRemoveFromRecentDocuments() string { return In(i18n.Locale()).FRemoveFromRecentDocuments() }
+func FRemoveFromRecentDocuments() string {
+	return i18n.Say(func(l string) string { return In(l).FRemoveFromRecentDocuments() })
+}
 
 // FRemoveFromRecentDocuments says "从最近文稿移除"
 // in the language of msgs.
@@ -256,7 +278,9 @@ func (msgs Messages) FRemoveFromRecentDocuments() string {
 // in the language the app shows.
 //
 // Interface text for No documents found..
-func FNoDocumentsFound() string { return In(i18n.Locale()).FNoDocumentsFound() }
+func FNoDocumentsFound() string {
+	return i18n.Say(func(l string) string { return In(l).FNoDocumentsFound() })
+}
 
 // FNoDocumentsFound says "没有找到这篇文稿。"
 // in the language of msgs.
@@ -270,7 +294,9 @@ func (msgs Messages) FNoDocumentsFound() string {
 // in the language the app shows.
 //
 // Interface text for Finish composing your text first..
-func FFinishComposingYourTextFirst() string { return In(i18n.Locale()).FFinishComposingYourTextFirst() }
+func FFinishComposingYourTextFirst() string {
+	return i18n.Say(func(l string) string { return In(l).FFinishComposingYourTextFirst() })
+}
 
 // FFinishComposingYourTextFirst says "请先确认输入法候选"
 // in the language of msgs.
@@ -285,7 +311,7 @@ func (msgs Messages) FFinishComposingYourTextFirst() string {
 //
 // Interface text for Choose again within 3 seconds to remove..
 func FChooseAgainWithin3SecondsToRemove() string {
-	return In(i18n.Locale()).FChooseAgainWithin3SecondsToRemove()
+	return i18n.Say(func(l string) string { return In(l).FChooseAgainWithin3SecondsToRemove() })
 }
 
 // FChooseAgainWithin3SecondsToRemove says "3 秒内再选一次以确认移除"
@@ -301,7 +327,7 @@ func (msgs Messages) FChooseAgainWithin3SecondsToRemove() string {
 //
 // Interface text for Removed from Recent Documents. The file is unchanged..
 func FRemovedFromRecentDocumentsTheFileIsUnchanged() string {
-	return In(i18n.Locale()).FRemovedFromRecentDocumentsTheFileIsUnchanged()
+	return i18n.Say(func(l string) string { return In(l).FRemovedFromRecentDocumentsTheFileIsUnchanged() })
 }
 
 // FRemovedFromRecentDocumentsTheFileIsUnchanged says "已从最近文稿移除，磁盘文件未改动"
@@ -318,7 +344,7 @@ func (msgs Messages) FRemovedFromRecentDocumentsTheFileIsUnchanged() string {
 // Interface text for Removed. The draft stays in the trash folder for 30
 // days..
 func FRemovedTheDraftStaysInTheTrashFolderFor() string {
-	return In(i18n.Locale()).FRemovedTheDraftStaysInTheTrashFolderFor()
+	return i18n.Say(func(l string) string { return In(l).FRemovedTheDraftStaysInTheTrashFolderFor() })
 }
 
 // FRemovedTheDraftStaysInTheTrashFolderFor says "已移除，草稿在废纸篓目录保留 30 天"
@@ -335,7 +361,7 @@ func (msgs Messages) FRemovedTheDraftStaysInTheTrashFolderFor() string {
 //
 // Interface text for Markdown source is available in Split View..
 func FMarkdownSourceIsAvailableInSplitView() string {
-	return In(i18n.Locale()).FMarkdownSourceIsAvailableInSplitView()
+	return i18n.Say(func(l string) string { return In(l).FMarkdownSourceIsAvailableInSplitView() })
 }
 
 // FMarkdownSourceIsAvailableInSplitView says "Markdown 源码仅在分栏中可用"
@@ -350,7 +376,9 @@ func (msgs Messages) FMarkdownSourceIsAvailableInSplitView() string {
 // in the language the app shows.
 //
 // Interface text for The image exceeds 20 MB..
-func FTheImageExceeds20MB() string { return In(i18n.Locale()).FTheImageExceeds20MB() }
+func FTheImageExceeds20MB() string {
+	return i18n.Say(func(l string) string { return In(l).FTheImageExceeds20MB() })
+}
 
 // FTheImageExceeds20MB says "图片超过 20 MB"
 // in the language of msgs.
@@ -364,7 +392,9 @@ func (msgs Messages) FTheImageExceeds20MB() string {
 // in the language the app shows.
 //
 // Interface text for The image could not be read..
-func FTheImageCouldNotBeRead() string { return In(i18n.Locale()).FTheImageCouldNotBeRead() }
+func FTheImageCouldNotBeRead() string {
+	return i18n.Say(func(l string) string { return In(l).FTheImageCouldNotBeRead() })
+}
 
 // FTheImageCouldNotBeRead says "图片无法读取"
 // in the language of msgs.
@@ -379,7 +409,7 @@ func (msgs Messages) FTheImageCouldNotBeRead() string {
 //
 // Interface text for The document changed. Insert the image again..
 func FTheDocumentChangedInsertTheImageAgain() string {
-	return In(i18n.Locale()).FTheDocumentChangedInsertTheImageAgain()
+	return i18n.Say(func(l string) string { return In(l).FTheDocumentChangedInsertTheImageAgain() })
 }
 
 // FTheDocumentChangedInsertTheImageAgain says "文稿已切换，请重新插入"
@@ -394,7 +424,9 @@ func (msgs Messages) FTheDocumentChangedInsertTheImageAgain() string {
 // in the language the app shows.
 //
 // Interface text for Pasted Image.
-func FPastedImage() string { return In(i18n.Locale()).FPastedImage() }
+func FPastedImage() string {
+	return i18n.Say(func(l string) string { return In(l).FPastedImage() })
+}
 
 // FPastedImage says "粘贴图片"
 // in the language of msgs.
@@ -410,7 +442,7 @@ func (msgs Messages) FPastedImage() string {
 // Toast in Reading Mode: editing is unavailable, and the shortcut returns
 // to editing.
 func FEditingIsUnavailableInReadingModePressRTo(shortcut string) string {
-	return In(i18n.Locale()).FEditingIsUnavailableInReadingModePressRTo(shortcut)
+	return i18n.Say(func(l string) string { return In(l).FEditingIsUnavailableInReadingModePressRTo(shortcut) })
 }
 
 // FEditingIsUnavailableInReadingModePressRTo says "阅读模式下不能编辑，{shortcut} 返回编辑"
@@ -426,7 +458,9 @@ func (msgs Messages) FEditingIsUnavailableInReadingModePressRTo(shortcut string)
 // in the language the app shows.
 //
 // Interface text for Image.
-func FImage() string { return In(i18n.Locale()).FImage() }
+func FImage() string {
+	return i18n.Say(func(l string) string { return In(l).FImage() })
+}
 
 // FImage says "图片"
 // in the language of msgs.
@@ -442,7 +476,7 @@ func (msgs Messages) FImage() string {
 // Interface text for Save the current document first. Find the opened file
 // in Recent Documents..
 func FSaveTheCurrentDocumentFirstFindTheOpenedFile() string {
-	return In(i18n.Locale()).FSaveTheCurrentDocumentFirstFindTheOpenedFile()
+	return i18n.Say(func(l string) string { return In(l).FSaveTheCurrentDocumentFirstFindTheOpenedFile() })
 }
 
 // FSaveTheCurrentDocumentFirstFindTheOpenedFile says "当前文稿尚未保存，请先处理；打开的文件可从最近文稿进入"
@@ -459,7 +493,7 @@ func (msgs Messages) FSaveTheCurrentDocumentFirstFindTheOpenedFile() string {
 //
 // Interface text for Markdown downloaded. Use Export to include images..
 func FMarkdownDownloadedUseExportToIncludeImages() string {
-	return In(i18n.Locale()).FMarkdownDownloadedUseExportToIncludeImages()
+	return i18n.Say(func(l string) string { return In(l).FMarkdownDownloadedUseExportToIncludeImages() })
 }
 
 // FMarkdownDownloadedUseExportToIncludeImages says "浏览器已下载 Markdown；含图片请使用“导出”"
@@ -475,7 +509,7 @@ func (msgs Messages) FMarkdownDownloadedUseExportToIncludeImages() string {
 //
 // Interface text for Text downloaded. Images remain on this computer.
 func FTextDownloadedImagesRemainOnThisMac() string {
-	return In(i18n.Locale()).FTextDownloadedImagesRemainOnThisMac()
+	return i18n.Say(func(l string) string { return In(l).FTextDownloadedImagesRemainOnThisMac() })
 }
 
 // FTextDownloadedImagesRemainOnThisMac says "当前正文已下载；图片仍保留在本机"
@@ -490,7 +524,9 @@ func (msgs Messages) FTextDownloadedImagesRemainOnThisMac() string {
 // in the language the app shows.
 //
 // Interface text for The document archive is not ready..
-func FTheDocumentArchiveIsNotReady() string { return In(i18n.Locale()).FTheDocumentArchiveIsNotReady() }
+func FTheDocumentArchiveIsNotReady() string {
+	return i18n.Say(func(l string) string { return In(l).FTheDocumentArchiveIsNotReady() })
+}
 
 // FTheDocumentArchiveIsNotReady says "文稿包尚未准备好"
 // in the language of msgs.
@@ -504,7 +540,9 @@ func (msgs Messages) FTheDocumentArchiveIsNotReady() string {
 // in the language the app shows.
 //
 // Interface text for Document archive downloaded.
-func FDocumentArchiveDownloaded() string { return In(i18n.Locale()).FDocumentArchiveDownloaded() }
+func FDocumentArchiveDownloaded() string {
+	return i18n.Say(func(l string) string { return In(l).FDocumentArchiveDownloaded() })
+}
 
 // FDocumentArchiveDownloaded says "文稿包已下载"
 // in the language of msgs.
@@ -519,7 +557,7 @@ func (msgs Messages) FDocumentArchiveDownloaded() string {
 //
 // Interface text for · Missing image references preserved.
 func FMissingImageReferencesPreserved() string {
-	return In(i18n.Locale()).FMissingImageReferencesPreserved()
+	return i18n.Say(func(l string) string { return In(l).FMissingImageReferencesPreserved() })
 }
 
 // FMissingImageReferencesPreserved says " · 保留了缺失图片引用"
@@ -535,7 +573,7 @@ func (msgs Messages) FMissingImageReferencesPreserved() string {
 //
 // Interface text for · External images need an internet connection.
 func FExternalImagesNeedAnInternetConnection() string {
-	return In(i18n.Locale()).FExternalImagesNeedAnInternetConnection()
+	return i18n.Say(func(l string) string { return In(l).FExternalImagesNeedAnInternetConnection() })
 }
 
 // FExternalImagesNeedAnInternetConnection says " · 外链图片仍需联网"
@@ -551,7 +589,7 @@ func (msgs Messages) FExternalImagesNeedAnInternetConnection() string {
 //
 // Interface text for Export the complete formatted document..
 func FExportTheCompleteFormattedDocument() string {
-	return In(i18n.Locale()).FExportTheCompleteFormattedDocument()
+	return i18n.Say(func(l string) string { return In(l).FExportTheCompleteFormattedDocument() })
 }
 
 // FExportTheCompleteFormattedDocument says "将导出整篇排版。"
@@ -567,7 +605,7 @@ func (msgs Messages) FExportTheCompleteFormattedDocument() string {
 //
 // Interface text for Copy the text and basic formatting..
 func FCopyTheTextAndBasicFormatting() string {
-	return In(i18n.Locale()).FCopyTheTextAndBasicFormatting()
+	return i18n.Say(func(l string) string { return In(l).FCopyTheTextAndBasicFormatting() })
 }
 
 // FCopyTheTextAndBasicFormatting says "复制正文和基本格式。"
@@ -583,7 +621,7 @@ func (msgs Messages) FCopyTheTextAndBasicFormatting() string {
 //
 // Interface text for Download HTML with local images embedded..
 func FDownloadHTMLWithLocalImagesEmbedded() string {
-	return In(i18n.Locale()).FDownloadHTMLWithLocalImagesEmbedded()
+	return i18n.Say(func(l string) string { return In(l).FDownloadHTMLWithLocalImagesEmbedded() })
 }
 
 // FDownloadHTMLWithLocalImagesEmbedded says "下载包含本地图片的 HTML。"
@@ -598,7 +636,9 @@ func (msgs Messages) FDownloadHTMLWithLocalImagesEmbedded() string {
 // in the language the app shows.
 //
 // Interface text for Missing images will show a note..
-func FMissingImagesWillShowANote() string { return In(i18n.Locale()).FMissingImagesWillShowANote() }
+func FMissingImagesWillShowANote() string {
+	return i18n.Say(func(l string) string { return In(l).FMissingImagesWillShowANote() })
+}
 
 // FMissingImagesWillShowANote says " 缺失图片将显示提示。"
 // in the language of msgs.
@@ -612,7 +652,9 @@ func (msgs Messages) FMissingImagesWillShowANote() string {
 // in the language the app shows.
 //
 // Interface text for External images remain as links..
-func FExternalImagesRemainAsLinks() string { return In(i18n.Locale()).FExternalImagesRemainAsLinks() }
+func FExternalImagesRemainAsLinks() string {
+	return i18n.Say(func(l string) string { return In(l).FExternalImagesRemainAsLinks() })
+}
 
 // FExternalImagesRemainAsLinks says " 外链图片保留为链接。"
 // in the language of msgs.
@@ -626,7 +668,9 @@ func (msgs Messages) FExternalImagesRemainAsLinks() string {
 // in the language the app shows.
 //
 // Interface text for Copy Rich Text.
-func FCopyRichText() string { return In(i18n.Locale()).FCopyRichText() }
+func FCopyRichText() string {
+	return i18n.Say(func(l string) string { return In(l).FCopyRichText() })
+}
 
 // FCopyRichText says "复制富文本"
 // in the language of msgs.
@@ -640,7 +684,9 @@ func (msgs Messages) FCopyRichText() string {
 // in the language the app shows.
 //
 // Interface text for Save PDF.
-func FSavePDF() string { return In(i18n.Locale()).FSavePDF() }
+func FSavePDF() string {
+	return i18n.Say(func(l string) string { return In(l).FSavePDF() })
+}
 
 // FSavePDF says "保存 PDF"
 // in the language of msgs.
@@ -654,7 +700,9 @@ func (msgs Messages) FSavePDF() string {
 // in the language the app shows.
 //
 // Interface text for Print / Save as PDF.
-func FPrintSaveAsPDF() string { return In(i18n.Locale()).FPrintSaveAsPDF() }
+func FPrintSaveAsPDF() string {
+	return i18n.Say(func(l string) string { return In(l).FPrintSaveAsPDF() })
+}
 
 // FPrintSaveAsPDF says "打印 / 另存为 PDF"
 // in the language of msgs.
@@ -668,7 +716,9 @@ func (msgs Messages) FPrintSaveAsPDF() string {
 // in the language the app shows.
 //
 // Interface text for Download HTML.
-func FDownloadHTML() string { return In(i18n.Locale()).FDownloadHTML() }
+func FDownloadHTML() string {
+	return i18n.Say(func(l string) string { return In(l).FDownloadHTML() })
+}
 
 // FDownloadHTML says "下载 HTML"
 // in the language of msgs.
@@ -684,7 +734,7 @@ func (msgs Messages) FDownloadHTML() string {
 // Interface text for Rich text copied. Image support depends on the
 // receiving app..
 func FRichTextCopiedImageSupportDependsOnTheReceiving() string {
-	return In(i18n.Locale()).FRichTextCopiedImageSupportDependsOnTheReceiving()
+	return i18n.Say(func(l string) string { return In(l).FRichTextCopiedImageSupportDependsOnTheReceiving() })
 }
 
 // FRichTextCopiedImageSupportDependsOnTheReceiving says "已复制富文本；图片显示取决于接收应用"
@@ -701,7 +751,7 @@ func (msgs Messages) FRichTextCopiedImageSupportDependsOnTheReceiving() string {
 //
 // Interface text for Finish composing your text to save and quit..
 func FFinishComposingYourTextToSaveAndQuit() string {
-	return In(i18n.Locale()).FFinishComposingYourTextToSaveAndQuit()
+	return i18n.Say(func(l string) string { return In(l).FFinishComposingYourTextToSaveAndQuit() })
 }
 
 // FFinishComposingYourTextToSaveAndQuit says "请先确认输入法候选，完成后会保存并退出"
@@ -718,7 +768,7 @@ func (msgs Messages) FFinishComposingYourTextToSaveAndQuit() string {
 // Interface text for Your document is saved locally. You can close this
 // page..
 func FYourDocumentIsSavedLocallyYouCanCloseThis() string {
-	return In(i18n.Locale()).FYourDocumentIsSavedLocallyYouCanCloseThis()
+	return i18n.Say(func(l string) string { return In(l).FYourDocumentIsSavedLocallyYouCanCloseThis() })
 }
 
 // FYourDocumentIsSavedLocallyYouCanCloseThis says "文稿已保存在本地，可以关闭此页面"
@@ -734,7 +784,9 @@ func (msgs Messages) FYourDocumentIsSavedLocallyYouCanCloseThis() string {
 // in the language the app shows.
 //
 // Interface text for Quick Note.
-func FQuickNote() string { return In(i18n.Locale()).FQuickNote() }
+func FQuickNote() string {
+	return i18n.Say(func(l string) string { return In(l).FQuickNote() })
+}
 
 // FQuickNote says "随手记"
 // in the language of msgs.
@@ -748,7 +800,9 @@ func (msgs Messages) FQuickNote() string {
 // in the language the app shows.
 //
 // Interface text for Quick Note Settings….
-func FQuickNoteSettings() string { return In(i18n.Locale()).FQuickNoteSettings() }
+func FQuickNoteSettings() string {
+	return i18n.Say(func(l string) string { return In(l).FQuickNoteSettings() })
+}
 
 // FQuickNoteSettings says "随手记设置…"
 // in the language of msgs.
@@ -762,7 +816,9 @@ func (msgs Messages) FQuickNoteSettings() string {
 // in the language the app shows.
 //
 // Interface text for New Document.
-func FNewDocument() string { return In(i18n.Locale()).FNewDocument() }
+func FNewDocument() string {
+	return i18n.Say(func(l string) string { return In(l).FNewDocument() })
+}
 
 // FNewDocument says "新建文稿"
 // in the language of msgs.
@@ -776,7 +832,9 @@ func (msgs Messages) FNewDocument() string {
 // in the language the app shows.
 //
 // Interface text for Rename….
-func FRename() string { return In(i18n.Locale()).FRename() }
+func FRename() string {
+	return i18n.Say(func(l string) string { return In(l).FRename() })
+}
 
 // FRename says "重命名…"
 // in the language of msgs.
@@ -790,7 +848,9 @@ func (msgs Messages) FRename() string {
 // in the language the app shows.
 //
 // Interface text for Open Document….
-func FOpenDocument() string { return In(i18n.Locale()).FOpenDocument() }
+func FOpenDocument() string {
+	return i18n.Say(func(l string) string { return In(l).FOpenDocument() })
+}
 
 // FOpenDocument says "打开文稿…"
 // in the language of msgs.
@@ -804,7 +864,9 @@ func (msgs Messages) FOpenDocument() string {
 // in the language the app shows.
 //
 // Interface text for Save.
-func FSave() string { return In(i18n.Locale()).FSave() }
+func FSave() string {
+	return i18n.Say(func(l string) string { return In(l).FSave() })
+}
 
 // FSave says "保存"
 // in the language of msgs.
@@ -818,7 +880,9 @@ func (msgs Messages) FSave() string {
 // in the language the app shows.
 //
 // Interface text for Save As….
-func FSaveAs() string { return In(i18n.Locale()).FSaveAs() }
+func FSaveAs() string {
+	return i18n.Say(func(l string) string { return In(l).FSaveAs() })
+}
 
 // FSaveAs says "另存为…"
 // in the language of msgs.
@@ -832,7 +896,9 @@ func (msgs Messages) FSaveAs() string {
 // in the language the app shows.
 //
 // Interface text for Export….
-func FExport() string { return In(i18n.Locale()).FExport() }
+func FExport() string {
+	return i18n.Say(func(l string) string { return In(l).FExport() })
+}
 
 // FExport says "导出…"
 // in the language of msgs.
@@ -846,7 +912,9 @@ func (msgs Messages) FExport() string {
 // in the language the app shows.
 //
 // Interface text for Document and Images ZIP.
-func FDocumentAndImagesZIP() string { return In(i18n.Locale()).FDocumentAndImagesZIP() }
+func FDocumentAndImagesZIP() string {
+	return i18n.Say(func(l string) string { return In(l).FDocumentAndImagesZIP() })
+}
 
 // FDocumentAndImagesZIP says "文稿与图片 ZIP"
 // in the language of msgs.
@@ -860,7 +928,9 @@ func (msgs Messages) FDocumentAndImagesZIP() string {
 // in the language the app shows.
 //
 // Interface text for Export PDF.
-func FExportPDF() string { return In(i18n.Locale()).FExportPDF() }
+func FExportPDF() string {
+	return i18n.Say(func(l string) string { return In(l).FExportPDF() })
+}
 
 // FExportPDF says "导出 PDF"
 // in the language of msgs.
@@ -874,7 +944,9 @@ func (msgs Messages) FExportPDF() string {
 // in the language the app shows.
 //
 // Interface text for Paste as Plain Text.
-func FPasteAsPlainText() string { return In(i18n.Locale()).FPasteAsPlainText() }
+func FPasteAsPlainText() string {
+	return i18n.Say(func(l string) string { return In(l).FPasteAsPlainText() })
+}
 
 // FPasteAsPlainText says "粘贴为纯文本"
 // in the language of msgs.
@@ -888,7 +960,9 @@ func (msgs Messages) FPasteAsPlainText() string {
 // in the language the app shows.
 //
 // Interface text for Focus Mode.
-func FFocusMode() string { return In(i18n.Locale()).FFocusMode() }
+func FFocusMode() string {
+	return i18n.Say(func(l string) string { return In(l).FFocusMode() })
+}
 
 // FFocusMode says "专注模式"
 // in the language of msgs.
@@ -902,7 +976,9 @@ func (msgs Messages) FFocusMode() string {
 // in the language the app shows.
 //
 // Interface text for Recent Documents.
-func FRecentDocuments() string { return In(i18n.Locale()).FRecentDocuments() }
+func FRecentDocuments() string {
+	return i18n.Say(func(l string) string { return In(l).FRecentDocuments() })
+}
 
 // FRecentDocuments says "最近文稿"
 // in the language of msgs.
@@ -917,7 +993,7 @@ func (msgs Messages) FRecentDocuments() string {
 //
 // Interface text for Remove Current Document from Recents.
 func FRemoveCurrentDocumentFromRecents() string {
-	return In(i18n.Locale()).FRemoveCurrentDocumentFromRecents()
+	return i18n.Say(func(l string) string { return In(l).FRemoveCurrentDocumentFromRecents() })
 }
 
 // FRemoveCurrentDocumentFromRecents says "从最近文稿移除当前文稿"
@@ -932,7 +1008,9 @@ func (msgs Messages) FRemoveCurrentDocumentFromRecents() string {
 // in the language the app shows.
 //
 // Interface text for Outline.
-func FOutline() string { return In(i18n.Locale()).FOutline() }
+func FOutline() string {
+	return i18n.Say(func(l string) string { return In(l).FOutline() })
+}
 
 // FOutline says "大纲"
 // in the language of msgs.
@@ -946,7 +1024,9 @@ func (msgs Messages) FOutline() string {
 // in the language the app shows.
 //
 // Interface text for Find in Document.
-func FFindInDocument() string { return In(i18n.Locale()).FFindInDocument() }
+func FFindInDocument() string {
+	return i18n.Say(func(l string) string { return In(l).FFindInDocument() })
+}
 
 // FFindInDocument says "查找正文"
 // in the language of msgs.
@@ -960,7 +1040,9 @@ func (msgs Messages) FFindInDocument() string {
 // in the language the app shows.
 //
 // Interface text for Toggle Split View.
-func FToggleSplitView() string { return In(i18n.Locale()).FToggleSplitView() }
+func FToggleSplitView() string {
+	return i18n.Say(func(l string) string { return In(l).FToggleSplitView() })
+}
 
 // FToggleSplitView says "切换分栏"
 // in the language of msgs.
@@ -974,7 +1056,9 @@ func (msgs Messages) FToggleSplitView() string {
 // in the language the app shows.
 //
 // Interface text for Reading Mode.
-func FReadingMode() string { return In(i18n.Locale()).FReadingMode() }
+func FReadingMode() string {
+	return i18n.Say(func(l string) string { return In(l).FReadingMode() })
+}
 
 // FReadingMode says "阅读模式"
 // in the language of msgs.
@@ -988,7 +1072,9 @@ func (msgs Messages) FReadingMode() string {
 // in the language the app shows.
 //
 // Interface text for Show Markdown Source.
-func FShowMarkdownSource() string { return In(i18n.Locale()).FShowMarkdownSource() }
+func FShowMarkdownSource() string {
+	return i18n.Say(func(l string) string { return In(l).FShowMarkdownSource() })
+}
 
 // FShowMarkdownSource says "显示 Markdown 源码"
 // in the language of msgs.
@@ -1002,7 +1088,9 @@ func (msgs Messages) FShowMarkdownSource() string {
 // in the language the app shows.
 //
 // Interface text for Insert Image.
-func FInsertImage() string { return In(i18n.Locale()).FInsertImage() }
+func FInsertImage() string {
+	return i18n.Say(func(l string) string { return In(l).FInsertImage() })
+}
 
 // FInsertImage says "插入图片"
 // in the language of msgs.
@@ -1016,7 +1104,9 @@ func (msgs Messages) FInsertImage() string {
 // in the language the app shows.
 //
 // Interface text for Appearance and Typography….
-func FAppearanceAndTypography() string { return In(i18n.Locale()).FAppearanceAndTypography() }
+func FAppearanceAndTypography() string {
+	return i18n.Say(func(l string) string { return In(l).FAppearanceAndTypography() })
+}
 
 // FAppearanceAndTypography says "外观与排版…"
 // in the language of msgs.
@@ -1030,7 +1120,9 @@ func (msgs Messages) FAppearanceAndTypography() string {
 // in the language the app shows.
 //
 // Interface text for All Commands….
-func FAllCommands() string { return In(i18n.Locale()).FAllCommands() }
+func FAllCommands() string {
+	return i18n.Say(func(l string) string { return In(l).FAllCommands() })
+}
 
 // FAllCommands says "所有操作…"
 // in the language of msgs.
@@ -1044,7 +1136,9 @@ func (msgs Messages) FAllCommands() string {
 // in the language the app shows.
 //
 // Interface text for Bold Selection.
-func FBoldSelection() string { return In(i18n.Locale()).FBoldSelection() }
+func FBoldSelection() string {
+	return i18n.Say(func(l string) string { return In(l).FBoldSelection() })
+}
 
 // FBoldSelection says "加粗选中文字"
 // in the language of msgs.
@@ -1058,7 +1152,9 @@ func (msgs Messages) FBoldSelection() string {
 // in the language the app shows.
 //
 // Interface text for Italicize Selection.
-func FItalicizeSelection() string { return In(i18n.Locale()).FItalicizeSelection() }
+func FItalicizeSelection() string {
+	return i18n.Say(func(l string) string { return In(l).FItalicizeSelection() })
+}
 
 // FItalicizeSelection says "斜体选中文字"
 // in the language of msgs.
@@ -1072,7 +1168,9 @@ func (msgs Messages) FItalicizeSelection() string {
 // in the language the app shows.
 //
 // Interface text for Heading 1.
-func FHeading1() string { return In(i18n.Locale()).FHeading1() }
+func FHeading1() string {
+	return i18n.Say(func(l string) string { return In(l).FHeading1() })
+}
 
 // FHeading1 says "标题 1"
 // in the language of msgs.
@@ -1086,7 +1184,9 @@ func (msgs Messages) FHeading1() string {
 // in the language the app shows.
 //
 // Interface text for Heading 2.
-func FHeading2() string { return In(i18n.Locale()).FHeading2() }
+func FHeading2() string {
+	return i18n.Say(func(l string) string { return In(l).FHeading2() })
+}
 
 // FHeading2 says "标题 2"
 // in the language of msgs.
@@ -1100,7 +1200,9 @@ func (msgs Messages) FHeading2() string {
 // in the language the app shows.
 //
 // Interface text for Heading 3.
-func FHeading3() string { return In(i18n.Locale()).FHeading3() }
+func FHeading3() string {
+	return i18n.Say(func(l string) string { return In(l).FHeading3() })
+}
 
 // FHeading3 says "标题 3"
 // in the language of msgs.
@@ -1114,7 +1216,9 @@ func (msgs Messages) FHeading3() string {
 // in the language the app shows.
 //
 // Interface text for Strikethrough.
-func FStrikethrough() string { return In(i18n.Locale()).FStrikethrough() }
+func FStrikethrough() string {
+	return i18n.Say(func(l string) string { return In(l).FStrikethrough() })
+}
 
 // FStrikethrough says "删除线"
 // in the language of msgs.
@@ -1128,7 +1232,9 @@ func (msgs Messages) FStrikethrough() string {
 // in the language the app shows.
 //
 // Interface text for Inline Code.
-func FInlineCode() string { return In(i18n.Locale()).FInlineCode() }
+func FInlineCode() string {
+	return i18n.Say(func(l string) string { return In(l).FInlineCode() })
+}
 
 // FInlineCode says "行内代码"
 // in the language of msgs.
@@ -1142,7 +1248,9 @@ func (msgs Messages) FInlineCode() string {
 // in the language the app shows.
 //
 // Interface text for Insert Blockquote.
-func FInsertBlockquote() string { return In(i18n.Locale()).FInsertBlockquote() }
+func FInsertBlockquote() string {
+	return i18n.Say(func(l string) string { return In(l).FInsertBlockquote() })
+}
 
 // FInsertBlockquote says "插入引用"
 // in the language of msgs.
@@ -1156,7 +1264,9 @@ func (msgs Messages) FInsertBlockquote() string {
 // in the language the app shows.
 //
 // Interface text for Insert Task List.
-func FInsertTaskList() string { return In(i18n.Locale()).FInsertTaskList() }
+func FInsertTaskList() string {
+	return i18n.Say(func(l string) string { return In(l).FInsertTaskList() })
+}
 
 // FInsertTaskList says "插入任务列表"
 // in the language of msgs.
@@ -1170,7 +1280,9 @@ func (msgs Messages) FInsertTaskList() string {
 // in the language the app shows.
 //
 // Interface text for Insert Code Block.
-func FInsertCodeBlock() string { return In(i18n.Locale()).FInsertCodeBlock() }
+func FInsertCodeBlock() string {
+	return i18n.Say(func(l string) string { return In(l).FInsertCodeBlock() })
+}
 
 // FInsertCodeBlock says "插入代码块"
 // in the language of msgs.
@@ -1184,7 +1296,9 @@ func (msgs Messages) FInsertCodeBlock() string {
 // in the language the app shows.
 //
 // Interface text for Insert / Edit Link.
-func FInsertEditLink() string { return In(i18n.Locale()).FInsertEditLink() }
+func FInsertEditLink() string {
+	return i18n.Say(func(l string) string { return In(l).FInsertEditLink() })
+}
 
 // FInsertEditLink says "插入 / 编辑链接"
 // in the language of msgs.
@@ -1198,7 +1312,9 @@ func (msgs Messages) FInsertEditLink() string {
 // in the language the app shows.
 //
 // Interface text for Bulleted List.
-func FBulletedList() string { return In(i18n.Locale()).FBulletedList() }
+func FBulletedList() string {
+	return i18n.Say(func(l string) string { return In(l).FBulletedList() })
+}
 
 // FBulletedList says "无序列表"
 // in the language of msgs.
@@ -1212,7 +1328,9 @@ func (msgs Messages) FBulletedList() string {
 // in the language the app shows.
 //
 // Interface text for Numbered List.
-func FNumberedList() string { return In(i18n.Locale()).FNumberedList() }
+func FNumberedList() string {
+	return i18n.Say(func(l string) string { return In(l).FNumberedList() })
+}
 
 // FNumberedList says "有序列表"
 // in the language of msgs.
@@ -1226,7 +1344,9 @@ func (msgs Messages) FNumberedList() string {
 // in the language the app shows.
 //
 // Interface text for Undo.
-func FUndo() string { return In(i18n.Locale()).FUndo() }
+func FUndo() string {
+	return i18n.Say(func(l string) string { return In(l).FUndo() })
+}
 
 // FUndo says "撤销"
 // in the language of msgs.
@@ -1240,7 +1360,9 @@ func (msgs Messages) FUndo() string {
 // in the language the app shows.
 //
 // Interface text for Redo.
-func FRedo() string { return In(i18n.Locale()).FRedo() }
+func FRedo() string {
+	return i18n.Say(func(l string) string { return In(l).FRedo() })
+}
 
 // FRedo says "重做"
 // in the language of msgs.
@@ -1255,7 +1377,7 @@ func (msgs Messages) FRedo() string {
 //
 // Interface text for Use Save As to give an existing file a new name..
 func FUseSaveAsToGiveAnExistingFileA() string {
-	return In(i18n.Locale()).FUseSaveAsToGiveAnExistingFileA()
+	return i18n.Say(func(l string) string { return In(l).FUseSaveAsToGiveAnExistingFileA() })
 }
 
 // FUseSaveAsToGiveAnExistingFileA says "已有文件可通过“另存为”设置新名称"
@@ -1270,7 +1392,9 @@ func (msgs Messages) FUseSaveAsToGiveAnExistingFileA() string {
 // in the language the app shows.
 //
 // Interface text for Untitled Document.
-func FUntitledDocument() string { return In(i18n.Locale()).FUntitledDocument() }
+func FUntitledDocument() string {
+	return i18n.Say(func(l string) string { return In(l).FUntitledDocument() })
+}
 
 // FUntitledDocument says "未命名文稿"
 // in the language of msgs.
@@ -1285,7 +1409,7 @@ func (msgs Messages) FUntitledDocument() string {
 //
 // Interface text for Quick Note is available in the desktop app..
 func FQuickNoteIsAvailableInTheDesktopApp() string {
-	return In(i18n.Locale()).FQuickNoteIsAvailableInTheDesktopApp()
+	return i18n.Say(func(l string) string { return In(l).FQuickNoteIsAvailableInTheDesktopApp() })
 }
 
 // FQuickNoteIsAvailableInTheDesktopApp says "随手记只在桌面版可用"
@@ -1300,7 +1424,9 @@ func (msgs Messages) FQuickNoteIsAvailableInTheDesktopApp() string {
 // in the language the app shows.
 //
 // Interface text for Heading not found..
-func FHeadingNotFound() string { return In(i18n.Locale()).FHeadingNotFound() }
+func FHeadingNotFound() string {
+	return i18n.Say(func(l string) string { return In(l).FHeadingNotFound() })
+}
 
 // FHeadingNotFound says "没有找到这个标题"
 // in the language of msgs.
@@ -1314,7 +1440,9 @@ func (msgs Messages) FHeadingNotFound() string {
 // in the language the app shows.
 //
 // Interface text for This type of link is not supported..
-func FThisTypeOfLinkIsNotSupported() string { return In(i18n.Locale()).FThisTypeOfLinkIsNotSupported() }
+func FThisTypeOfLinkIsNotSupported() string {
+	return i18n.Say(func(l string) string { return In(l).FThisTypeOfLinkIsNotSupported() })
+}
 
 // FThisTypeOfLinkIsNotSupported says "不支持打开此类链接"
 // in the language of msgs.
@@ -1329,7 +1457,7 @@ func (msgs Messages) FThisTypeOfLinkIsNotSupported() string {
 //
 // Interface text for The document changed. Reopen the editing panel..
 func FTheDocumentChangedReopenTheEditingPanel() string {
-	return In(i18n.Locale()).FTheDocumentChangedReopenTheEditingPanel()
+	return i18n.Say(func(l string) string { return In(l).FTheDocumentChangedReopenTheEditingPanel() })
 }
 
 // FTheDocumentChangedReopenTheEditingPanel says "文稿已变化，请重新打开编辑面板"
@@ -1344,7 +1472,9 @@ func (msgs Messages) FTheDocumentChangedReopenTheEditingPanel() string {
 // in the language the app shows.
 //
 // Interface text for Note.
-func FNote() string { return In(i18n.Locale()).FNote() }
+func FNote() string {
+	return i18n.Say(func(l string) string { return In(l).FNote() })
+}
 
 // FNote says "说明"
 // in the language of msgs.
@@ -1358,7 +1488,9 @@ func (msgs Messages) FNote() string {
 // in the language the app shows.
 //
 // Interface text for Bold.
-func FBold() string { return In(i18n.Locale()).FBold() }
+func FBold() string {
+	return i18n.Say(func(l string) string { return In(l).FBold() })
+}
 
 // FBold says "加粗"
 // in the language of msgs.
@@ -1372,7 +1504,9 @@ func (msgs Messages) FBold() string {
 // in the language the app shows.
 //
 // Interface text for Italic.
-func FItalic() string { return In(i18n.Locale()).FItalic() }
+func FItalic() string {
+	return i18n.Say(func(l string) string { return In(l).FItalic() })
+}
 
 // FItalic says "斜体"
 // in the language of msgs.
@@ -1386,7 +1520,9 @@ func (msgs Messages) FItalic() string {
 // in the language the app shows.
 //
 // Interface text for Blockquote.
-func FBlockquote() string { return In(i18n.Locale()).FBlockquote() }
+func FBlockquote() string {
+	return i18n.Say(func(l string) string { return In(l).FBlockquote() })
+}
 
 // FBlockquote says "引用"
 // in the language of msgs.
@@ -1400,7 +1536,9 @@ func (msgs Messages) FBlockquote() string {
 // in the language the app shows.
 //
 // Interface text for Task List.
-func FTaskList() string { return In(i18n.Locale()).FTaskList() }
+func FTaskList() string {
+	return i18n.Say(func(l string) string { return In(l).FTaskList() })
+}
 
 // FTaskList says "任务列表"
 // in the language of msgs.
@@ -1414,7 +1552,9 @@ func (msgs Messages) FTaskList() string {
 // in the language the app shows.
 //
 // Interface text for Link.
-func FLink() string { return In(i18n.Locale()).FLink() }
+func FLink() string {
+	return i18n.Say(func(l string) string { return In(l).FLink() })
+}
 
 // FLink says "链接"
 // in the language of msgs.
@@ -1428,7 +1568,9 @@ func (msgs Messages) FLink() string {
 // in the language the app shows.
 //
 // Interface text for Table.
-func FTable() string { return In(i18n.Locale()).FTable() }
+func FTable() string {
+	return i18n.Say(func(l string) string { return In(l).FTable() })
+}
 
 // FTable says "表格"
 // in the language of msgs.
@@ -1442,7 +1584,9 @@ func (msgs Messages) FTable() string {
 // in the language the app shows.
 //
 // Interface text for Code Block.
-func FCodeBlock() string { return In(i18n.Locale()).FCodeBlock() }
+func FCodeBlock() string {
+	return i18n.Say(func(l string) string { return In(l).FCodeBlock() })
+}
 
 // FCodeBlock says "代码块"
 // in the language of msgs.
@@ -1456,7 +1600,9 @@ func (msgs Messages) FCodeBlock() string {
 // in the language the app shows.
 //
 // Interface text for Source.
-func FSource() string { return In(i18n.Locale()).FSource() }
+func FSource() string {
+	return i18n.Say(func(l string) string { return In(l).FSource() })
+}
 
 // FSource says "源码"
 // in the language of msgs.
@@ -1470,7 +1616,9 @@ func (msgs Messages) FSource() string {
 // in the language the app shows.
 //
 // Interface text for Open.
-func FOpen() string { return In(i18n.Locale()).FOpen() }
+func FOpen() string {
+	return i18n.Say(func(l string) string { return In(l).FOpen() })
+}
 
 // FOpen says "打开"
 // in the language of msgs.
@@ -1485,7 +1633,7 @@ func (msgs Messages) FOpen() string {
 //
 // Interface text for Loaded the Latest Version from Disk.
 func FLoadedTheLatestVersionFromDisk() string {
-	return In(i18n.Locale()).FLoadedTheLatestVersionFromDisk()
+	return i18n.Say(func(l string) string { return In(l).FLoadedTheLatestVersionFromDisk() })
 }
 
 // FLoadedTheLatestVersionFromDisk says "已载入磁盘上的新版本"
@@ -1500,7 +1648,9 @@ func (msgs Messages) FLoadedTheLatestVersionFromDisk() string {
 // in the language the app shows.
 //
 // Interface text for Press a shortcut….
-func FPressAShortcut() string { return In(i18n.Locale()).FPressAShortcut() }
+func FPressAShortcut() string {
+	return i18n.Say(func(l string) string { return In(l).FPressAShortcut() })
+}
 
 // FPressAShortcut says "按下快捷键…"
 // in the language of msgs.
@@ -1514,7 +1664,9 @@ func (msgs Messages) FPressAShortcut() string {
 // in the language the app shows.
 //
 // Interface text for Saved as Draft.
-func FSavedAsDraft() string { return In(i18n.Locale()).FSavedAsDraft() }
+func FSavedAsDraft() string {
+	return i18n.Say(func(l string) string { return In(l).FSavedAsDraft() })
+}
 
 // FSavedAsDraft says "已存为草稿"
 // in the language of msgs.
@@ -1528,7 +1680,9 @@ func (msgs Messages) FSavedAsDraft() string {
 // in the language the app shows.
 //
 // Interface text for The image could not be decoded..
-func FTheImageCouldNotBeDecoded() string { return In(i18n.Locale()).FTheImageCouldNotBeDecoded() }
+func FTheImageCouldNotBeDecoded() string {
+	return i18n.Say(func(l string) string { return In(l).FTheImageCouldNotBeDecoded() })
+}
 
 // FTheImageCouldNotBeDecoded says "图片无法解码"
 // in the language of msgs.
@@ -1542,7 +1696,9 @@ func (msgs Messages) FTheImageCouldNotBeDecoded() string {
 // in the language the app shows.
 //
 // Interface text for The image took too long to load..
-func FTheImageTookTooLongToLoad() string { return In(i18n.Locale()).FTheImageTookTooLongToLoad() }
+func FTheImageTookTooLongToLoad() string {
+	return i18n.Say(func(l string) string { return In(l).FTheImageTookTooLongToLoad() })
+}
 
 // FTheImageTookTooLongToLoad says "图片加载超时"
 // in the language of msgs.
@@ -1557,7 +1713,7 @@ func (msgs Messages) FTheImageTookTooLongToLoad() string {
 //
 // Interface text for Clipboard unavailable. Download HTML instead..
 func FClipboardUnavailableDownloadHTMLInstead() string {
-	return In(i18n.Locale()).FClipboardUnavailableDownloadHTMLInstead()
+	return i18n.Say(func(l string) string { return In(l).FClipboardUnavailableDownloadHTMLInstead() })
 }
 
 // FClipboardUnavailableDownloadHTMLInstead says "剪贴板不可用，请下载 HTML"
@@ -1574,7 +1730,7 @@ func (msgs Messages) FClipboardUnavailableDownloadHTMLInstead() string {
 // Interface text for Enter an https://, http://, mailto:, or #heading
 // link..
 func FEnterAnHttpsHttpMailtoOrHeadingLink() string {
-	return In(i18n.Locale()).FEnterAnHttpsHttpMailtoOrHeadingLink()
+	return i18n.Say(func(l string) string { return In(l).FEnterAnHttpsHttpMailtoOrHeadingLink() })
 }
 
 // FEnterAnHttpsHttpMailtoOrHeadingLink says "请输入 https://、http://、mailto: 或 #标题 链接"
@@ -1590,7 +1746,9 @@ func (msgs Messages) FEnterAnHttpsHttpMailtoOrHeadingLink() string {
 // in the language the app shows.
 //
 // Interface text for A table needs at least one column..
-func FATableNeedsAtLeastOneColumn() string { return In(i18n.Locale()).FATableNeedsAtLeastOneColumn() }
+func FATableNeedsAtLeastOneColumn() string {
+	return i18n.Say(func(l string) string { return In(l).FATableNeedsAtLeastOneColumn() })
+}
 
 // FATableNeedsAtLeastOneColumn says "表格至少需要一列"
 // in the language of msgs.
@@ -1604,7 +1762,9 @@ func (msgs Messages) FATableNeedsAtLeastOneColumn() string {
 // in the language the app shows.
 //
 // Interface text for Mark as Incomplete.
-func FMarkAsIncomplete() string { return In(i18n.Locale()).FMarkAsIncomplete() }
+func FMarkAsIncomplete() string {
+	return i18n.Say(func(l string) string { return In(l).FMarkAsIncomplete() })
+}
 
 // FMarkAsIncomplete says "标记为未完成"
 // in the language of msgs.
@@ -1618,7 +1778,9 @@ func (msgs Messages) FMarkAsIncomplete() string {
 // in the language the app shows.
 //
 // Interface text for Mark as Complete.
-func FMarkAsComplete() string { return In(i18n.Locale()).FMarkAsComplete() }
+func FMarkAsComplete() string {
+	return i18n.Say(func(l string) string { return In(l).FMarkAsComplete() })
+}
 
 // FMarkAsComplete says "标记为已完成"
 // in the language of msgs.
@@ -1634,7 +1796,7 @@ func (msgs Messages) FMarkAsComplete() string {
 // Link tooltip: click while holding the modifier key (⌘ on macOS, Ctrl
 // elsewhere) to open the link.
 func FCtrlClickToOpenTheLink(shortcut string) string {
-	return In(i18n.Locale()).FCtrlClickToOpenTheLink(shortcut)
+	return i18n.Say(func(l string) string { return In(l).FCtrlClickToOpenTheLink(shortcut) })
 }
 
 // FCtrlClickToOpenTheLink says "{shortcut} 点击打开链接"
@@ -1650,7 +1812,9 @@ func (msgs Messages) FCtrlClickToOpenTheLink(shortcut string) string {
 // in the language the app shows.
 //
 // Interface text for Start with a sentence….
-func FStartWithASentence() string { return In(i18n.Locale()).FStartWithASentence() }
+func FStartWithASentence() string {
+	return i18n.Say(func(l string) string { return In(l).FStartWithASentence() })
+}
 
 // FStartWithASentence says "从一句话开始……"
 // in the language of msgs.
@@ -1664,7 +1828,9 @@ func (msgs Messages) FStartWithASentence() string {
 // in the language the app shows.
 //
 // Interface text for Document Text.
-func FDocumentText() string { return In(i18n.Locale()).FDocumentText() }
+func FDocumentText() string {
+	return i18n.Say(func(l string) string { return In(l).FDocumentText() })
+}
 
 // FDocumentText says "文稿正文"
 // in the language of msgs.
@@ -1678,7 +1844,9 @@ func (msgs Messages) FDocumentText() string {
 // in the language the app shows.
 //
 // Interface text for Complete.
-func FComplete() string { return In(i18n.Locale()).FComplete() }
+func FComplete() string {
+	return i18n.Say(func(l string) string { return In(l).FComplete() })
+}
 
 // FComplete says "已完成"
 // in the language of msgs.
@@ -1692,7 +1860,9 @@ func (msgs Messages) FComplete() string {
 // in the language the app shows.
 //
 // Interface text for Incomplete.
-func FIncomplete() string { return In(i18n.Locale()).FIncomplete() }
+func FIncomplete() string {
+	return i18n.Say(func(l string) string { return In(l).FIncomplete() })
+}
 
 // FIncomplete says "未完成"
 // in the language of msgs.
@@ -1706,7 +1876,9 @@ func (msgs Messages) FIncomplete() string {
 // in the language the app shows.
 //
 // Interface text for Tip.
-func FTip() string { return In(i18n.Locale()).FTip() }
+func FTip() string {
+	return i18n.Say(func(l string) string { return In(l).FTip() })
+}
 
 // FTip says "提示"
 // in the language of msgs.
@@ -1720,7 +1892,9 @@ func (msgs Messages) FTip() string {
 // in the language the app shows.
 //
 // Interface text for Important.
-func FImportant() string { return In(i18n.Locale()).FImportant() }
+func FImportant() string {
+	return i18n.Say(func(l string) string { return In(l).FImportant() })
+}
 
 // FImportant says "重要"
 // in the language of msgs.
@@ -1734,7 +1908,9 @@ func (msgs Messages) FImportant() string {
 // in the language the app shows.
 //
 // Interface text for Warning.
-func FWarning() string { return In(i18n.Locale()).FWarning() }
+func FWarning() string {
+	return i18n.Say(func(l string) string { return In(l).FWarning() })
+}
 
 // FWarning says "警告"
 // in the language of msgs.
@@ -1748,7 +1924,9 @@ func (msgs Messages) FWarning() string {
 // in the language the app shows.
 //
 // Interface text for Caution.
-func FCaution() string { return In(i18n.Locale()).FCaution() }
+func FCaution() string {
+	return i18n.Say(func(l string) string { return In(l).FCaution() })
+}
 
 // FCaution says "注意"
 // in the language of msgs.
@@ -1762,7 +1940,9 @@ func (msgs Messages) FCaution() string {
 // in the language the app shows.
 //
 // Interface text for External Image.
-func FExternalImage() string { return In(i18n.Locale()).FExternalImage() }
+func FExternalImage() string {
+	return i18n.Say(func(l string) string { return In(l).FExternalImage() })
+}
 
 // FExternalImage says "外链图片"
 // in the language of msgs.
@@ -1776,7 +1956,9 @@ func (msgs Messages) FExternalImage() string {
 // in the language the app shows.
 //
 // Interface text for (View Online).
-func FViewOnline() string { return In(i18n.Locale()).FViewOnline() }
+func FViewOnline() string {
+	return i18n.Say(func(l string) string { return In(l).FViewOnline() })
+}
 
 // FViewOnline says "（联网查看）"
 // in the language of msgs.
@@ -1791,7 +1973,9 @@ func (msgs Messages) FViewOnline() string {
 //
 // Accessible name for an inline image in the reading view; activating it
 // opens the full-size image viewer.
-func FViewImage() string { return In(i18n.Locale()).FViewImage() }
+func FViewImage() string {
+	return i18n.Say(func(l string) string { return In(l).FViewImage() })
+}
 
 // FViewImage says "查看图片"
 // in the language of msgs.
@@ -1806,7 +1990,9 @@ func (msgs Messages) FViewImage() string {
 // in the language the app shows.
 //
 // Interface text for Missing Image:.
-func FMissingImage() string { return In(i18n.Locale()).FMissingImage() }
+func FMissingImage() string {
+	return i18n.Say(func(l string) string { return In(l).FMissingImage() })
+}
 
 // FMissingImage says "图片缺失："
 // in the language of msgs.
@@ -1820,7 +2006,9 @@ func (msgs Messages) FMissingImage() string {
 // in the language the app shows.
 //
 // Interface text for Unreadable Image:.
-func FUnreadableImage() string { return In(i18n.Locale()).FUnreadableImage() }
+func FUnreadableImage() string {
+	return i18n.Say(func(l string) string { return In(l).FUnreadableImage() })
+}
 
 // FUnreadableImage says "图片无法读取："
 // in the language of msgs.
@@ -1834,7 +2022,9 @@ func (msgs Messages) FUnreadableImage() string {
 // in the language the app shows.
 //
 // Interface text for Document Properties.
-func FDocumentProperties() string { return In(i18n.Locale()).FDocumentProperties() }
+func FDocumentProperties() string {
+	return i18n.Say(func(l string) string { return In(l).FDocumentProperties() })
+}
 
 // FDocumentProperties says "文稿属性"
 // in the language of msgs.
@@ -1850,7 +2040,7 @@ func (msgs Messages) FDocumentProperties() string {
 // Interface text for The local service is unavailable. Keep this window
 // open..
 func FTheLocalServiceIsUnavailableKeepThisWindowOpen() string {
-	return In(i18n.Locale()).FTheLocalServiceIsUnavailableKeepThisWindowOpen()
+	return i18n.Say(func(l string) string { return In(l).FTheLocalServiceIsUnavailableKeepThisWindowOpen() })
 }
 
 // FTheLocalServiceIsUnavailableKeepThisWindowOpen says "本地服务暂时不可用，请保留当前窗口"
@@ -1866,7 +2056,9 @@ func (msgs Messages) FTheLocalServiceIsUnavailableKeepThisWindowOpen() string {
 // in the language the app shows.
 //
 // Interface text for Liubai.
-func FLiubai() string { return In(i18n.Locale()).FLiubai() }
+func FLiubai() string {
+	return i18n.Say(func(l string) string { return In(l).FLiubai() })
+}
 
 // FLiubai says "留白"
 // in the language of msgs.
@@ -1880,7 +2072,9 @@ func (msgs Messages) FLiubai() string {
 // in the language the app shows.
 //
 // Interface text for Sidebar: Recent Documents.
-func FSidebarRecentDocuments() string { return In(i18n.Locale()).FSidebarRecentDocuments() }
+func FSidebarRecentDocuments() string {
+	return i18n.Say(func(l string) string { return In(l).FSidebarRecentDocuments() })
+}
 
 // FSidebarRecentDocuments says "侧栏：最近文稿"
 // in the language of msgs.
@@ -1894,7 +2088,9 @@ func (msgs Messages) FSidebarRecentDocuments() string {
 // in the language the app shows.
 //
 // Interface text for Sidebar.
-func FSidebar() string { return In(i18n.Locale()).FSidebar() }
+func FSidebar() string {
+	return i18n.Say(func(l string) string { return In(l).FSidebar() })
+}
 
 // FSidebar says "侧栏"
 // in the language of msgs.
@@ -1908,7 +2104,9 @@ func (msgs Messages) FSidebar() string {
 // in the language the app shows.
 //
 // Interface text for Rename.
-func FRename2() string { return In(i18n.Locale()).FRename2() }
+func FRename2() string {
+	return i18n.Say(func(l string) string { return In(l).FRename2() })
+}
 
 // FRename2 says "重命名"
 // in the language of msgs.
@@ -1922,7 +2120,9 @@ func (msgs Messages) FRename2() string {
 // in the language the app shows.
 //
 // Interface text for Opening.
-func FOpening() string { return In(i18n.Locale()).FOpening() }
+func FOpening() string {
+	return i18n.Say(func(l string) string { return In(l).FOpening() })
+}
 
 // FOpening says "正在打开"
 // in the language of msgs.
@@ -1936,7 +2136,9 @@ func (msgs Messages) FOpening() string {
 // in the language the app shows.
 //
 // Interface text for View.
-func FView() string { return In(i18n.Locale()).FView() }
+func FView() string {
+	return i18n.Say(func(l string) string { return In(l).FView() })
+}
 
 // FView says "视图"
 // in the language of msgs.
@@ -1950,7 +2152,9 @@ func (msgs Messages) FView() string {
 // in the language the app shows.
 //
 // Interface text for Show the editor.
-func FShowTheEditor() string { return In(i18n.Locale()).FShowTheEditor() }
+func FShowTheEditor() string {
+	return i18n.Say(func(l string) string { return In(l).FShowTheEditor() })
+}
 
 // FShowTheEditor says "只显示编辑区"
 // in the language of msgs.
@@ -1964,7 +2168,9 @@ func (msgs Messages) FShowTheEditor() string {
 // in the language the app shows.
 //
 // Interface text for Edit.
-func FEdit() string { return In(i18n.Locale()).FEdit() }
+func FEdit() string {
+	return i18n.Say(func(l string) string { return In(l).FEdit() })
+}
 
 // FEdit says "编辑"
 // in the language of msgs.
@@ -1980,7 +2186,7 @@ func (msgs Messages) FEdit() string {
 // Tooltip of the Split view button. The tooltip shows the shortcut beside
 // it.
 func FShowTheEditorAndReadingViewSideBySide() string {
-	return In(i18n.Locale()).FShowTheEditorAndReadingViewSideBySide()
+	return i18n.Say(func(l string) string { return In(l).FShowTheEditorAndReadingViewSideBySide() })
 }
 
 // FShowTheEditorAndReadingViewSideBySide says "编辑区和阅读视图并排"
@@ -1996,7 +2202,9 @@ func (msgs Messages) FShowTheEditorAndReadingViewSideBySide() string {
 // in the language the app shows.
 //
 // Interface text for Split.
-func FSplit() string { return In(i18n.Locale()).FSplit() }
+func FSplit() string {
+	return i18n.Say(func(l string) string { return In(l).FSplit() })
+}
 
 // FSplit says "分栏"
 // in the language of msgs.
@@ -2011,7 +2219,9 @@ func (msgs Messages) FSplit() string {
 //
 // Tooltip of the Read view button. The tooltip shows the shortcut beside
 // it.
-func FShowTheFormattedDocumentR() string { return In(i18n.Locale()).FShowTheFormattedDocumentR() }
+func FShowTheFormattedDocumentR() string {
+	return i18n.Say(func(l string) string { return In(l).FShowTheFormattedDocumentR() })
+}
 
 // FShowTheFormattedDocumentR says "只显示排好版的文稿"
 // in the language of msgs.
@@ -2026,7 +2236,9 @@ func (msgs Messages) FShowTheFormattedDocumentR() string {
 // in the language the app shows.
 //
 // Interface text for Read.
-func FRead() string { return In(i18n.Locale()).FRead() }
+func FRead() string {
+	return i18n.Say(func(l string) string { return In(l).FRead() })
+}
 
 // FRead says "阅读"
 // in the language of msgs.
@@ -2040,7 +2252,9 @@ func (msgs Messages) FRead() string {
 // in the language the app shows.
 //
 // Interface text for Appearance and Typography.
-func FAppearanceAndTypography2() string { return In(i18n.Locale()).FAppearanceAndTypography2() }
+func FAppearanceAndTypography2() string {
+	return i18n.Say(func(l string) string { return In(l).FAppearanceAndTypography2() })
+}
 
 // FAppearanceAndTypography2 says "外观与排版"
 // in the language of msgs.
@@ -2052,7 +2266,9 @@ func (msgs Messages) FAppearanceAndTypography2() string {
 
 // FSettings says "设置…"
 // in the language the app shows.
-func FSettings() string { return In(i18n.Locale()).FSettings() }
+func FSettings() string {
+	return i18n.Say(func(l string) string { return In(l).FSettings() })
+}
 
 // FSettings says "设置…"
 // in the language of msgs.
@@ -2062,7 +2278,9 @@ func (msgs Messages) FSettings() string {
 
 // FSettingsTitle says "设置"
 // in the language the app shows.
-func FSettingsTitle() string { return In(i18n.Locale()).FSettingsTitle() }
+func FSettingsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).FSettingsTitle() })
+}
 
 // FSettingsTitle says "设置"
 // in the language of msgs.
@@ -2072,7 +2290,9 @@ func (msgs Messages) FSettingsTitle() string {
 
 // FAppearance says "外观"
 // in the language the app shows.
-func FAppearance() string { return In(i18n.Locale()).FAppearance() }
+func FAppearance() string {
+	return i18n.Say(func(l string) string { return In(l).FAppearance() })
+}
 
 // FAppearance says "外观"
 // in the language of msgs.
@@ -2082,7 +2302,9 @@ func (msgs Messages) FAppearance() string {
 
 // FLaunchAtLogin says "登录时启动"
 // in the language the app shows.
-func FLaunchAtLogin() string { return In(i18n.Locale()).FLaunchAtLogin() }
+func FLaunchAtLogin() string {
+	return i18n.Say(func(l string) string { return In(l).FLaunchAtLogin() })
+}
 
 // FLaunchAtLogin says "登录时启动"
 // in the language of msgs.
@@ -2095,7 +2317,7 @@ func (msgs Messages) FLaunchAtLogin() string {
 //
 // Interface text for Export PDF, Word, HTML, ZIP, or copy rich text.
 func FExportPDFWordHTMLZIPOrCopyRichText() string {
-	return In(i18n.Locale()).FExportPDFWordHTMLZIPOrCopyRichText()
+	return i18n.Say(func(l string) string { return In(l).FExportPDFWordHTMLZIPOrCopyRichText() })
 }
 
 // FExportPDFWordHTMLZIPOrCopyRichText says "导出 PDF、Word、HTML、ZIP 或复制富文本"
@@ -2110,7 +2332,9 @@ func (msgs Messages) FExportPDFWordHTMLZIPOrCopyRichText() string {
 // in the language the app shows.
 //
 // Interface text for Export.
-func FExport2() string { return In(i18n.Locale()).FExport2() }
+func FExport2() string {
+	return i18n.Say(func(l string) string { return In(l).FExport2() })
+}
 
 // FExport2 says "导出"
 // in the language of msgs.
@@ -2124,7 +2348,9 @@ func (msgs Messages) FExport2() string {
 // in the language the app shows.
 //
 // Interface text for More.
-func FMore() string { return In(i18n.Locale()).FMore() }
+func FMore() string {
+	return i18n.Say(func(l string) string { return In(l).FMore() })
+}
 
 // FMore says "更多"
 // in the language of msgs.
@@ -2138,7 +2364,9 @@ func (msgs Messages) FMore() string {
 // in the language the app shows.
 //
 // Interface text for Split View only.
-func FSplitViewOnly() string { return In(i18n.Locale()).FSplitViewOnly() }
+func FSplitViewOnly() string {
+	return i18n.Say(func(l string) string { return In(l).FSplitViewOnly() })
+}
 
 // FSplitViewOnly says "仅分栏可用"
 // in the language of msgs.
@@ -2152,7 +2380,9 @@ func (msgs Messages) FSplitViewOnly() string {
 // in the language the app shows.
 //
 // Interface text for Heading Level.
-func FHeadingLevel() string { return In(i18n.Locale()).FHeadingLevel() }
+func FHeadingLevel() string {
+	return i18n.Say(func(l string) string { return In(l).FHeadingLevel() })
+}
 
 // FHeadingLevel says "标题级别"
 // in the language of msgs.
@@ -2166,7 +2396,9 @@ func (msgs Messages) FHeadingLevel() string {
 // in the language the app shows.
 //
 // Interface text for Retry Save.
-func FRetrySave() string { return In(i18n.Locale()).FRetrySave() }
+func FRetrySave() string {
+	return i18n.Say(func(l string) string { return In(l).FRetrySave() })
+}
 
 // FRetrySave says "重试保存"
 // in the language of msgs.
@@ -2180,7 +2412,9 @@ func (msgs Messages) FRetrySave() string {
 // in the language the app shows.
 //
 // Interface text for View Disk Version.
-func FViewDiskVersion() string { return In(i18n.Locale()).FViewDiskVersion() }
+func FViewDiskVersion() string {
+	return i18n.Say(func(l string) string { return In(l).FViewDiskVersion() })
+}
 
 // FViewDiskVersion says "查看磁盘版本"
 // in the language of msgs.
@@ -2195,7 +2429,9 @@ func (msgs Messages) FViewDiskVersion() string {
 //
 // Banner button that loads the document's latest saved version after a save
 // failed because the document changed.
-func FReload() string { return In(i18n.Locale()).FReload() }
+func FReload() string {
+	return i18n.Say(func(l string) string { return In(l).FReload() })
+}
 
 // FReload says "重新载入"
 // in the language of msgs.
@@ -2210,7 +2446,9 @@ func (msgs Messages) FReload() string {
 // in the language the app shows.
 //
 // Interface text for Overwrite with Current Version.
-func FOverwriteWithCurrentVersion() string { return In(i18n.Locale()).FOverwriteWithCurrentVersion() }
+func FOverwriteWithCurrentVersion() string {
+	return i18n.Say(func(l string) string { return In(l).FOverwriteWithCurrentVersion() })
+}
 
 // FOverwriteWithCurrentVersion says "用当前版本覆盖"
 // in the language of msgs.
@@ -2224,7 +2462,9 @@ func (msgs Messages) FOverwriteWithCurrentVersion() string {
 // in the language the app shows.
 //
 // Interface text for Show in Finder.
-func FShowInFinder() string { return In(i18n.Locale()).FShowInFinder() }
+func FShowInFinder() string {
+	return i18n.Say(func(l string) string { return In(l).FShowInFinder() })
+}
 
 // FShowInFinder says "在 Finder 中显示"
 // in the language of msgs.
@@ -2239,7 +2479,9 @@ func (msgs Messages) FShowInFinder() string {
 //
 // Interface text for Show in File Explorer, on Windows in place of Show in
 // Finder.
-func FShowInFileExplorer() string { return In(i18n.Locale()).FShowInFileExplorer() }
+func FShowInFileExplorer() string {
+	return i18n.Say(func(l string) string { return In(l).FShowInFileExplorer() })
+}
 
 // FShowInFileExplorer says "在资源管理器中显示"
 // in the language of msgs.
@@ -2254,7 +2496,9 @@ func (msgs Messages) FShowInFileExplorer() string {
 // in the language the app shows.
 //
 // Interface text for Editor.
-func FEditor() string { return In(i18n.Locale()).FEditor() }
+func FEditor() string {
+	return i18n.Say(func(l string) string { return In(l).FEditor() })
+}
 
 // FEditor says "编辑区"
 // in the language of msgs.
@@ -2268,7 +2512,9 @@ func (msgs Messages) FEditor() string {
 // in the language the app shows.
 //
 // Interface text for Format.
-func FFormat() string { return In(i18n.Locale()).FFormat() }
+func FFormat() string {
+	return i18n.Say(func(l string) string { return In(l).FFormat() })
+}
 
 // FFormat says "格式"
 // in the language of msgs.
@@ -2282,7 +2528,9 @@ func (msgs Messages) FFormat() string {
 // in the language the app shows.
 //
 // Interface text for Document Editor.
-func FDocumentEditor() string { return In(i18n.Locale()).FDocumentEditor() }
+func FDocumentEditor() string {
+	return i18n.Say(func(l string) string { return In(l).FDocumentEditor() })
+}
 
 // FDocumentEditor says "文稿编辑区"
 // in the language of msgs.
@@ -2296,7 +2544,9 @@ func (msgs Messages) FDocumentEditor() string {
 // in the language the app shows.
 //
 // Interface text for 0 words.
-func F0Words() string { return In(i18n.Locale()).F0Words() }
+func F0Words() string {
+	return i18n.Say(func(l string) string { return In(l).F0Words() })
+}
 
 // F0Words says "0 字"
 // in the language of msgs.
@@ -2310,7 +2560,9 @@ func (msgs Messages) F0Words() string {
 // in the language the app shows.
 //
 // Interface text for Reading Preview.
-func FReadingPreview() string { return In(i18n.Locale()).FReadingPreview() }
+func FReadingPreview() string {
+	return i18n.Say(func(l string) string { return In(l).FReadingPreview() })
+}
 
 // FReadingPreview says "阅读预览"
 // in the language of msgs.
@@ -2324,7 +2576,9 @@ func (msgs Messages) FReadingPreview() string {
 // in the language the app shows.
 //
 // Interface text for Reading View.
-func FReadingView() string { return In(i18n.Locale()).FReadingView() }
+func FReadingView() string {
+	return i18n.Say(func(l string) string { return In(l).FReadingView() })
+}
 
 // FReadingView says "阅读视图"
 // in the language of msgs.
@@ -2338,7 +2592,9 @@ func (msgs Messages) FReadingView() string {
 // in the language the app shows.
 //
 // Interface text for Read Only.
-func FReadOnly() string { return In(i18n.Locale()).FReadOnly() }
+func FReadOnly() string {
+	return i18n.Say(func(l string) string { return In(l).FReadOnly() })
+}
 
 // FReadOnly says "只读"
 // in the language of msgs.
@@ -2352,7 +2608,9 @@ func (msgs Messages) FReadOnly() string {
 // in the language the app shows.
 //
 // Interface text for Close Sidebar.
-func FCloseSidebar() string { return In(i18n.Locale()).FCloseSidebar() }
+func FCloseSidebar() string {
+	return i18n.Say(func(l string) string { return In(l).FCloseSidebar() })
+}
 
 // FCloseSidebar says "关闭侧栏"
 // in the language of msgs.
@@ -2366,7 +2624,9 @@ func (msgs Messages) FCloseSidebar() string {
 // in the language the app shows.
 //
 // Interface text for Open Local Markdown.
-func FOpenLocalMarkdown() string { return In(i18n.Locale()).FOpenLocalMarkdown() }
+func FOpenLocalMarkdown() string {
+	return i18n.Say(func(l string) string { return In(l).FOpenLocalMarkdown() })
+}
 
 // FOpenLocalMarkdown says "打开本地 Markdown"
 // in the language of msgs.
@@ -2380,7 +2640,9 @@ func (msgs Messages) FOpenLocalMarkdown() string {
 // in the language the app shows.
 //
 // Interface text for Close Appearance.
-func FCloseAppearance() string { return In(i18n.Locale()).FCloseAppearance() }
+func FCloseAppearance() string {
+	return i18n.Say(func(l string) string { return In(l).FCloseAppearance() })
+}
 
 // FCloseAppearance says "关闭外观"
 // in the language of msgs.
@@ -2394,7 +2656,9 @@ func (msgs Messages) FCloseAppearance() string {
 // in the language the app shows.
 //
 // Interface text for Theme.
-func FTheme() string { return In(i18n.Locale()).FTheme() }
+func FTheme() string {
+	return i18n.Say(func(l string) string { return In(l).FTheme() })
+}
 
 // FTheme says "主题"
 // in the language of msgs.
@@ -2408,7 +2672,9 @@ func (msgs Messages) FTheme() string {
 // in the language the app shows.
 //
 // Interface text for Follow System.
-func FFollowSystem() string { return In(i18n.Locale()).FFollowSystem() }
+func FFollowSystem() string {
+	return i18n.Say(func(l string) string { return In(l).FFollowSystem() })
+}
 
 // FFollowSystem says "跟随系统"
 // in the language of msgs.
@@ -2422,7 +2688,9 @@ func (msgs Messages) FFollowSystem() string {
 // in the language the app shows.
 //
 // Interface text for Font Size.
-func FFontSize() string { return In(i18n.Locale()).FFontSize() }
+func FFontSize() string {
+	return i18n.Say(func(l string) string { return In(l).FFontSize() })
+}
 
 // FFontSize says "字号"
 // in the language of msgs.
@@ -2436,7 +2704,9 @@ func (msgs Messages) FFontSize() string {
 // in the language the app shows.
 //
 // Interface text for Body Font Size.
-func FBodyFontSize() string { return In(i18n.Locale()).FBodyFontSize() }
+func FBodyFontSize() string {
+	return i18n.Say(func(l string) string { return In(l).FBodyFontSize() })
+}
 
 // FBodyFontSize says "正文字号"
 // in the language of msgs.
@@ -2450,7 +2720,9 @@ func (msgs Messages) FBodyFontSize() string {
 // in the language the app shows.
 //
 // Interface text for Line Width.
-func FLineWidth() string { return In(i18n.Locale()).FLineWidth() }
+func FLineWidth() string {
+	return i18n.Say(func(l string) string { return In(l).FLineWidth() })
+}
 
 // FLineWidth says "行宽"
 // in the language of msgs.
@@ -2464,7 +2736,9 @@ func (msgs Messages) FLineWidth() string {
 // in the language the app shows.
 //
 // Interface text for Body Line Width.
-func FBodyLineWidth() string { return In(i18n.Locale()).FBodyLineWidth() }
+func FBodyLineWidth() string {
+	return i18n.Say(func(l string) string { return In(l).FBodyLineWidth() })
+}
 
 // FBodyLineWidth says "正文行宽"
 // in the language of msgs.
@@ -2478,7 +2752,9 @@ func (msgs Messages) FBodyLineWidth() string {
 // in the language the app shows.
 //
 // Interface text for Comfortable.
-func FComfortable() string { return In(i18n.Locale()).FComfortable() }
+func FComfortable() string {
+	return i18n.Say(func(l string) string { return In(l).FComfortable() })
+}
 
 // FComfortable says "舒适"
 // in the language of msgs.
@@ -2492,7 +2768,9 @@ func (msgs Messages) FComfortable() string {
 // in the language the app shows.
 //
 // Interface text for Wide.
-func FWide() string { return In(i18n.Locale()).FWide() }
+func FWide() string {
+	return i18n.Say(func(l string) string { return In(l).FWide() })
+}
 
 // FWide says "宽阔"
 // in the language of msgs.
@@ -2506,7 +2784,9 @@ func (msgs Messages) FWide() string {
 // in the language the app shows.
 //
 // Line width option that uses the full desk width.
-func FFullWidth() string { return In(i18n.Locale()).FFullWidth() }
+func FFullWidth() string {
+	return i18n.Say(func(l string) string { return In(l).FFullWidth() })
+}
 
 // FFullWidth says "全宽"
 // in the language of msgs.
@@ -2522,7 +2802,7 @@ func (msgs Messages) FFullWidth() string {
 // Interface text for Changes apply immediately. Your document and editing
 // position are preserved..
 func FChangesApplyImmediatelyYourDocumentAndEditingPositionAre() string {
-	return In(i18n.Locale()).FChangesApplyImmediatelyYourDocumentAndEditingPositionAre()
+	return i18n.Say(func(l string) string { return In(l).FChangesApplyImmediatelyYourDocumentAndEditingPositionAre() })
 }
 
 // FChangesApplyImmediatelyYourDocumentAndEditingPositionAre says "选择即应用。你的文稿和编辑位置会保持原样。"
@@ -2538,7 +2818,9 @@ func (msgs Messages) FChangesApplyImmediatelyYourDocumentAndEditingPositionAre()
 // in the language the app shows.
 //
 // Link in the settings footer that opens the app's GitHub issue form.
-func FFeedback() string { return In(i18n.Locale()).FFeedback() }
+func FFeedback() string {
+	return i18n.Say(func(l string) string { return In(l).FFeedback() })
+}
 
 // FFeedback says "问题反馈…"
 // in the language of msgs.
@@ -2552,7 +2834,9 @@ func (msgs Messages) FFeedback() string {
 // in the language the app shows.
 //
 // Interface text for Close Quick Note Settings.
-func FCloseQuickNoteSettings() string { return In(i18n.Locale()).FCloseQuickNoteSettings() }
+func FCloseQuickNoteSettings() string {
+	return i18n.Say(func(l string) string { return In(l).FCloseQuickNoteSettings() })
+}
 
 // FCloseQuickNoteSettings says "关闭随手记设置"
 // in the language of msgs.
@@ -2566,7 +2850,9 @@ func (msgs Messages) FCloseQuickNoteSettings() string {
 // in the language the app shows.
 //
 // Interface text for Enable Quick Note.
-func FEnableQuickNote() string { return In(i18n.Locale()).FEnableQuickNote() }
+func FEnableQuickNote() string {
+	return i18n.Say(func(l string) string { return In(l).FEnableQuickNote() })
+}
 
 // FEnableQuickNote says "启用随手记"
 // in the language of msgs.
@@ -2580,7 +2866,9 @@ func (msgs Messages) FEnableQuickNote() string {
 // in the language the app shows.
 //
 // Interface text for Keyboard Shortcut.
-func FKeyboardShortcut() string { return In(i18n.Locale()).FKeyboardShortcut() }
+func FKeyboardShortcut() string {
+	return i18n.Say(func(l string) string { return In(l).FKeyboardShortcut() })
+}
 
 // FKeyboardShortcut says "快捷键"
 // in the language of msgs.
@@ -2595,7 +2883,7 @@ func (msgs Messages) FKeyboardShortcut() string {
 //
 // Interface text for Open Liubai in the background at login.
 func FOpenLiubaiInTheBackgroundAtLogin() string {
-	return In(i18n.Locale()).FOpenLiubaiInTheBackgroundAtLogin()
+	return i18n.Say(func(l string) string { return In(l).FOpenLiubaiInTheBackgroundAtLogin() })
 }
 
 // FOpenLiubaiInTheBackgroundAtLogin says "登录时在后台打开留白"
@@ -2611,7 +2899,7 @@ func (msgs Messages) FOpenLiubaiInTheBackgroundAtLogin() string {
 //
 // Quick note settings note; the shortcut saves the note as a draft.
 func FUseTheShortcutInAnyAppToWriteA(shortcut string) string {
-	return In(i18n.Locale()).FUseTheShortcutInAnyAppToWriteA(shortcut)
+	return i18n.Say(func(l string) string { return In(l).FUseTheShortcutInAnyAppToWriteA(shortcut) })
 }
 
 // FUseTheShortcutInAnyAppToWriteA says "在任何应用里按快捷键，写一句话，{shortcut} 存为草稿。"
@@ -2626,7 +2914,9 @@ func (msgs Messages) FUseTheShortcutInAnyAppToWriteA(shortcut string) string {
 // in the language the app shows.
 //
 // Interface text for Name Draft.
-func FNameDraft() string { return In(i18n.Locale()).FNameDraft() }
+func FNameDraft() string {
+	return i18n.Say(func(l string) string { return In(l).FNameDraft() })
+}
 
 // FNameDraft says "为草稿命名"
 // in the language of msgs.
@@ -2640,7 +2930,9 @@ func (msgs Messages) FNameDraft() string {
 // in the language the app shows.
 //
 // Interface text for Give This Page a Name.
-func FGiveThisPageAName() string { return In(i18n.Locale()).FGiveThisPageAName() }
+func FGiveThisPageAName() string {
+	return i18n.Say(func(l string) string { return In(l).FGiveThisPageAName() })
+}
 
 // FGiveThisPageAName says "给这一页一个名字"
 // in the language of msgs.
@@ -2654,7 +2946,9 @@ func (msgs Messages) FGiveThisPageAName() string {
 // in the language the app shows.
 //
 // Interface text for Document Name.
-func FDocumentName() string { return In(i18n.Locale()).FDocumentName() }
+func FDocumentName() string {
+	return i18n.Say(func(l string) string { return In(l).FDocumentName() })
+}
 
 // FDocumentName says "文稿名称"
 // in the language of msgs.
@@ -2668,7 +2962,9 @@ func (msgs Messages) FDocumentName() string {
 // in the language the app shows.
 //
 // Interface text for Cancel.
-func FCancel() string { return In(i18n.Locale()).FCancel() }
+func FCancel() string {
+	return i18n.Say(func(l string) string { return In(l).FCancel() })
+}
 
 // FCancel says "取消"
 // in the language of msgs.
@@ -2682,7 +2978,9 @@ func (msgs Messages) FCancel() string {
 // in the language the app shows.
 //
 // Interface text for Save Name.
-func FSaveName() string { return In(i18n.Locale()).FSaveName() }
+func FSaveName() string {
+	return i18n.Say(func(l string) string { return In(l).FSaveName() })
+}
 
 // FSaveName says "保存名称"
 // in the language of msgs.
@@ -2696,7 +2994,9 @@ func (msgs Messages) FSaveName() string {
 // in the language the app shows.
 //
 // Interface text for All Commands.
-func FAllCommands2() string { return In(i18n.Locale()).FAllCommands2() }
+func FAllCommands2() string {
+	return i18n.Say(func(l string) string { return In(l).FAllCommands2() })
+}
 
 // FAllCommands2 says "所有操作"
 // in the language of msgs.
@@ -2710,7 +3010,9 @@ func (msgs Messages) FAllCommands2() string {
 // in the language the app shows.
 //
 // Interface text for Search commands and themes….
-func FSearchCommandsAndThemes() string { return In(i18n.Locale()).FSearchCommandsAndThemes() }
+func FSearchCommandsAndThemes() string {
+	return i18n.Say(func(l string) string { return In(l).FSearchCommandsAndThemes() })
+}
 
 // FSearchCommandsAndThemes says "搜索操作、主题…"
 // in the language of msgs.
@@ -2724,7 +3026,9 @@ func (msgs Messages) FSearchCommandsAndThemes() string {
 // in the language the app shows.
 //
 // Interface text for Search Commands.
-func FSearchCommands() string { return In(i18n.Locale()).FSearchCommands() }
+func FSearchCommands() string {
+	return i18n.Say(func(l string) string { return In(l).FSearchCommands() })
+}
 
 // FSearchCommands says "搜索操作"
 // in the language of msgs.
@@ -2738,7 +3042,9 @@ func (msgs Messages) FSearchCommands() string {
 // in the language the app shows.
 //
 // Interface text for Start writing, or use a shortcut.
-func FStartWritingOrUseAShortcut() string { return In(i18n.Locale()).FStartWritingOrUseAShortcut() }
+func FStartWritingOrUseAShortcut() string {
+	return i18n.Say(func(l string) string { return In(l).FStartWritingOrUseAShortcut() })
+}
 
 // FStartWritingOrUseAShortcut says "直接写，也可以用快捷键"
 // in the language of msgs.
@@ -2753,7 +3059,9 @@ func (msgs Messages) FStartWritingOrUseAShortcut() string {
 //
 // Empty state shown in the All Commands palette when the search matches
 // nothing.
-func FNoCommandsMatch() string { return In(i18n.Locale()).FNoCommandsMatch() }
+func FNoCommandsMatch() string {
+	return i18n.Say(func(l string) string { return In(l).FNoCommandsMatch() })
+}
 
 // FNoCommandsMatch says "没有匹配的操作"
 // in the language of msgs.
@@ -2768,7 +3076,9 @@ func (msgs Messages) FNoCommandsMatch() string {
 // in the language the app shows.
 //
 // Interface text for esc Close.
-func FEscClose() string { return In(i18n.Locale()).FEscClose() }
+func FEscClose() string {
+	return i18n.Say(func(l string) string { return In(l).FEscClose() })
+}
 
 // FEscClose says "esc 关闭"
 // in the language of msgs.
@@ -2782,7 +3092,9 @@ func (msgs Messages) FEscClose() string {
 // in the language the app shows.
 //
 // Interface text for Document Not Saved.
-func FDocumentNotSaved() string { return In(i18n.Locale()).FDocumentNotSaved() }
+func FDocumentNotSaved() string {
+	return i18n.Say(func(l string) string { return In(l).FDocumentNotSaved() })
+}
 
 // FDocumentNotSaved says "文稿保存未完成"
 // in the language of msgs.
@@ -2796,7 +3108,9 @@ func (msgs Messages) FDocumentNotSaved() string {
 // in the language the app shows.
 //
 // Interface text for Save This Page First.
-func FSaveThisPageFirst() string { return In(i18n.Locale()).FSaveThisPageFirst() }
+func FSaveThisPageFirst() string {
+	return i18n.Say(func(l string) string { return In(l).FSaveThisPageFirst() })
+}
 
 // FSaveThisPageFirst says "先把这一页留住"
 // in the language of msgs.
@@ -2812,7 +3126,7 @@ func (msgs Messages) FSaveThisPageFirst() string {
 // Interface text for Your latest changes have not been saved to the draft.
 // The text is still in the editor..
 func FYourLatestChangesHaveNotBeenSavedToThe() string {
-	return In(i18n.Locale()).FYourLatestChangesHaveNotBeenSavedToThe()
+	return i18n.Say(func(l string) string { return In(l).FYourLatestChangesHaveNotBeenSavedToThe() })
 }
 
 // FYourLatestChangesHaveNotBeenSavedToThe says "最新修改还没有保存到草稿，当前内容仍在编辑器里。"
@@ -2828,7 +3142,9 @@ func (msgs Messages) FYourLatestChangesHaveNotBeenSavedToThe() string {
 // in the language the app shows.
 //
 // Interface text for Keep Editing.
-func FKeepEditing() string { return In(i18n.Locale()).FKeepEditing() }
+func FKeepEditing() string {
+	return i18n.Say(func(l string) string { return In(l).FKeepEditing() })
+}
 
 // FKeepEditing says "继续编辑"
 // in the language of msgs.
@@ -2842,7 +3158,9 @@ func (msgs Messages) FKeepEditing() string {
 // in the language the app shows.
 //
 // Interface text for Retry and Quit.
-func FRetryAndQuit() string { return In(i18n.Locale()).FRetryAndQuit() }
+func FRetryAndQuit() string {
+	return i18n.Say(func(l string) string { return In(l).FRetryAndQuit() })
+}
 
 // FRetryAndQuit says "重试并退出"
 // in the language of msgs.
@@ -2856,7 +3174,9 @@ func (msgs Messages) FRetryAndQuit() string {
 // in the language the app shows.
 //
 // Interface text for Save a Copy.
-func FSaveACopy() string { return In(i18n.Locale()).FSaveACopy() }
+func FSaveACopy() string {
+	return i18n.Say(func(l string) string { return In(l).FSaveACopy() })
+}
 
 // FSaveACopy says "保存当前副本"
 // in the language of msgs.
@@ -2870,7 +3190,9 @@ func (msgs Messages) FSaveACopy() string {
 // in the language the app shows.
 //
 // Interface text for Discard Changes and Quit.
-func FDiscardChangesAndQuit() string { return In(i18n.Locale()).FDiscardChangesAndQuit() }
+func FDiscardChangesAndQuit() string {
+	return i18n.Say(func(l string) string { return In(l).FDiscardChangesAndQuit() })
+}
 
 // FDiscardChangesAndQuit says "放弃未保存修改并退出"
 // in the language of msgs.
@@ -2884,7 +3206,9 @@ func (msgs Messages) FDiscardChangesAndQuit() string {
 // in the language the app shows.
 //
 // Interface text for Missing Images.
-func FMissingImages() string { return In(i18n.Locale()).FMissingImages() }
+func FMissingImages() string {
+	return i18n.Say(func(l string) string { return In(l).FMissingImages() })
+}
 
 // FMissingImages says "图片缺失"
 // in the language of msgs.
@@ -2898,7 +3222,9 @@ func (msgs Messages) FMissingImages() string {
 // in the language the app shows.
 //
 // Interface text for Some Images Could Not Be Found.
-func FSomeImagesCouldNotBeFound() string { return In(i18n.Locale()).FSomeImagesCouldNotBeFound() }
+func FSomeImagesCouldNotBeFound() string {
+	return i18n.Say(func(l string) string { return In(l).FSomeImagesCouldNotBeFound() })
+}
 
 // FSomeImagesCouldNotBeFound says "有几张图片没有找到"
 // in the language of msgs.
@@ -2912,7 +3238,9 @@ func (msgs Messages) FSomeImagesCouldNotBeFound() string {
 // in the language the app shows.
 //
 // Interface text for Go Back.
-func FGoBack() string { return In(i18n.Locale()).FGoBack() }
+func FGoBack() string {
+	return i18n.Say(func(l string) string { return In(l).FGoBack() })
+}
 
 // FGoBack says "返回处理"
 // in the language of msgs.
@@ -2926,7 +3254,9 @@ func (msgs Messages) FGoBack() string {
 // in the language the app shows.
 //
 // Interface text for Export with Original References.
-func FExportWithOriginalReferences() string { return In(i18n.Locale()).FExportWithOriginalReferences() }
+func FExportWithOriginalReferences() string {
+	return i18n.Say(func(l string) string { return In(l).FExportWithOriginalReferences() })
+}
 
 // FExportWithOriginalReferences says "保留原引用继续导出"
 // in the language of msgs.
@@ -2940,7 +3270,9 @@ func (msgs Messages) FExportWithOriginalReferences() string {
 // in the language the app shows.
 //
 // Interface text for Edit Link.
-func FEditLink() string { return In(i18n.Locale()).FEditLink() }
+func FEditLink() string {
+	return i18n.Say(func(l string) string { return In(l).FEditLink() })
+}
 
 // FEditLink says "编辑链接"
 // in the language of msgs.
@@ -2954,7 +3286,9 @@ func (msgs Messages) FEditLink() string {
 // in the language the app shows.
 //
 // Interface text for Close Link Panel.
-func FCloseLinkPanel() string { return In(i18n.Locale()).FCloseLinkPanel() }
+func FCloseLinkPanel() string {
+	return i18n.Say(func(l string) string { return In(l).FCloseLinkPanel() })
+}
 
 // FCloseLinkPanel says "关闭链接面板"
 // in the language of msgs.
@@ -2968,7 +3302,9 @@ func (msgs Messages) FCloseLinkPanel() string {
 // in the language the app shows.
 //
 // Interface text for Display Text.
-func FDisplayText() string { return In(i18n.Locale()).FDisplayText() }
+func FDisplayText() string {
+	return i18n.Say(func(l string) string { return In(l).FDisplayText() })
+}
 
 // FDisplayText says "显示文字"
 // in the language of msgs.
@@ -2982,7 +3318,9 @@ func (msgs Messages) FDisplayText() string {
 // in the language the app shows.
 //
 // Interface text for Link Text.
-func FLinkText() string { return In(i18n.Locale()).FLinkText() }
+func FLinkText() string {
+	return i18n.Say(func(l string) string { return In(l).FLinkText() })
+}
 
 // FLinkText says "链接文字"
 // in the language of msgs.
@@ -2996,7 +3334,9 @@ func (msgs Messages) FLinkText() string {
 // in the language the app shows.
 //
 // Interface text for Link URL.
-func FLinkURL() string { return In(i18n.Locale()).FLinkURL() }
+func FLinkURL() string {
+	return i18n.Say(func(l string) string { return In(l).FLinkURL() })
+}
 
 // FLinkURL says "链接地址"
 // in the language of msgs.
@@ -3010,7 +3350,9 @@ func (msgs Messages) FLinkURL() string {
 // in the language the app shows.
 //
 // Interface text for https:// or #heading.
-func FHttpsOrHeading() string { return In(i18n.Locale()).FHttpsOrHeading() }
+func FHttpsOrHeading() string {
+	return i18n.Say(func(l string) string { return In(l).FHttpsOrHeading() })
+}
 
 // FHttpsOrHeading says "https:// 或 #标题"
 // in the language of msgs.
@@ -3024,7 +3366,9 @@ func (msgs Messages) FHttpsOrHeading() string {
 // in the language the app shows.
 //
 // Interface text for Open Link.
-func FOpenLink() string { return In(i18n.Locale()).FOpenLink() }
+func FOpenLink() string {
+	return i18n.Say(func(l string) string { return In(l).FOpenLink() })
+}
 
 // FOpenLink says "打开链接"
 // in the language of msgs.
@@ -3038,7 +3382,9 @@ func (msgs Messages) FOpenLink() string {
 // in the language the app shows.
 //
 // Interface text for Remove Link.
-func FRemoveLink() string { return In(i18n.Locale()).FRemoveLink() }
+func FRemoveLink() string {
+	return i18n.Say(func(l string) string { return In(l).FRemoveLink() })
+}
 
 // FRemoveLink says "移除链接"
 // in the language of msgs.
@@ -3052,7 +3398,9 @@ func (msgs Messages) FRemoveLink() string {
 // in the language the app shows.
 //
 // Interface text for Apply Link.
-func FApplyLink() string { return In(i18n.Locale()).FApplyLink() }
+func FApplyLink() string {
+	return i18n.Say(func(l string) string { return In(l).FApplyLink() })
+}
 
 // FApplyLink says "应用链接"
 // in the language of msgs.
@@ -3066,7 +3414,9 @@ func (msgs Messages) FApplyLink() string {
 // in the language the app shows.
 //
 // Interface text for Export This Page.
-func FExportThisPage() string { return In(i18n.Locale()).FExportThisPage() }
+func FExportThisPage() string {
+	return i18n.Say(func(l string) string { return In(l).FExportThisPage() })
+}
 
 // FExportThisPage says "导出这一页"
 // in the language of msgs.
@@ -3080,7 +3430,9 @@ func (msgs Messages) FExportThisPage() string {
 // in the language the app shows.
 //
 // Interface text for Close Export Panel.
-func FCloseExportPanel() string { return In(i18n.Locale()).FCloseExportPanel() }
+func FCloseExportPanel() string {
+	return i18n.Say(func(l string) string { return In(l).FCloseExportPanel() })
+}
 
 // FCloseExportPanel says "关闭导出面板"
 // in the language of msgs.
@@ -3094,7 +3446,9 @@ func (msgs Messages) FCloseExportPanel() string {
 // in the language the app shows.
 //
 // Interface text for Save Markdown.
-func FSaveMarkdown() string { return In(i18n.Locale()).FSaveMarkdown() }
+func FSaveMarkdown() string {
+	return i18n.Say(func(l string) string { return In(l).FSaveMarkdown() })
+}
 
 // FSaveMarkdown says "保存 Markdown"
 // in the language of msgs.
@@ -3109,7 +3463,7 @@ func (msgs Messages) FSaveMarkdown() string {
 //
 // Interface text for A standard .md file for further editing.
 func FAStandardMdFileForFurtherEditing() string {
-	return In(i18n.Locale()).FAStandardMdFileForFurtherEditing()
+	return i18n.Say(func(l string) string { return In(l).FAStandardMdFileForFurtherEditing() })
 }
 
 // FAStandardMdFileForFurtherEditing says "普通 .md 文件，继续编辑"
@@ -3124,7 +3478,9 @@ func (msgs Messages) FAStandardMdFileForFurtherEditing() string {
 // in the language the app shows.
 //
 // Interface text for Include local images.
-func FIncludeLocalImages() string { return In(i18n.Locale()).FIncludeLocalImages() }
+func FIncludeLocalImages() string {
+	return i18n.Say(func(l string) string { return In(l).FIncludeLocalImages() })
+}
 
 // FIncludeLocalImages says "连同本地图片一起导出"
 // in the language of msgs.
@@ -3139,7 +3495,7 @@ func (msgs Messages) FIncludeLocalImages() string {
 //
 // Interface text for Fully formatted for reading and sharing.
 func FFullyFormattedForReadingAndSharing() string {
-	return In(i18n.Locale()).FFullyFormattedForReadingAndSharing()
+	return i18n.Say(func(l string) string { return In(l).FFullyFormattedForReadingAndSharing() })
 }
 
 // FFullyFormattedForReadingAndSharing says "完整排版，适合阅读与发送"
@@ -3155,7 +3511,7 @@ func (msgs Messages) FFullyFormattedForReadingAndSharing() string {
 //
 // Interface text for Paste into email or documents with basic formatting.
 func FPasteIntoEmailOrDocumentsWithBasicFormatting() string {
-	return In(i18n.Locale()).FPasteIntoEmailOrDocumentsWithBasicFormatting()
+	return i18n.Say(func(l string) string { return In(l).FPasteIntoEmailOrDocumentsWithBasicFormatting() })
 }
 
 // FPasteIntoEmailOrDocumentsWithBasicFormatting says "粘贴到邮件或文档，保留基本格式"
@@ -3171,7 +3527,7 @@ func (msgs Messages) FPasteIntoEmailOrDocumentsWithBasicFormatting() string {
 //
 // Interface text for Embedded local images for offline reading.
 func FEmbeddedLocalImagesForOfflineReading() string {
-	return In(i18n.Locale()).FEmbeddedLocalImagesForOfflineReading()
+	return i18n.Say(func(l string) string { return In(l).FEmbeddedLocalImagesForOfflineReading() })
 }
 
 // FEmbeddedLocalImagesForOfflineReading says "内嵌本地图片，离线阅读"
@@ -3188,7 +3544,7 @@ func (msgs Messages) FEmbeddedLocalImagesForOfflineReading() string {
 // Interface text for External images remain as links. Rich text image
 // support depends on the receiving app..
 func FExternalImagesRemainAsLinksRichTextImageSupport() string {
-	return In(i18n.Locale()).FExternalImagesRemainAsLinksRichTextImageSupport()
+	return i18n.Say(func(l string) string { return In(l).FExternalImagesRemainAsLinksRichTextImageSupport() })
 }
 
 // FExternalImagesRemainAsLinksRichTextImageSupport says "外链图片保留链接；富文本图片显示取决于接收应用。"
@@ -3204,7 +3560,9 @@ func (msgs Messages) FExternalImagesRemainAsLinksRichTextImageSupport() string {
 // in the language the app shows.
 //
 // Interface text for Document Ready.
-func FDocumentReady() string { return In(i18n.Locale()).FDocumentReady() }
+func FDocumentReady() string {
+	return i18n.Say(func(l string) string { return In(l).FDocumentReady() })
+}
 
 // FDocumentReady says "文稿已准备"
 // in the language of msgs.
@@ -3218,7 +3576,9 @@ func (msgs Messages) FDocumentReady() string {
 // in the language the app shows.
 //
 // Interface text for Your Document Is Ready.
-func FYourDocumentIsReady() string { return In(i18n.Locale()).FYourDocumentIsReady() }
+func FYourDocumentIsReady() string {
+	return i18n.Say(func(l string) string { return In(l).FYourDocumentIsReady() })
+}
 
 // FYourDocumentIsReady says "文稿已准备好"
 // in the language of msgs.
@@ -3232,7 +3592,9 @@ func (msgs Messages) FYourDocumentIsReady() string {
 // in the language the app shows.
 //
 // Interface text for Back to Editing.
-func FBackToEditing() string { return In(i18n.Locale()).FBackToEditing() }
+func FBackToEditing() string {
+	return i18n.Say(func(l string) string { return In(l).FBackToEditing() })
+}
 
 // FBackToEditing says "返回编辑"
 // in the language of msgs.
@@ -3246,7 +3608,9 @@ func (msgs Messages) FBackToEditing() string {
 // in the language the app shows.
 //
 // Interface text for Continue.
-func FContinue() string { return In(i18n.Locale()).FContinue() }
+func FContinue() string {
+	return i18n.Say(func(l string) string { return In(l).FContinue() })
+}
 
 // FContinue says "继续"
 // in the language of msgs.
@@ -3260,7 +3624,9 @@ func (msgs Messages) FContinue() string {
 // in the language the app shows.
 //
 // Interface text for Exit Focus.
-func FExitFocus() string { return In(i18n.Locale()).FExitFocus() }
+func FExitFocus() string {
+	return i18n.Say(func(l string) string { return In(l).FExitFocus() })
+}
 
 // FExitFocus says "退出专注"
 // in the language of msgs.
@@ -3274,7 +3640,9 @@ func (msgs Messages) FExitFocus() string {
 // in the language the app shows.
 //
 // Interface text for Quick Note · Liubai.
-func FQuickNoteLiubai() string { return In(i18n.Locale()).FQuickNoteLiubai() }
+func FQuickNoteLiubai() string {
+	return i18n.Say(func(l string) string { return In(l).FQuickNoteLiubai() })
+}
 
 // FQuickNoteLiubai says "随手记 · 留白"
 // in the language of msgs.
@@ -3288,7 +3656,9 @@ func (msgs Messages) FQuickNoteLiubai() string {
 // in the language the app shows.
 //
 // Interface text for Capture this moment….
-func FCaptureThisMoment() string { return In(i18n.Locale()).FCaptureThisMoment() }
+func FCaptureThisMoment() string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureThisMoment() })
+}
 
 // FCaptureThisMoment says "记下这一刻……"
 // in the language of msgs.
@@ -3302,7 +3672,9 @@ func (msgs Messages) FCaptureThisMoment() string {
 // in the language the app shows.
 //
 // Interface text for Save as Draft.
-func FSaveAsDraft() string { return In(i18n.Locale()).FSaveAsDraft() }
+func FSaveAsDraft() string {
+	return i18n.Say(func(l string) string { return In(l).FSaveAsDraft() })
+}
 
 // FSaveAsDraft says "存为草稿"
 // in the language of msgs.
@@ -3316,7 +3688,9 @@ func (msgs Messages) FSaveAsDraft() string {
 // in the language the app shows.
 //
 // Interface text for Language.
-func FLanguage() string { return In(i18n.Locale()).FLanguage() }
+func FLanguage() string {
+	return i18n.Say(func(l string) string { return In(l).FLanguage() })
+}
 
 // FLanguage says "语言"
 // in the language of msgs.
@@ -3330,7 +3704,9 @@ func (msgs Messages) FLanguage() string {
 // in the language the app shows.
 //
 // Document status: draftSaved
-func BStatusDraftSaved() string { return In(i18n.Locale()).BStatusDraftSaved() }
+func BStatusDraftSaved() string {
+	return i18n.Say(func(l string) string { return In(l).BStatusDraftSaved() })
+}
 
 // BStatusDraftSaved says "草稿已保存"
 // in the language of msgs.
@@ -3344,7 +3720,9 @@ func (msgs Messages) BStatusDraftSaved() string {
 // in the language the app shows.
 //
 // Document status: fileSaved
-func BStatusFileSaved() string { return In(i18n.Locale()).BStatusFileSaved() }
+func BStatusFileSaved() string {
+	return i18n.Say(func(l string) string { return In(l).BStatusFileSaved() })
+}
 
 // BStatusFileSaved says "文件已保存"
 // in the language of msgs.
@@ -3358,7 +3736,9 @@ func (msgs Messages) BStatusFileSaved() string {
 // in the language the app shows.
 //
 // Document status: fileUnavailable
-func BStatusFileUnavailable() string { return In(i18n.Locale()).BStatusFileUnavailable() }
+func BStatusFileUnavailable() string {
+	return i18n.Say(func(l string) string { return In(l).BStatusFileUnavailable() })
+}
 
 // BStatusFileUnavailable says "文件不可访问，草稿已保留"
 // in the language of msgs.
@@ -3372,7 +3752,9 @@ func (msgs Messages) BStatusFileUnavailable() string {
 // in the language the app shows.
 //
 // Document status: diskUnreadable
-func BStatusDiskUnreadable() string { return In(i18n.Locale()).BStatusDiskUnreadable() }
+func BStatusDiskUnreadable() string {
+	return i18n.Say(func(l string) string { return In(l).BStatusDiskUnreadable() })
+}
 
 // BStatusDiskUnreadable says "磁盘文件无法读取，草稿已保留"
 // in the language of msgs.
@@ -3386,7 +3768,9 @@ func (msgs Messages) BStatusDiskUnreadable() string {
 // in the language the app shows.
 //
 // Document status: diskReloaded
-func BStatusDiskReloaded() string { return In(i18n.Locale()).BStatusDiskReloaded() }
+func BStatusDiskReloaded() string {
+	return i18n.Say(func(l string) string { return In(l).BStatusDiskReloaded() })
+}
 
 // BStatusDiskReloaded says "已载入磁盘上的新版本"
 // in the language of msgs.
@@ -3400,7 +3784,9 @@ func (msgs Messages) BStatusDiskReloaded() string {
 // in the language the app shows.
 //
 // Document status: reloadRecoveryFailed
-func BStatusReloadRecoveryFailed() string { return In(i18n.Locale()).BStatusReloadRecoveryFailed() }
+func BStatusReloadRecoveryFailed() string {
+	return i18n.Say(func(l string) string { return In(l).BStatusReloadRecoveryFailed() })
+}
 
 // BStatusReloadRecoveryFailed says "已载入磁盘新版本，恢复记录更新失败"
 // in the language of msgs.
@@ -3414,7 +3800,9 @@ func (msgs Messages) BStatusReloadRecoveryFailed() string {
 // in the language the app shows.
 //
 // Document status: diskConflict
-func BStatusDiskConflict() string { return In(i18n.Locale()).BStatusDiskConflict() }
+func BStatusDiskConflict() string {
+	return i18n.Say(func(l string) string { return In(l).BStatusDiskConflict() })
+}
 
 // BStatusDiskConflict says "磁盘内容已变化，自动写入已暂停"
 // in the language of msgs.
@@ -3428,7 +3816,9 @@ func (msgs Messages) BStatusDiskConflict() string {
 // in the language the app shows.
 //
 // Document status: imageSaveFailed
-func BStatusImageSaveFailed() string { return In(i18n.Locale()).BStatusImageSaveFailed() }
+func BStatusImageSaveFailed() string {
+	return i18n.Say(func(l string) string { return In(l).BStatusImageSaveFailed() })
+}
 
 // BStatusImageSaveFailed says "草稿已保留，图片保存失败"
 // in the language of msgs.
@@ -3442,7 +3832,9 @@ func (msgs Messages) BStatusImageSaveFailed() string {
 // in the language the app shows.
 //
 // Document status: fileSaveFailed
-func BStatusFileSaveFailed() string { return In(i18n.Locale()).BStatusFileSaveFailed() }
+func BStatusFileSaveFailed() string {
+	return i18n.Say(func(l string) string { return In(l).BStatusFileSaveFailed() })
+}
 
 // BStatusFileSaveFailed says "草稿已保留，文件保存失败"
 // in the language of msgs.
@@ -3456,7 +3848,9 @@ func (msgs Messages) BStatusFileSaveFailed() string {
 // in the language the app shows.
 //
 // Document status: saveFailed
-func BStatusSaveFailed() string { return In(i18n.Locale()).BStatusSaveFailed() }
+func BStatusSaveFailed() string {
+	return i18n.Say(func(l string) string { return In(l).BStatusSaveFailed() })
+}
 
 // BStatusSaveFailed says "保存失败，内容仍在编辑器"
 // in the language of msgs.
@@ -3470,7 +3864,9 @@ func (msgs Messages) BStatusSaveFailed() string {
 // in the language the app shows.
 //
 // Document status: recoveryUpdateFailed
-func BStatusRecoveryUpdateFailed() string { return In(i18n.Locale()).BStatusRecoveryUpdateFailed() }
+func BStatusRecoveryUpdateFailed() string {
+	return i18n.Say(func(l string) string { return In(l).BStatusRecoveryUpdateFailed() })
+}
 
 // BStatusRecoveryUpdateFailed says "文件已保存，恢复记录更新失败"
 // in the language of msgs.
@@ -3484,7 +3880,9 @@ func (msgs Messages) BStatusRecoveryUpdateFailed() string {
 // in the language the app shows.
 //
 // Backend interface: Document does not exist
-func BDocumentMissing() string { return In(i18n.Locale()).BDocumentMissing() }
+func BDocumentMissing() string {
+	return i18n.Say(func(l string) string { return In(l).BDocumentMissing() })
+}
 
 // BDocumentMissing says "文稿不存在"
 // in the language of msgs.
@@ -3498,7 +3896,9 @@ func (msgs Messages) BDocumentMissing() string {
 // in the language the app shows.
 //
 // Backend interface: File exceeds the supported size
-func BFileTooLarge() string { return In(i18n.Locale()).BFileTooLarge() }
+func BFileTooLarge() string {
+	return i18n.Say(func(l string) string { return In(l).BFileTooLarge() })
+}
 
 // BFileTooLarge says "文件超过支持大小"
 // in the language of msgs.
@@ -3512,7 +3912,9 @@ func (msgs Messages) BFileTooLarge() string {
 // in the language the app shows.
 //
 // Backend interface: Only UTF-8 text files are supported
-func BUTF8Only() string { return In(i18n.Locale()).BUTF8Only() }
+func BUTF8Only() string {
+	return i18n.Say(func(l string) string { return In(l).BUTF8Only() })
+}
 
 // BUTF8Only says "仅支持 UTF-8 文本文件"
 // in the language of msgs.
@@ -3527,7 +3929,9 @@ func (msgs Messages) BUTF8Only() string {
 //
 // Backend interface: The document changed. Reload it; your current input
 // has not been saved
-func BDocumentChanged() string { return In(i18n.Locale()).BDocumentChanged() }
+func BDocumentChanged() string {
+	return i18n.Say(func(l string) string { return In(l).BDocumentChanged() })
+}
 
 // BDocumentChanged says "文稿已变化，请重新载入，当前输入尚未保存"
 // in the language of msgs.
@@ -3542,7 +3946,9 @@ func (msgs Messages) BDocumentChanged() string {
 // in the language the app shows.
 //
 // Backend interface: Document exceeds 8 MB or has invalid encoding
-func BInvalidDocument() string { return In(i18n.Locale()).BInvalidDocument() }
+func BInvalidDocument() string {
+	return i18n.Say(func(l string) string { return In(l).BInvalidDocument() })
+}
 
 // BInvalidDocument says "文稿超过 8 MB 或编码无效"
 // in the language of msgs.
@@ -3556,7 +3962,9 @@ func (msgs Messages) BInvalidDocument() string {
 // in the language the app shows.
 //
 // Backend interface: Disk file has changed
-func BDiskChanged() string { return In(i18n.Locale()).BDiskChanged() }
+func BDiskChanged() string {
+	return i18n.Say(func(l string) string { return In(l).BDiskChanged() })
+}
 
 // BDiskChanged says "磁盘文件已变化"
 // in the language of msgs.
@@ -3570,7 +3978,9 @@ func (msgs Messages) BDiskChanged() string {
 // in the language the app shows.
 //
 // Backend interface: Save the draft before opening relative links
-func BRelativeLinkWithoutFile() string { return In(i18n.Locale()).BRelativeLinkWithoutFile() }
+func BRelativeLinkWithoutFile() string {
+	return i18n.Say(func(l string) string { return In(l).BRelativeLinkWithoutFile() })
+}
 
 // BRelativeLinkWithoutFile says "草稿还没有保存位置，无法打开相对链接"
 // in the language of msgs.
@@ -3584,7 +3994,9 @@ func (msgs Messages) BRelativeLinkWithoutFile() string {
 // in the language the app shows.
 //
 // Backend interface: Unsupported link
-func BUnsupportedLink() string { return In(i18n.Locale()).BUnsupportedLink() }
+func BUnsupportedLink() string {
+	return i18n.Say(func(l string) string { return In(l).BUnsupportedLink() })
+}
 
 // BUnsupportedLink says "不支持的链接"
 // in the language of msgs.
@@ -3598,7 +4010,9 @@ func (msgs Messages) BUnsupportedLink() string {
 // in the language the app shows.
 //
 // Backend interface: Only Markdown document links can be opened
-func BMarkdownLinksOnly() string { return In(i18n.Locale()).BMarkdownLinksOnly() }
+func BMarkdownLinksOnly() string {
+	return i18n.Say(func(l string) string { return In(l).BMarkdownLinksOnly() })
+}
 
 // BMarkdownLinksOnly says "只能打开 Markdown 文稿链接"
 // in the language of msgs.
@@ -3612,7 +4026,9 @@ func (msgs Messages) BMarkdownLinksOnly() string {
 // in the language the app shows.
 //
 // Backend interface: Linked document does not exist
-func BLinkedDocumentMissing() string { return In(i18n.Locale()).BLinkedDocumentMissing() }
+func BLinkedDocumentMissing() string {
+	return i18n.Say(func(l string) string { return In(l).BLinkedDocumentMissing() })
+}
 
 // BLinkedDocumentMissing says "链接的文稿不存在"
 // in the language of msgs.
@@ -3626,7 +4042,9 @@ func (msgs Messages) BLinkedDocumentMissing() string {
 // in the language the app shows.
 //
 // Backend interface: Unknown theme
-func BUnknownTheme() string { return In(i18n.Locale()).BUnknownTheme() }
+func BUnknownTheme() string {
+	return i18n.Say(func(l string) string { return In(l).BUnknownTheme() })
+}
 
 // BUnknownTheme says "未知主题"
 // in the language of msgs.
@@ -3640,7 +4058,9 @@ func (msgs Messages) BUnknownTheme() string {
 // in the language the app shows.
 //
 // Backend interface: Unknown automatic switch
-func BUnknownAutoSwitch() string { return In(i18n.Locale()).BUnknownAutoSwitch() }
+func BUnknownAutoSwitch() string {
+	return i18n.Say(func(l string) string { return In(l).BUnknownAutoSwitch() })
+}
 
 // BUnknownAutoSwitch says "未知的自动切换方式"
 // in the language of msgs.
@@ -3654,7 +4074,9 @@ func (msgs Messages) BUnknownAutoSwitch() string {
 // in the language the app shows.
 //
 // Backend interface: Font size must be between 15 and 22
-func BInvalidFontSize() string { return In(i18n.Locale()).BInvalidFontSize() }
+func BInvalidFontSize() string {
+	return i18n.Say(func(l string) string { return In(l).BInvalidFontSize() })
+}
 
 // BInvalidFontSize says "字号应为 15 至 22"
 // in the language of msgs.
@@ -3668,7 +4090,9 @@ func (msgs Messages) BInvalidFontSize() string {
 // in the language the app shows.
 //
 // Backend interface: Unknown line width
-func BUnknownLineWidth() string { return In(i18n.Locale()).BUnknownLineWidth() }
+func BUnknownLineWidth() string {
+	return i18n.Say(func(l string) string { return In(l).BUnknownLineWidth() })
+}
 
 // BUnknownLineWidth says "未知行宽"
 // in the language of msgs.
@@ -3682,7 +4106,9 @@ func (msgs Messages) BUnknownLineWidth() string {
 // in the language the app shows.
 //
 // Backend interface: Unknown layout
-func BUnknownLayout() string { return In(i18n.Locale()).BUnknownLayout() }
+func BUnknownLayout() string {
+	return i18n.Say(func(l string) string { return In(l).BUnknownLayout() })
+}
 
 // BUnknownLayout says "未知布局"
 // in the language of msgs.
@@ -3696,7 +4122,9 @@ func (msgs Messages) BUnknownLayout() string {
 // in the language the app shows.
 //
 // Backend interface: Document has no associated file
-func BDocumentWithoutFile() string { return In(i18n.Locale()).BDocumentWithoutFile() }
+func BDocumentWithoutFile() string {
+	return i18n.Say(func(l string) string { return In(l).BDocumentWithoutFile() })
+}
 
 // BDocumentWithoutFile says "文稿没有对应文件"
 // in the language of msgs.
@@ -3710,7 +4138,9 @@ func (msgs Messages) BDocumentWithoutFile() string {
 // in the language the app shows.
 //
 // Backend interface: Enter a name
-func BNameRequired() string { return In(i18n.Locale()).BNameRequired() }
+func BNameRequired() string {
+	return i18n.Say(func(l string) string { return In(l).BNameRequired() })
+}
 
 // BNameRequired says "请输入名称"
 // in the language of msgs.
@@ -3724,7 +4154,9 @@ func (msgs Messages) BNameRequired() string {
 // in the language the app shows.
 //
 // Backend interface: Use Save As to rename an existing file
-func BRenameExistingFile() string { return In(i18n.Locale()).BRenameExistingFile() }
+func BRenameExistingFile() string {
+	return i18n.Say(func(l string) string { return In(l).BRenameExistingFile() })
+}
 
 // BRenameExistingFile says "已有文件请通过另存命名"
 // in the language of msgs.
@@ -3738,7 +4170,9 @@ func (msgs Messages) BRenameExistingFile() string {
 // in the language the app shows.
 //
 // Backend interface: Document and images exceed 48 MB. Export them as ZIP
-func BDeliveryTooLarge() string { return In(i18n.Locale()).BDeliveryTooLarge() }
+func BDeliveryTooLarge() string {
+	return i18n.Say(func(l string) string { return In(l).BDeliveryTooLarge() })
+}
 
 // BDeliveryTooLarge says "图文超过 48 MB，请用 ZIP 带走文稿与图片"
 // in the language of msgs.
@@ -3752,7 +4186,9 @@ func (msgs Messages) BDeliveryTooLarge() string {
 // in the language the app shows.
 //
 // Backend interface: Invalid document size or encoding
-func BInvalidRecoveryDocument() string { return In(i18n.Locale()).BInvalidRecoveryDocument() }
+func BInvalidRecoveryDocument() string {
+	return i18n.Say(func(l string) string { return In(l).BInvalidRecoveryDocument() })
+}
 
 // BInvalidRecoveryDocument says "文稿大小或编码无效"
 // in the language of msgs.
@@ -3766,7 +4202,9 @@ func (msgs Messages) BInvalidRecoveryDocument() string {
 // in the language the app shows.
 //
 // Backend interface: Use a new filename for the recovery copy
-func BRecoveryNeedsNewName() string { return In(i18n.Locale()).BRecoveryNeedsNewName() }
+func BRecoveryNeedsNewName() string {
+	return i18n.Say(func(l string) string { return In(l).BRecoveryNeedsNewName() })
+}
 
 // BRecoveryNeedsNewName says "恢复副本请使用新的文件名"
 // in the language of msgs.
@@ -3780,7 +4218,9 @@ func (msgs Messages) BRecoveryNeedsNewName() string {
 // in the language the app shows.
 //
 // Backend interface: Choose a regular file
-func BRegularFileRequired() string { return In(i18n.Locale()).BRegularFileRequired() }
+func BRegularFileRequired() string {
+	return i18n.Say(func(l string) string { return In(l).BRegularFileRequired() })
+}
 
 // BRegularFileRequired says "请选择普通文件"
 // in the language of msgs.
@@ -3794,7 +4234,9 @@ func (msgs Messages) BRegularFileRequired() string {
 // in the language the app shows.
 //
 // Backend interface: Quick Capture is empty
-func BCaptureEmpty() string { return In(i18n.Locale()).BCaptureEmpty() }
+func BCaptureEmpty() string {
+	return i18n.Say(func(l string) string { return In(l).BCaptureEmpty() })
+}
 
 // BCaptureEmpty says "随手记是空的"
 // in the language of msgs.
@@ -3808,7 +4250,9 @@ func (msgs Messages) BCaptureEmpty() string {
 // in the language the app shows.
 //
 // Backend interface: Content is too large to copy. Export the document
-func BCopyTooLarge() string { return In(i18n.Locale()).BCopyTooLarge() }
+func BCopyTooLarge() string {
+	return i18n.Say(func(l string) string { return In(l).BCopyTooLarge() })
+}
 
 // BCopyTooLarge says "复制内容过大，请导出文稿"
 // in the language of msgs.
@@ -3822,7 +4266,9 @@ func (msgs Messages) BCopyTooLarge() string {
 // in the language the app shows.
 //
 // Backend interface: Export PDF in the desktop app
-func BDesktopPDFOnly() string { return In(i18n.Locale()).BDesktopPDFOnly() }
+func BDesktopPDFOnly() string {
+	return i18n.Say(func(l string) string { return In(l).BDesktopPDFOnly() })
+}
 
 // BDesktopPDFOnly says "请在桌面版导出 PDF"
 // in the language of msgs.
@@ -3836,7 +4282,9 @@ func (msgs Messages) BDesktopPDFOnly() string {
 // in the language the app shows.
 //
 // Backend interface: HTML is too large. Export as ZIP
-func BHTMLTooLarge() string { return In(i18n.Locale()).BHTMLTooLarge() }
+func BHTMLTooLarge() string {
+	return i18n.Say(func(l string) string { return In(l).BHTMLTooLarge() })
+}
 
 // BHTMLTooLarge says "HTML 过大，请改用 ZIP 导出"
 // in the language of msgs.
@@ -3850,7 +4298,9 @@ func (msgs Messages) BHTMLTooLarge() string {
 // in the language the app shows.
 //
 // Backend interface: Only Markdown documents can be opened
-func BMarkdownOnly() string { return In(i18n.Locale()).BMarkdownOnly() }
+func BMarkdownOnly() string {
+	return i18n.Say(func(l string) string { return In(l).BMarkdownOnly() })
+}
 
 // BMarkdownOnly says "仅支持打开 Markdown 文稿"
 // in the language of msgs.
@@ -3864,7 +4314,9 @@ func (msgs Messages) BMarkdownOnly() string {
 // in the language the app shows.
 //
 // Backend interface: Invalid image reference
-func BInvalidImageReference() string { return In(i18n.Locale()).BInvalidImageReference() }
+func BInvalidImageReference() string {
+	return i18n.Say(func(l string) string { return In(l).BInvalidImageReference() })
+}
 
 // BInvalidImageReference says "无效图片引用"
 // in the language of msgs.
@@ -3878,7 +4330,9 @@ func (msgs Messages) BInvalidImageReference() string {
 // in the language the app shows.
 //
 // Backend interface: Only local image references are supported
-func BLocalImagesOnly() string { return In(i18n.Locale()).BLocalImagesOnly() }
+func BLocalImagesOnly() string {
+	return i18n.Say(func(l string) string { return In(l).BLocalImagesOnly() })
+}
 
 // BLocalImagesOnly says "仅支持本地图片引用"
 // in the language of msgs.
@@ -3892,7 +4346,9 @@ func (msgs Messages) BLocalImagesOnly() string {
 // in the language the app shows.
 //
 // Backend interface: Relative path has no document directory
-func BImageNeedsDocumentDirectory() string { return In(i18n.Locale()).BImageNeedsDocumentDirectory() }
+func BImageNeedsDocumentDirectory() string {
+	return i18n.Say(func(l string) string { return In(l).BImageNeedsDocumentDirectory() })
+}
 
 // BImageNeedsDocumentDirectory says "相对路径缺少文稿目录"
 // in the language of msgs.
@@ -3906,7 +4362,9 @@ func (msgs Messages) BImageNeedsDocumentDirectory() string {
 // in the language the app shows.
 //
 // Backend interface: Image exceeds 20 MB
-func BImageTooLarge() string { return In(i18n.Locale()).BImageTooLarge() }
+func BImageTooLarge() string {
+	return i18n.Say(func(l string) string { return In(l).BImageTooLarge() })
+}
 
 // BImageTooLarge says "图片超过 20 MB"
 // in the language of msgs.
@@ -3921,7 +4379,9 @@ func (msgs Messages) BImageTooLarge() string {
 //
 // Backend interface: Choose a PNG, JPEG, GIF, WebP, SVG, AVIF or BMP image,
 // with no side longer than 16000 pixels
-func BUnsupportedImage() string { return In(i18n.Locale()).BUnsupportedImage() }
+func BUnsupportedImage() string {
+	return i18n.Say(func(l string) string { return In(l).BUnsupportedImage() })
+}
 
 // BUnsupportedImage says "请选择 PNG、JPEG、GIF、WebP、SVG、AVIF 或 BMP 图片，最长边不超过 16000 像素"
 // in the language of msgs.
@@ -3936,7 +4396,9 @@ func (msgs Messages) BUnsupportedImage() string {
 // in the language the app shows.
 //
 // Backend interface: Image is not referenced by the document
-func BImageNotReferenced() string { return In(i18n.Locale()).BImageNotReferenced() }
+func BImageNotReferenced() string {
+	return i18n.Say(func(l string) string { return In(l).BImageNotReferenced() })
+}
 
 // BImageNotReferenced says "图片未被文稿引用"
 // in the language of msgs.
@@ -3951,7 +4413,9 @@ func (msgs Messages) BImageNotReferenced() string {
 //
 // Backend interface: Image reference cannot be converted. Place the image
 // in its own paragraph
-func BImageReferenceConversion() string { return In(i18n.Locale()).BImageReferenceConversion() }
+func BImageReferenceConversion() string {
+	return i18n.Say(func(l string) string { return In(l).BImageReferenceConversion() })
+}
 
 // BImageReferenceConversion says "图片引用无法转换，请将图片放在独立段落"
 // in the language of msgs.
@@ -3967,7 +4431,9 @@ func (msgs Messages) BImageReferenceConversion() string {
 //
 // Backend interface: An image with this name already exists with different
 // content
-func BImageNameConflict() string { return In(i18n.Locale()).BImageNameConflict() }
+func BImageNameConflict() string {
+	return i18n.Say(func(l string) string { return In(l).BImageNameConflict() })
+}
 
 // BImageNameConflict says "同名图片已存在且内容不同"
 // in the language of msgs.
@@ -3983,7 +4449,9 @@ func (msgs Messages) BImageNameConflict() string {
 //
 // Backend interface: Choose a regular file path to avoid replacing a
 // symbolic link
-func BRegularFilePathRequired() string { return In(i18n.Locale()).BRegularFilePathRequired() }
+func BRegularFilePathRequired() string {
+	return i18n.Say(func(l string) string { return In(l).BRegularFilePathRequired() })
+}
 
 // BRegularFilePathRequired says "请选择普通文件路径，避免替换符号链接"
 // in the language of msgs.
@@ -3998,7 +4466,9 @@ func (msgs Messages) BRegularFilePathRequired() string {
 // in the language the app shows.
 //
 // Backend interface: File has an external conflict. Choose a new filename
-func BExternalConflict() string { return In(i18n.Locale()).BExternalConflict() }
+func BExternalConflict() string {
+	return i18n.Say(func(l string) string { return In(l).BExternalConflict() })
+}
 
 // BExternalConflict says "文件存在外部冲突，请选择新文件名"
 // in the language of msgs.
@@ -4013,7 +4483,9 @@ func (msgs Messages) BExternalConflict() string {
 //
 // Backend interface: Save As chose the file of another open document.
 // Choose a new filename
-func BFileOpenInAnotherDocument() string { return In(i18n.Locale()).BFileOpenInAnotherDocument() }
+func BFileOpenInAnotherDocument() string {
+	return i18n.Say(func(l string) string { return In(l).BFileOpenInAnotherDocument() })
+}
 
 // BFileOpenInAnotherDocument says "这个文件已在另一篇文稿中打开，请选择新文件名"
 // in the language of msgs.
@@ -4029,7 +4501,9 @@ func (msgs Messages) BFileOpenInAnotherDocument() string {
 //
 // Backend interface: Some image syntax cannot be converted. Place each
 // image reference on its own line before saving
-func BUnsupportedImageSyntax() string { return In(i18n.Locale()).BUnsupportedImageSyntax() }
+func BUnsupportedImageSyntax() string {
+	return i18n.Say(func(l string) string { return In(l).BUnsupportedImageSyntax() })
+}
 
 // BUnsupportedImageSyntax says "存在无法转换的图片语法，请将图片引用单独放在一行后再保存"
 // in the language of msgs.
@@ -4044,7 +4518,9 @@ func (msgs Messages) BUnsupportedImageSyntax() string {
 // in the language the app shows.
 //
 // Native menu label: AppName
-func BMenuAppName() string { return In(i18n.Locale()).BMenuAppName() }
+func BMenuAppName() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuAppName() })
+}
 
 // BMenuAppName says "留白"
 // in the language of msgs.
@@ -4058,7 +4534,9 @@ func (msgs Messages) BMenuAppName() string {
 // in the language the app shows.
 //
 // Native menu label: About
-func BMenuAbout() string { return In(i18n.Locale()).BMenuAbout() }
+func BMenuAbout() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuAbout() })
+}
 
 // BMenuAbout says "关于留白"
 // in the language of msgs.
@@ -4072,7 +4550,9 @@ func (msgs Messages) BMenuAbout() string {
 // in the language the app shows.
 //
 // Native menu label: Check for Updates
-func BMenuCheckForUpdates() string { return In(i18n.Locale()).BMenuCheckForUpdates() }
+func BMenuCheckForUpdates() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuCheckForUpdates() })
+}
 
 // BMenuCheckForUpdates says "检查更新…"
 // in the language of msgs.
@@ -4086,7 +4566,9 @@ func (msgs Messages) BMenuCheckForUpdates() string {
 // in the language the app shows.
 //
 // Native menu label: Feedback, which opens the app's GitHub issue form
-func BMenuFeedback() string { return In(i18n.Locale()).BMenuFeedback() }
+func BMenuFeedback() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuFeedback() })
+}
 
 // BMenuFeedback says "问题反馈…"
 // in the language of msgs.
@@ -4100,7 +4582,9 @@ func (msgs Messages) BMenuFeedback() string {
 // in the language the app shows.
 //
 // Native menu label: Hide
-func BMenuHide() string { return In(i18n.Locale()).BMenuHide() }
+func BMenuHide() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuHide() })
+}
 
 // BMenuHide says "隐藏留白"
 // in the language of msgs.
@@ -4114,7 +4598,9 @@ func (msgs Messages) BMenuHide() string {
 // in the language the app shows.
 //
 // Native menu label: HideOthers
-func BMenuHideOthers() string { return In(i18n.Locale()).BMenuHideOthers() }
+func BMenuHideOthers() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuHideOthers() })
+}
 
 // BMenuHideOthers says "隐藏其他"
 // in the language of msgs.
@@ -4128,7 +4614,9 @@ func (msgs Messages) BMenuHideOthers() string {
 // in the language the app shows.
 //
 // Native menu label: ShowAll
-func BMenuShowAll() string { return In(i18n.Locale()).BMenuShowAll() }
+func BMenuShowAll() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuShowAll() })
+}
 
 // BMenuShowAll says "全部显示"
 // in the language of msgs.
@@ -4142,7 +4630,9 @@ func (msgs Messages) BMenuShowAll() string {
 // in the language the app shows.
 //
 // Native menu label: Quit
-func BMenuQuit() string { return In(i18n.Locale()).BMenuQuit() }
+func BMenuQuit() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuQuit() })
+}
 
 // BMenuQuit says "退出留白"
 // in the language of msgs.
@@ -4156,7 +4646,9 @@ func (msgs Messages) BMenuQuit() string {
 // in the language the app shows.
 //
 // Native menu label: Exit, the last item of the File menu on Windows
-func BMenuExit() string { return In(i18n.Locale()).BMenuExit() }
+func BMenuExit() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuExit() })
+}
 
 // BMenuExit says "退出"
 // in the language of msgs.
@@ -4170,7 +4662,9 @@ func (msgs Messages) BMenuExit() string {
 // in the language the app shows.
 //
 // Native menu label: Help, the last menu on Windows
-func BMenuHelp() string { return In(i18n.Locale()).BMenuHelp() }
+func BMenuHelp() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuHelp() })
+}
 
 // BMenuHelp says "帮助"
 // in the language of msgs.
@@ -4184,7 +4678,9 @@ func (msgs Messages) BMenuHelp() string {
 // in the language the app shows.
 //
 // Native menu label: File
-func BMenuFile() string { return In(i18n.Locale()).BMenuFile() }
+func BMenuFile() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuFile() })
+}
 
 // BMenuFile says "文件"
 // in the language of msgs.
@@ -4198,7 +4694,9 @@ func (msgs Messages) BMenuFile() string {
 // in the language the app shows.
 //
 // Native menu label: New
-func BMenuNew() string { return In(i18n.Locale()).BMenuNew() }
+func BMenuNew() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuNew() })
+}
 
 // BMenuNew says "新建文稿"
 // in the language of msgs.
@@ -4212,7 +4710,9 @@ func (msgs Messages) BMenuNew() string {
 // in the language the app shows.
 //
 // Native menu label: Open
-func BMenuOpen() string { return In(i18n.Locale()).BMenuOpen() }
+func BMenuOpen() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuOpen() })
+}
 
 // BMenuOpen says "打开文稿…"
 // in the language of msgs.
@@ -4226,7 +4726,9 @@ func (msgs Messages) BMenuOpen() string {
 // in the language the app shows.
 //
 // Native menu label: OpenRecent
-func BMenuOpenRecent() string { return In(i18n.Locale()).BMenuOpenRecent() }
+func BMenuOpenRecent() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuOpenRecent() })
+}
 
 // BMenuOpenRecent says "打开最近使用"
 // in the language of msgs.
@@ -4240,7 +4742,9 @@ func (msgs Messages) BMenuOpenRecent() string {
 // in the language the app shows.
 //
 // Native menu label: Capture
-func BMenuCapture() string { return In(i18n.Locale()).BMenuCapture() }
+func BMenuCapture() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuCapture() })
+}
 
 // BMenuCapture says "随手记"
 // in the language of msgs.
@@ -4254,7 +4758,9 @@ func (msgs Messages) BMenuCapture() string {
 // in the language the app shows.
 //
 // Native menu label: Save
-func BMenuSave() string { return In(i18n.Locale()).BMenuSave() }
+func BMenuSave() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuSave() })
+}
 
 // BMenuSave says "保存"
 // in the language of msgs.
@@ -4268,7 +4774,9 @@ func (msgs Messages) BMenuSave() string {
 // in the language the app shows.
 //
 // Native menu label: SaveAs
-func BMenuSaveAs() string { return In(i18n.Locale()).BMenuSaveAs() }
+func BMenuSaveAs() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuSaveAs() })
+}
 
 // BMenuSaveAs says "另存为…"
 // in the language of msgs.
@@ -4282,7 +4790,9 @@ func (msgs Messages) BMenuSaveAs() string {
 // in the language the app shows.
 //
 // Native menu label: Export
-func BMenuExport() string { return In(i18n.Locale()).BMenuExport() }
+func BMenuExport() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuExport() })
+}
 
 // BMenuExport says "导出…"
 // in the language of msgs.
@@ -4296,7 +4806,9 @@ func (msgs Messages) BMenuExport() string {
 // in the language the app shows.
 //
 // Native menu label: ExportPDF
-func BMenuExportPDF() string { return In(i18n.Locale()).BMenuExportPDF() }
+func BMenuExportPDF() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuExportPDF() })
+}
 
 // BMenuExportPDF says "导出 PDF…"
 // in the language of msgs.
@@ -4310,7 +4822,9 @@ func (msgs Messages) BMenuExportPDF() string {
 // in the language the app shows.
 //
 // Native menu label: CloseWindow
-func BMenuCloseWindow() string { return In(i18n.Locale()).BMenuCloseWindow() }
+func BMenuCloseWindow() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuCloseWindow() })
+}
 
 // BMenuCloseWindow says "关闭窗口"
 // in the language of msgs.
@@ -4324,7 +4838,9 @@ func (msgs Messages) BMenuCloseWindow() string {
 // in the language the app shows.
 //
 // Native menu label: Edit
-func BMenuEdit() string { return In(i18n.Locale()).BMenuEdit() }
+func BMenuEdit() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuEdit() })
+}
 
 // BMenuEdit says "编辑"
 // in the language of msgs.
@@ -4338,7 +4854,9 @@ func (msgs Messages) BMenuEdit() string {
 // in the language the app shows.
 //
 // Native menu label: Undo
-func BMenuUndo() string { return In(i18n.Locale()).BMenuUndo() }
+func BMenuUndo() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuUndo() })
+}
 
 // BMenuUndo says "撤销"
 // in the language of msgs.
@@ -4352,7 +4870,9 @@ func (msgs Messages) BMenuUndo() string {
 // in the language the app shows.
 //
 // Native menu label: Redo
-func BMenuRedo() string { return In(i18n.Locale()).BMenuRedo() }
+func BMenuRedo() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuRedo() })
+}
 
 // BMenuRedo says "重做"
 // in the language of msgs.
@@ -4366,7 +4886,9 @@ func (msgs Messages) BMenuRedo() string {
 // in the language the app shows.
 //
 // Native menu label: Cut
-func BMenuCut() string { return In(i18n.Locale()).BMenuCut() }
+func BMenuCut() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuCut() })
+}
 
 // BMenuCut says "剪切"
 // in the language of msgs.
@@ -4380,7 +4902,9 @@ func (msgs Messages) BMenuCut() string {
 // in the language the app shows.
 //
 // Native menu label: Copy
-func BMenuCopy() string { return In(i18n.Locale()).BMenuCopy() }
+func BMenuCopy() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuCopy() })
+}
 
 // BMenuCopy says "拷贝"
 // in the language of msgs.
@@ -4394,7 +4918,9 @@ func (msgs Messages) BMenuCopy() string {
 // in the language the app shows.
 //
 // Native menu label: Paste
-func BMenuPaste() string { return In(i18n.Locale()).BMenuPaste() }
+func BMenuPaste() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuPaste() })
+}
 
 // BMenuPaste says "粘贴"
 // in the language of msgs.
@@ -4408,7 +4934,9 @@ func (msgs Messages) BMenuPaste() string {
 // in the language the app shows.
 //
 // Native menu label: PastePlain
-func BMenuPastePlain() string { return In(i18n.Locale()).BMenuPastePlain() }
+func BMenuPastePlain() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuPastePlain() })
+}
 
 // BMenuPastePlain says "粘贴为纯文本"
 // in the language of msgs.
@@ -4422,7 +4950,9 @@ func (msgs Messages) BMenuPastePlain() string {
 // in the language the app shows.
 //
 // Native menu label: SelectAll
-func BMenuSelectAll() string { return In(i18n.Locale()).BMenuSelectAll() }
+func BMenuSelectAll() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuSelectAll() })
+}
 
 // BMenuSelectAll says "全选"
 // in the language of msgs.
@@ -4436,7 +4966,9 @@ func (msgs Messages) BMenuSelectAll() string {
 // in the language the app shows.
 //
 // Native menu label: Find
-func BMenuFind() string { return In(i18n.Locale()).BMenuFind() }
+func BMenuFind() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuFind() })
+}
 
 // BMenuFind says "查找"
 // in the language of msgs.
@@ -4450,7 +4982,9 @@ func (msgs Messages) BMenuFind() string {
 // in the language the app shows.
 //
 // Native menu label: View
-func BMenuView() string { return In(i18n.Locale()).BMenuView() }
+func BMenuView() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuView() })
+}
 
 // BMenuView says "显示"
 // in the language of msgs.
@@ -4464,7 +4998,9 @@ func (msgs Messages) BMenuView() string {
 // in the language the app shows.
 //
 // Native menu label: Focus
-func BMenuFocus() string { return In(i18n.Locale()).BMenuFocus() }
+func BMenuFocus() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuFocus() })
+}
 
 // BMenuFocus says "专注模式"
 // in the language of msgs.
@@ -4478,7 +5014,9 @@ func (msgs Messages) BMenuFocus() string {
 // in the language the app shows.
 //
 // Native menu label: Layout
-func BMenuLayout() string { return In(i18n.Locale()).BMenuLayout() }
+func BMenuLayout() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuLayout() })
+}
 
 // BMenuLayout says "切换分栏"
 // in the language of msgs.
@@ -4492,7 +5030,9 @@ func (msgs Messages) BMenuLayout() string {
 // in the language the app shows.
 //
 // Native menu label: Read
-func BMenuRead() string { return In(i18n.Locale()).BMenuRead() }
+func BMenuRead() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuRead() })
+}
 
 // BMenuRead says "阅读模式"
 // in the language of msgs.
@@ -4506,7 +5046,9 @@ func (msgs Messages) BMenuRead() string {
 // in the language the app shows.
 //
 // Native menu label: Source
-func BMenuSource() string { return In(i18n.Locale()).BMenuSource() }
+func BMenuSource() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuSource() })
+}
 
 // BMenuSource says "显示 Markdown 源码"
 // in the language of msgs.
@@ -4520,7 +5062,9 @@ func (msgs Messages) BMenuSource() string {
 // in the language the app shows.
 //
 // Native menu label: Commands
-func BMenuCommands() string { return In(i18n.Locale()).BMenuCommands() }
+func BMenuCommands() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuCommands() })
+}
 
 // BMenuCommands says "所有操作…"
 // in the language of msgs.
@@ -4534,7 +5078,9 @@ func (msgs Messages) BMenuCommands() string {
 // in the language the app shows.
 //
 // Native menu label: Fullscreen
-func BMenuFullscreen() string { return In(i18n.Locale()).BMenuFullscreen() }
+func BMenuFullscreen() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuFullscreen() })
+}
 
 // BMenuFullscreen says "切换全屏"
 // in the language of msgs.
@@ -4548,7 +5094,9 @@ func (msgs Messages) BMenuFullscreen() string {
 // in the language the app shows.
 //
 // Native menu label: Window
-func BMenuWindow() string { return In(i18n.Locale()).BMenuWindow() }
+func BMenuWindow() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuWindow() })
+}
 
 // BMenuWindow says "窗口"
 // in the language of msgs.
@@ -4562,7 +5110,9 @@ func (msgs Messages) BMenuWindow() string {
 // in the language the app shows.
 //
 // Native menu label: Minimize
-func BMenuMinimize() string { return In(i18n.Locale()).BMenuMinimize() }
+func BMenuMinimize() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuMinimize() })
+}
 
 // BMenuMinimize says "最小化"
 // in the language of msgs.
@@ -4576,7 +5126,9 @@ func (msgs Messages) BMenuMinimize() string {
 // in the language the app shows.
 //
 // Native menu label: Zoom
-func BMenuZoom() string { return In(i18n.Locale()).BMenuZoom() }
+func BMenuZoom() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuZoom() })
+}
 
 // BMenuZoom says "缩放"
 // in the language of msgs.
@@ -4590,7 +5142,9 @@ func (msgs Messages) BMenuZoom() string {
 // in the language the app shows.
 //
 // Native menu label: Front
-func BMenuFront() string { return In(i18n.Locale()).BMenuFront() }
+func BMenuFront() string {
+	return i18n.Say(func(l string) string { return In(l).BMenuFront() })
+}
 
 // BMenuFront says "前置全部窗口"
 // in the language of msgs.
@@ -4604,7 +5158,9 @@ func (msgs Messages) BMenuFront() string {
 // in the language the app shows.
 //
 // Backend interface: Open Markdown Document
-func BOpenMarkdown() string { return In(i18n.Locale()).BOpenMarkdown() }
+func BOpenMarkdown() string {
+	return i18n.Say(func(l string) string { return In(l).BOpenMarkdown() })
+}
 
 // BOpenMarkdown says "打开 Markdown 文稿"
 // in the language of msgs.
@@ -4618,7 +5174,9 @@ func (msgs Messages) BOpenMarkdown() string {
 // in the language the app shows.
 //
 // Backend interface: Save Markdown
-func BSaveMarkdown() string { return In(i18n.Locale()).BSaveMarkdown() }
+func BSaveMarkdown() string {
+	return i18n.Say(func(l string) string { return In(l).BSaveMarkdown() })
+}
 
 // BSaveMarkdown says "保存 Markdown"
 // in the language of msgs.
@@ -4632,7 +5190,9 @@ func (msgs Messages) BSaveMarkdown() string {
 // in the language the app shows.
 //
 // Backend interface: Export Document and Images (ZIP)
-func BExportZIP() string { return In(i18n.Locale()).BExportZIP() }
+func BExportZIP() string {
+	return i18n.Say(func(l string) string { return In(l).BExportZIP() })
+}
 
 // BExportZIP says "导出文稿与图片（ZIP）"
 // in the language of msgs.
@@ -4646,7 +5206,9 @@ func (msgs Messages) BExportZIP() string {
 // in the language the app shows.
 //
 // Backend interface: Save Current Recovery Copy
-func BSaveRecovery() string { return In(i18n.Locale()).BSaveRecovery() }
+func BSaveRecovery() string {
+	return i18n.Say(func(l string) string { return In(l).BSaveRecovery() })
+}
 
 // BSaveRecovery says "保存当前恢复副本"
 // in the language of msgs.
@@ -4660,7 +5222,9 @@ func (msgs Messages) BSaveRecovery() string {
 // in the language the app shows.
 //
 // Backend interface: Liubai Recovery.md
-func BRecoveryFilename() string { return In(i18n.Locale()).BRecoveryFilename() }
+func BRecoveryFilename() string {
+	return i18n.Say(func(l string) string { return In(l).BRecoveryFilename() })
+}
 
 // BRecoveryFilename says "留白恢复副本.md"
 // in the language of msgs.
@@ -4674,7 +5238,9 @@ func (msgs Messages) BRecoveryFilename() string {
 // in the language the app shows.
 //
 // Backend interface: Export PDF
-func BExportPDF() string { return In(i18n.Locale()).BExportPDF() }
+func BExportPDF() string {
+	return i18n.Say(func(l string) string { return In(l).BExportPDF() })
+}
 
 // BExportPDF says "导出 PDF"
 // in the language of msgs.
@@ -4688,7 +5254,9 @@ func (msgs Messages) BExportPDF() string {
 // in the language the app shows.
 //
 // Backend interface: Save HTML
-func BSaveHTML() string { return In(i18n.Locale()).BSaveHTML() }
+func BSaveHTML() string {
+	return i18n.Say(func(l string) string { return In(l).BSaveHTML() })
+}
 
 // BSaveHTML says "保存 HTML"
 // in the language of msgs.
@@ -4702,7 +5270,9 @@ func (msgs Messages) BSaveHTML() string {
 // in the language the app shows.
 //
 // Backend interface: Liubai Could Not Start
-func BStartupFailed() string { return In(i18n.Locale()).BStartupFailed() }
+func BStartupFailed() string {
+	return i18n.Say(func(l string) string { return In(l).BStartupFailed() })
+}
 
 // BStartupFailed says "留白无法启动"
 // in the language of msgs.
@@ -4716,7 +5286,9 @@ func (msgs Messages) BStartupFailed() string {
 // in the language the app shows.
 //
 // Backend interface: Could not open the document storage directory
-func BStorageUnavailable() string { return In(i18n.Locale()).BStorageUnavailable() }
+func BStorageUnavailable() string {
+	return i18n.Say(func(l string) string { return In(l).BStorageUnavailable() })
+}
 
 // BStorageUnavailable says "无法打开文稿存储目录"
 // in the language of msgs.
@@ -4730,7 +5302,9 @@ func (msgs Messages) BStorageUnavailable() string {
 // in the language the app shows.
 //
 // Backend interface: Quit
-func BExit() string { return In(i18n.Locale()).BExit() }
+func BExit() string {
+	return i18n.Say(func(l string) string { return In(l).BExit() })
+}
 
 // BExit says "退出"
 // in the language of msgs.
@@ -4744,7 +5318,9 @@ func (msgs Messages) BExit() string {
 // in the language the app shows.
 //
 // Backend interface: Untitled Document
-func BUntitled() string { return In(i18n.Locale()).BUntitled() }
+func BUntitled() string {
+	return i18n.Say(func(l string) string { return In(l).BUntitled() })
+}
 
 // BUntitled says "未命名文稿"
 // in the language of msgs.
@@ -4758,7 +5334,9 @@ func (msgs Messages) BUntitled() string {
 // in the language the app shows.
 //
 // Backend interface: Liubai Document
-func BDefaultFilename() string { return In(i18n.Locale()).BDefaultFilename() }
+func BDefaultFilename() string {
+	return i18n.Say(func(l string) string { return In(l).BDefaultFilename() })
+}
 
 // BDefaultFilename says "留白文稿"
 // in the language of msgs.
@@ -4772,7 +5350,9 @@ func (msgs Messages) BDefaultFilename() string {
 // in the language the app shows.
 //
 // Backend interface: · Recovery Copy
-func BRecoverySuffix() string { return In(i18n.Locale()).BRecoverySuffix() }
+func BRecoverySuffix() string {
+	return i18n.Say(func(l string) string { return In(l).BRecoverySuffix() })
+}
 
 // BRecoverySuffix says " · 恢复副本"
 // in the language of msgs.
@@ -4786,7 +5366,9 @@ func (msgs Messages) BRecoverySuffix() string {
 // in the language the app shows.
 //
 // Backend interface: · Disk Version
-func BDiskVersionSuffix() string { return In(i18n.Locale()).BDiskVersionSuffix() }
+func BDiskVersionSuffix() string {
+	return i18n.Say(func(l string) string { return In(l).BDiskVersionSuffix() })
+}
 
 // BDiskVersionSuffix says " · 磁盘版本"
 // in the language of msgs.
@@ -4801,7 +5383,9 @@ func (msgs Messages) BDiskVersionSuffix() string {
 //
 // Backend interface: The workspace index is from a newer Liubai version and
 // was backed up to quarantine
-func BNewerIndex() string { return In(i18n.Locale()).BNewerIndex() }
+func BNewerIndex() string {
+	return i18n.Say(func(l string) string { return In(l).BNewerIndex() })
+}
 
 // BNewerIndex says "工作区索引来自更新版本的留白，已备份到隔离目录"
 // in the language of msgs.
@@ -4817,7 +5401,9 @@ func (msgs Messages) BNewerIndex() string {
 //
 // Backend interface: The workspace index could not be read and was rebuilt.
 // The original is in quarantine
-func BRebuiltIndex() string { return In(i18n.Locale()).BRebuiltIndex() }
+func BRebuiltIndex() string {
+	return i18n.Say(func(l string) string { return In(l).BRebuiltIndex() })
+}
 
 // BRebuiltIndex says "工作区索引无法读取，已重建，原文件在隔离目录"
 // in the language of msgs.
@@ -4832,7 +5418,9 @@ func (msgs Messages) BRebuiltIndex() string {
 // in the language the app shows.
 //
 // Backend interface: Unsupported language
-func BInvalidLocale() string { return In(i18n.Locale()).BInvalidLocale() }
+func BInvalidLocale() string {
+	return i18n.Say(func(l string) string { return In(l).BInvalidLocale() })
+}
 
 // BInvalidLocale says "不支持的语言"
 // in the language of msgs.
@@ -4846,7 +5434,9 @@ func (msgs Messages) BInvalidLocale() string {
 // in the language the app shows.
 //
 // Workspace recovery notice
-func BCorruptDrafts(count int) string { return In(i18n.Locale()).BCorruptDrafts(count) }
+func BCorruptDrafts(count int) string {
+	return i18n.Say(func(l string) string { return In(l).BCorruptDrafts(count) })
+}
 
 // BCorruptDrafts says "有 {count} 份草稿无法读取，已移到隔离目录"
 // in the language of msgs.
@@ -4861,7 +5451,7 @@ func (msgs Messages) BCorruptDrafts(count int) string {
 //
 // Global shortcut registration error
 func BShortcutUnavailable(shortcut string) string {
-	return In(i18n.Locale()).BShortcutUnavailable(shortcut)
+	return i18n.Say(func(l string) string { return In(l).BShortcutUnavailable(shortcut) })
 }
 
 // BShortcutUnavailable says "快捷键 {shortcut} 已被其他应用占用"
@@ -4876,7 +5466,9 @@ func (msgs Messages) BShortcutUnavailable(shortcut string) string {
 // in the language the app shows.
 //
 // Image export error
-func BImageUnreadable(path string) string { return In(i18n.Locale()).BImageUnreadable(path) }
+func BImageUnreadable(path string) string {
+	return i18n.Say(func(l string) string { return In(l).BImageUnreadable(path) })
+}
 
 // BImageUnreadable says "图片缺失或无法读取：{path}"
 // in the language of msgs.
@@ -4890,7 +5482,9 @@ func (msgs Messages) BImageUnreadable(path string) string {
 // in the language the app shows.
 //
 // Open document failure notice
-func BOpenFailed(name string, error string) string { return In(i18n.Locale()).BOpenFailed(name, error) }
+func BOpenFailed(name string, error string) string {
+	return i18n.Say(func(l string) string { return In(l).BOpenFailed(name, error) })
+}
 
 // BOpenFailed says "无法打开「{name}」：{error}"
 // in the language of msgs.
@@ -4904,7 +5498,9 @@ func (msgs Messages) BOpenFailed(name string, error string) string {
 // in the language the app shows.
 //
 // Interface message: Heading.
-func FHeading(level int) string { return In(i18n.Locale()).FHeading(level) }
+func FHeading(level int) string {
+	return i18n.Say(func(l string) string { return In(l).FHeading(level) })
+}
 
 // FHeading says "标题 {level}"
 // in the language of msgs.
@@ -4918,7 +5514,9 @@ func (msgs Messages) FHeading(level int) string {
 // in the language the app shows.
 //
 // Interface message: WordCount.
-func FWordCount(count int) string { return In(i18n.Locale()).FWordCount(count) }
+func FWordCount(count int) string {
+	return i18n.Say(func(l string) string { return In(l).FWordCount(count) })
+}
 
 // FWordCount says "{count, number} 字"
 // in the language of msgs.
@@ -4932,7 +5530,9 @@ func (msgs Messages) FWordCount(count int) string {
 // in the language the app shows.
 //
 // Interface message: SaveError.
-func FSaveError(error string) string { return In(i18n.Locale()).FSaveError(error) }
+func FSaveError(error string) string {
+	return i18n.Say(func(l string) string { return In(l).FSaveError(error) })
+}
 
 // FSaveError says "保存失败：{error}"
 // in the language of msgs.
@@ -4946,7 +5546,9 @@ func (msgs Messages) FSaveError(error string) string {
 // in the language the app shows.
 //
 // Interface message: PreferencesError.
-func FPreferencesError(error string) string { return In(i18n.Locale()).FPreferencesError(error) }
+func FPreferencesError(error string) string {
+	return i18n.Say(func(l string) string { return In(l).FPreferencesError(error) })
+}
 
 // FPreferencesError says "本次已应用，偏好未能保存：{error}"
 // in the language of msgs.
@@ -4961,7 +5563,7 @@ func (msgs Messages) FPreferencesError(error string) string {
 //
 // Interface message: SavedWithImages.
 func FSavedWithImages(path string, missing int) string {
-	return In(i18n.Locale()).FSavedWithImages(path, missing)
+	return i18n.Say(func(l string) string { return In(l).FSavedWithImages(path, missing) })
 }
 
 // FSavedWithImages says "文稿和图片已保存：{path}{missing, plural, =0 {} other { · # 张图片未找到，引用保持原样}}"
@@ -4976,7 +5578,9 @@ func (msgs Messages) FSavedWithImages(path string, missing int) string {
 // in the language the app shows.
 //
 // Interface message: RecoverySaved.
-func FRecoverySaved(path string) string { return In(i18n.Locale()).FRecoverySaved(path) }
+func FRecoverySaved(path string) string {
+	return i18n.Say(func(l string) string { return In(l).FRecoverySaved(path) })
+}
 
 // FRecoverySaved says "当前内容与图片已另存：{path}"
 // in the language of msgs.
@@ -4990,7 +5594,9 @@ func (msgs Messages) FRecoverySaved(path string) string {
 // in the language the app shows.
 //
 // Interface message: RecoveryFilename.
-func FRecoveryFilename(title string) string { return In(i18n.Locale()).FRecoveryFilename(title) }
+func FRecoveryFilename(title string) string {
+	return i18n.Say(func(l string) string { return In(l).FRecoveryFilename(title) })
+}
 
 // FRecoveryFilename says "{title}-恢复副本.md"
 // in the language of msgs.
@@ -5004,7 +5610,9 @@ func (msgs Messages) FRecoveryFilename(title string) string {
 // in the language the app shows.
 //
 // Interface message: ArchiveSaved.
-func FArchiveSaved(path string) string { return In(i18n.Locale()).FArchiveSaved(path) }
+func FArchiveSaved(path string) string {
+	return i18n.Say(func(l string) string { return In(l).FArchiveSaved(path) })
+}
 
 // FArchiveSaved says "文稿已打包：{path}"
 // in the language of msgs.
@@ -5018,7 +5626,9 @@ func (msgs Messages) FArchiveSaved(path string) string {
 // in the language the app shows.
 //
 // Interface message: HTMLSaved.
-func FHTMLSaved(path string) string { return In(i18n.Locale()).FHTMLSaved(path) }
+func FHTMLSaved(path string) string {
+	return i18n.Say(func(l string) string { return In(l).FHTMLSaved(path) })
+}
 
 // FHTMLSaved says "HTML 已保存：{path}"
 // in the language of msgs.
@@ -5032,7 +5642,9 @@ func (msgs Messages) FHTMLSaved(path string) string {
 // in the language the app shows.
 //
 // Interface message: PDFSaved.
-func FPDFSaved(path string) string { return In(i18n.Locale()).FPDFSaved(path) }
+func FPDFSaved(path string) string {
+	return i18n.Say(func(l string) string { return In(l).FPDFSaved(path) })
+}
 
 // FPDFSaved says "PDF 已保存：{path}"
 // in the language of msgs.
@@ -5046,7 +5658,9 @@ func (msgs Messages) FPDFSaved(path string) string {
 // in the language the app shows.
 //
 // Interface message: SwitchTheme.
-func FSwitchTheme(name string) string { return In(i18n.Locale()).FSwitchTheme(name) }
+func FSwitchTheme(name string) string {
+	return i18n.Say(func(l string) string { return In(l).FSwitchTheme(name) })
+}
 
 // FSwitchTheme says "切换主题 · {name}"
 // in the language of msgs.
@@ -5060,7 +5674,9 @@ func (msgs Messages) FSwitchTheme(name string) string {
 // in the language the app shows.
 //
 // Interface message: ClipboardError.
-func FClipboardError(error string) string { return In(i18n.Locale()).FClipboardError(error) }
+func FClipboardError(error string) string {
+	return i18n.Say(func(l string) string { return In(l).FClipboardError(error) })
+}
 
 // FClipboardError says "无法读取剪贴板：{error}"
 // in the language of msgs.
@@ -5074,7 +5690,9 @@ func (msgs Messages) FClipboardError(error string) string {
 // in the language the app shows.
 //
 // Interface message: Overwritten.
-func FOverwritten(title string) string { return In(i18n.Locale()).FOverwritten(title) }
+func FOverwritten(title string) string {
+	return i18n.Say(func(l string) string { return In(l).FOverwritten(title) })
+}
 
 // FOverwritten says "已用当前版本覆盖磁盘文件；原磁盘内容另存为「{title} · 磁盘版本」"
 // in the language of msgs.
@@ -5088,7 +5706,9 @@ func (msgs Messages) FOverwritten(title string) string {
 // in the language the app shows.
 //
 // Interface message: TableHeaderCell.
-func FTableHeaderCell(column int) string { return In(i18n.Locale()).FTableHeaderCell(column) }
+func FTableHeaderCell(column int) string {
+	return i18n.Say(func(l string) string { return In(l).FTableHeaderCell(column) })
+}
 
 // FTableHeaderCell says "表头 第{column}列"
 // in the language of msgs.
@@ -5102,7 +5722,9 @@ func (msgs Messages) FTableHeaderCell(column int) string {
 // in the language the app shows.
 //
 // Accessible name for a reader table with horizontal overflow.
-func FScrollableTable(table string) string { return In(i18n.Locale()).FScrollableTable(table) }
+func FScrollableTable(table string) string {
+	return i18n.Say(func(l string) string { return In(l).FScrollableTable(table) })
+}
 
 // FScrollableTable says "{table}，可左右滚动"
 // in the language of msgs.
@@ -5117,7 +5739,9 @@ func (msgs Messages) FScrollableTable(table string) string {
 //
 // Accessible name for a reader code block or document properties with
 // horizontal overflow.
-func FScrollableContent(content string) string { return In(i18n.Locale()).FScrollableContent(content) }
+func FScrollableContent(content string) string {
+	return i18n.Say(func(l string) string { return In(l).FScrollableContent(content) })
+}
 
 // FScrollableContent says "{content}，可左右滚动"
 // in the language of msgs.
@@ -5132,7 +5756,9 @@ func (msgs Messages) FScrollableContent(content string) string {
 // in the language the app shows.
 //
 // Interface message: TableCell.
-func FTableCell(row int, column int) string { return In(i18n.Locale()).FTableCell(row, column) }
+func FTableCell(row int, column int) string {
+	return i18n.Say(func(l string) string { return In(l).FTableCell(row, column) })
+}
 
 // FTableCell says "第{row}行 第{column}列"
 // in the language of msgs.
@@ -5146,7 +5772,9 @@ func (msgs Messages) FTableCell(row int, column int) string {
 // in the language the app shows.
 //
 // Interface message: Captured.
-func FCaptured(title string) string { return In(i18n.Locale()).FCaptured(title) }
+func FCaptured(title string) string {
+	return i18n.Say(func(l string) string { return In(l).FCaptured(title) })
+}
 
 // FCaptured says "随手记已存为草稿「{title}」"
 // in the language of msgs.
@@ -5160,7 +5788,9 @@ func (msgs Messages) FCaptured(title string) string {
 // in the language the app shows.
 //
 // Interface message: OpenFailed.
-func FOpenFailed(name string, error string) string { return In(i18n.Locale()).FOpenFailed(name, error) }
+func FOpenFailed(name string, error string) string {
+	return i18n.Say(func(l string) string { return In(l).FOpenFailed(name, error) })
+}
 
 // FOpenFailed says "无法打开「{name}」：{error}"
 // in the language of msgs.
@@ -5174,7 +5804,9 @@ func (msgs Messages) FOpenFailed(name string, error string) string {
 // in the language the app shows.
 //
 // Interface message: DocumentOpenError.
-func FDocumentOpenError(error string) string { return In(i18n.Locale()).FDocumentOpenError(error) }
+func FDocumentOpenError(error string) string {
+	return i18n.Say(func(l string) string { return In(l).FDocumentOpenError(error) })
+}
 
 // FDocumentOpenError says "无法打开文稿：{error}"
 // in the language of msgs.
@@ -5189,7 +5821,7 @@ func (msgs Messages) FDocumentOpenError(error string) string {
 //
 // Interface message: ImageTemporarilyUnreadable.
 func FImageTemporarilyUnreadable(alt string) string {
-	return In(i18n.Locale()).FImageTemporarilyUnreadable(alt)
+	return i18n.Say(func(l string) string { return In(l).FImageTemporarilyUnreadable(alt) })
 }
 
 // FImageTemporarilyUnreadable says "图片暂时无法读取 · {alt}"
@@ -5204,7 +5836,9 @@ func (msgs Messages) FImageTemporarilyUnreadable(alt string) string {
 // in the language the app shows.
 //
 // Interface message: ImageResourceMissing.
-func FImageResourceMissing(alt string) string { return In(i18n.Locale()).FImageResourceMissing(alt) }
+func FImageResourceMissing(alt string) string {
+	return i18n.Say(func(l string) string { return In(l).FImageResourceMissing(alt) })
+}
 
 // FImageResourceMissing says "图片资源缺失 · {alt}"
 // in the language of msgs.
@@ -5218,7 +5852,9 @@ func (msgs Messages) FImageResourceMissing(alt string) string {
 // in the language the app shows.
 //
 // Interface message: LanguageSystem.
-func FLanguageSystem() string { return In(i18n.Locale()).FLanguageSystem() }
+func FLanguageSystem() string {
+	return i18n.Say(func(l string) string { return In(l).FLanguageSystem() })
+}
 
 // FLanguageSystem says "跟随系统"
 // in the language of msgs.
@@ -5232,7 +5868,9 @@ func (msgs Messages) FLanguageSystem() string {
 // in the language the app shows.
 //
 // Interface message: LanguageChinese.
-func FLanguageChinese() string { return In(i18n.Locale()).FLanguageChinese() }
+func FLanguageChinese() string {
+	return i18n.Say(func(l string) string { return In(l).FLanguageChinese() })
+}
 
 // FLanguageChinese says "简体中文"
 // in the language of msgs.
@@ -5246,7 +5884,9 @@ func (msgs Messages) FLanguageChinese() string {
 // in the language the app shows.
 //
 // Interface message: LanguageEnglish.
-func FLanguageEnglish() string { return In(i18n.Locale()).FLanguageEnglish() }
+func FLanguageEnglish() string {
+	return i18n.Say(func(l string) string { return In(l).FLanguageEnglish() })
+}
 
 // FLanguageEnglish says "English"
 // in the language of msgs.
@@ -5260,7 +5900,9 @@ func (msgs Messages) FLanguageEnglish() string {
 // in the language the app shows.
 //
 // Interface message: Find.
-func FFind() string { return In(i18n.Locale()).FFind() }
+func FFind() string {
+	return i18n.Say(func(l string) string { return In(l).FFind() })
+}
 
 // FFind says "查找"
 // in the language of msgs.
@@ -5272,7 +5914,9 @@ func (msgs Messages) FFind() string {
 
 // FFindNoMatches says "未找到"
 // in the language the app shows.
-func FFindNoMatches() string { return In(i18n.Locale()).FFindNoMatches() }
+func FFindNoMatches() string {
+	return i18n.Say(func(l string) string { return In(l).FFindNoMatches() })
+}
 
 // FFindNoMatches says "未找到"
 // in the language of msgs.
@@ -5282,7 +5926,9 @@ func (msgs Messages) FFindNoMatches() string {
 
 // FFindInvalidRegexp says "正则表达式无效"
 // in the language the app shows.
-func FFindInvalidRegexp() string { return In(i18n.Locale()).FFindInvalidRegexp() }
+func FFindInvalidRegexp() string {
+	return i18n.Say(func(l string) string { return In(l).FFindInvalidRegexp() })
+}
 
 // FFindInvalidRegexp says "正则表达式无效"
 // in the language of msgs.
@@ -5294,7 +5940,9 @@ func (msgs Messages) FFindInvalidRegexp() string {
 // in the language the app shows.
 //
 // Interface message: Replace.
-func FReplace() string { return In(i18n.Locale()).FReplace() }
+func FReplace() string {
+	return i18n.Say(func(l string) string { return In(l).FReplace() })
+}
 
 // FReplace says "替换"
 // in the language of msgs.
@@ -5308,7 +5956,9 @@ func (msgs Messages) FReplace() string {
 // in the language the app shows.
 //
 // Interface message: Next.
-func FNext() string { return In(i18n.Locale()).FNext() }
+func FNext() string {
+	return i18n.Say(func(l string) string { return In(l).FNext() })
+}
 
 // FNext says "下一个"
 // in the language of msgs.
@@ -5322,7 +5972,9 @@ func (msgs Messages) FNext() string {
 // in the language the app shows.
 //
 // Interface message: Previous.
-func FPrevious() string { return In(i18n.Locale()).FPrevious() }
+func FPrevious() string {
+	return i18n.Say(func(l string) string { return In(l).FPrevious() })
+}
 
 // FPrevious says "上一个"
 // in the language of msgs.
@@ -5336,7 +5988,9 @@ func (msgs Messages) FPrevious() string {
 // in the language the app shows.
 //
 // Interface message: MatchCase.
-func FMatchCase() string { return In(i18n.Locale()).FMatchCase() }
+func FMatchCase() string {
+	return i18n.Say(func(l string) string { return In(l).FMatchCase() })
+}
 
 // FMatchCase says "区分大小写"
 // in the language of msgs.
@@ -5350,7 +6004,9 @@ func (msgs Messages) FMatchCase() string {
 // in the language the app shows.
 //
 // Interface message: Regexp.
-func FRegexp() string { return In(i18n.Locale()).FRegexp() }
+func FRegexp() string {
+	return i18n.Say(func(l string) string { return In(l).FRegexp() })
+}
 
 // FRegexp says "正则表达式"
 // in the language of msgs.
@@ -5364,7 +6020,9 @@ func (msgs Messages) FRegexp() string {
 // in the language the app shows.
 //
 // Interface message: WholeWord.
-func FWholeWord() string { return In(i18n.Locale()).FWholeWord() }
+func FWholeWord() string {
+	return i18n.Say(func(l string) string { return In(l).FWholeWord() })
+}
 
 // FWholeWord says "全字匹配"
 // in the language of msgs.
@@ -5378,7 +6036,9 @@ func (msgs Messages) FWholeWord() string {
 // in the language the app shows.
 //
 // Interface message: ReplaceAll.
-func FReplaceAll() string { return In(i18n.Locale()).FReplaceAll() }
+func FReplaceAll() string {
+	return i18n.Say(func(l string) string { return In(l).FReplaceAll() })
+}
 
 // FReplaceAll says "全部替换"
 // in the language of msgs.
@@ -5392,7 +6052,9 @@ func (msgs Messages) FReplaceAll() string {
 // in the language the app shows.
 //
 // Interface message: Close.
-func FClose() string { return In(i18n.Locale()).FClose() }
+func FClose() string {
+	return i18n.Say(func(l string) string { return In(l).FClose() })
+}
 
 // FClose says "关闭"
 // in the language of msgs.
@@ -5406,7 +6068,9 @@ func (msgs Messages) FClose() string {
 // in the language the app shows.
 //
 // Image validation error: Unsupported image format
-func BImageFormatUnsupported() string { return In(i18n.Locale()).BImageFormatUnsupported() }
+func BImageFormatUnsupported() string {
+	return i18n.Say(func(l string) string { return In(l).BImageFormatUnsupported() })
+}
 
 // BImageFormatUnsupported says "图片格式不受支持"
 // in the language of msgs.
@@ -5420,7 +6084,9 @@ func (msgs Messages) BImageFormatUnsupported() string {
 // in the language the app shows.
 //
 // Image validation error: Image dimensions exceed 16000 pixels
-func BImageDimensionsTooLarge() string { return In(i18n.Locale()).BImageDimensionsTooLarge() }
+func BImageDimensionsTooLarge() string {
+	return i18n.Say(func(l string) string { return In(l).BImageDimensionsTooLarge() })
+}
 
 // BImageDimensionsTooLarge says "图片尺寸超过 16000 像素"
 // in the language of msgs.
@@ -5434,7 +6100,9 @@ func (msgs Messages) BImageDimensionsTooLarge() string {
 // in the language the app shows.
 //
 // Native quick note panel window title
-func BCaptureWindowTitle() string { return In(i18n.Locale()).BCaptureWindowTitle() }
+func BCaptureWindowTitle() string {
+	return i18n.Say(func(l string) string { return In(l).BCaptureWindowTitle() })
+}
 
 // BCaptureWindowTitle says "随手记 · 留白"
 // in the language of msgs.
@@ -5448,7 +6116,9 @@ func (msgs Messages) BCaptureWindowTitle() string {
 // in the language the app shows.
 //
 // Command-line help for the local development server.
-func BWebHelp() string { return In(i18n.Locale()).BWebHelp() }
+func BWebHelp() string {
+	return i18n.Say(func(l string) string { return In(l).BWebHelp() })
+}
 
 // BWebHelp says "仅在回环地址运行本地开发版"
 // in the language of msgs.
@@ -5462,7 +6132,9 @@ func (msgs Messages) BWebHelp() string {
 // in the language the app shows.
 //
 // Command-line help for the separate document storage directory.
-func BDataDirHelp() string { return In(i18n.Locale()).BDataDirHelp() }
+func BDataDirHelp() string {
+	return i18n.Say(func(l string) string { return In(l).BDataDirHelp() })
+}
 
 // BDataDirHelp says "独立文稿存储目录"
 // in the language of msgs.
@@ -5477,7 +6149,9 @@ func (msgs Messages) BDataDirHelp() string {
 //
 // CodeMirror search interface. String arguments preserve the editor library
 // dollar substitution token until announcement.
-func FGoToLine() string { return In(i18n.Locale()).FGoToLine() }
+func FGoToLine() string {
+	return i18n.Say(func(l string) string { return In(l).FGoToLine() })
+}
 
 // FGoToLine says "跳转到行"
 // in the language of msgs.
@@ -5493,7 +6167,9 @@ func (msgs Messages) FGoToLine() string {
 //
 // CodeMirror search interface. String arguments preserve the editor library
 // dollar substitution token until announcement.
-func FGo() string { return In(i18n.Locale()).FGo() }
+func FGo() string {
+	return i18n.Say(func(l string) string { return In(l).FGo() })
+}
 
 // FGo says "跳转"
 // in the language of msgs.
@@ -5509,7 +6185,9 @@ func (msgs Messages) FGo() string {
 //
 // CodeMirror search interface. String arguments preserve the editor library
 // dollar substitution token until announcement.
-func FCurrentMatch() string { return In(i18n.Locale()).FCurrentMatch() }
+func FCurrentMatch() string {
+	return i18n.Say(func(l string) string { return In(l).FCurrentMatch() })
+}
 
 // FCurrentMatch says "当前匹配"
 // in the language of msgs.
@@ -5525,7 +6203,9 @@ func (msgs Messages) FCurrentMatch() string {
 //
 // CodeMirror search interface. String arguments preserve the editor library
 // dollar substitution token until announcement.
-func FOnLine() string { return In(i18n.Locale()).FOnLine() }
+func FOnLine() string {
+	return i18n.Say(func(l string) string { return In(l).FOnLine() })
+}
 
 // FOnLine says "所在行"
 // in the language of msgs.
@@ -5541,7 +6221,9 @@ func (msgs Messages) FOnLine() string {
 //
 // CodeMirror search interface. String arguments preserve the editor library
 // dollar substitution token until announcement.
-func FReplacedOnLine(line string) string { return In(i18n.Locale()).FReplacedOnLine(line) }
+func FReplacedOnLine(line string) string {
+	return i18n.Say(func(l string) string { return In(l).FReplacedOnLine(line) })
+}
 
 // FReplacedOnLine says "已替换第 {line} 行的匹配"
 // in the language of msgs.
@@ -5557,7 +6239,9 @@ func (msgs Messages) FReplacedOnLine(line string) string {
 //
 // CodeMirror search interface. String arguments preserve the editor library
 // dollar substitution token until announcement.
-func FReplacements(count string) string { return In(i18n.Locale()).FReplacements(count) }
+func FReplacements(count string) string {
+	return i18n.Say(func(l string) string { return In(l).FReplacements(count) })
+}
 
 // FReplacements says "替换次数：{count}"
 // in the language of msgs.
@@ -5573,7 +6257,9 @@ func (msgs Messages) FReplacements(count string) string {
 //
 // Document status: fileReadOnly; edits remain in the draft because the file
 // is not writable.
-func BStatusFileReadOnly() string { return In(i18n.Locale()).BStatusFileReadOnly() }
+func BStatusFileReadOnly() string {
+	return i18n.Say(func(l string) string { return In(l).BStatusFileReadOnly() })
+}
 
 // BStatusFileReadOnly says "文件为只读，修改保留在草稿中"
 // in the language of msgs.
@@ -5588,7 +6274,9 @@ func (msgs Messages) BStatusFileReadOnly() string {
 // in the language the app shows.
 //
 // Error when a user-selected write target is read-only.
-func BReadOnlyTarget(name string) string { return In(i18n.Locale()).BReadOnlyTarget(name) }
+func BReadOnlyTarget(name string) string {
+	return i18n.Say(func(l string) string { return In(l).BReadOnlyTarget(name) })
+}
 
 // BReadOnlyTarget says "「{name}」是只读文件，请选择其他位置"
 // in the language of msgs.
@@ -5602,7 +6290,9 @@ func (msgs Messages) BReadOnlyTarget(name string) string {
 // in the language the app shows.
 //
 // Block editing: Block actions.
-func FBlockActions() string { return In(i18n.Locale()).FBlockActions() }
+func FBlockActions() string {
+	return i18n.Say(func(l string) string { return In(l).FBlockActions() })
+}
 
 // FBlockActions says "块操作"
 // in the language of msgs.
@@ -5616,7 +6306,9 @@ func (msgs Messages) FBlockActions() string {
 // in the language the app shows.
 //
 // Block editing: Select or drag block.
-func FBlockGrip() string { return In(i18n.Locale()).FBlockGrip() }
+func FBlockGrip() string {
+	return i18n.Say(func(l string) string { return In(l).FBlockGrip() })
+}
 
 // FBlockGrip says "选择或拖动块"
 // in the language of msgs.
@@ -5630,7 +6322,9 @@ func (msgs Messages) FBlockGrip() string {
 // in the language the app shows.
 //
 // Block editing: Insert paragraph below.
-func FInsertParagraphBelow() string { return In(i18n.Locale()).FInsertParagraphBelow() }
+func FInsertParagraphBelow() string {
+	return i18n.Say(func(l string) string { return In(l).FInsertParagraphBelow() })
+}
 
 // FInsertParagraphBelow says "在下方插入段落"
 // in the language of msgs.
@@ -5644,7 +6338,9 @@ func (msgs Messages) FInsertParagraphBelow() string {
 // in the language the app shows.
 //
 // Block editing: Convert to.
-func FConvertBlockTo() string { return In(i18n.Locale()).FConvertBlockTo() }
+func FConvertBlockTo() string {
+	return i18n.Say(func(l string) string { return In(l).FConvertBlockTo() })
+}
 
 // FConvertBlockTo says "转换为"
 // in the language of msgs.
@@ -5658,7 +6354,9 @@ func (msgs Messages) FConvertBlockTo() string {
 // in the language the app shows.
 //
 // Block editing: Duplicate.
-func FDuplicateBlock() string { return In(i18n.Locale()).FDuplicateBlock() }
+func FDuplicateBlock() string {
+	return i18n.Say(func(l string) string { return In(l).FDuplicateBlock() })
+}
 
 // FDuplicateBlock says "复制一份"
 // in the language of msgs.
@@ -5672,7 +6370,9 @@ func (msgs Messages) FDuplicateBlock() string {
 // in the language the app shows.
 //
 // Block editing: Delete.
-func FDeleteBlock() string { return In(i18n.Locale()).FDeleteBlock() }
+func FDeleteBlock() string {
+	return i18n.Say(func(l string) string { return In(l).FDeleteBlock() })
+}
 
 // FDeleteBlock says "删除"
 // in the language of msgs.
@@ -5686,7 +6386,9 @@ func (msgs Messages) FDeleteBlock() string {
 // in the language the app shows.
 //
 // Block editing: Move up.
-func FMoveBlockUp() string { return In(i18n.Locale()).FMoveBlockUp() }
+func FMoveBlockUp() string {
+	return i18n.Say(func(l string) string { return In(l).FMoveBlockUp() })
+}
 
 // FMoveBlockUp says "上移"
 // in the language of msgs.
@@ -5700,7 +6402,9 @@ func (msgs Messages) FMoveBlockUp() string {
 // in the language the app shows.
 //
 // Block editing: Move down.
-func FMoveBlockDown() string { return In(i18n.Locale()).FMoveBlockDown() }
+func FMoveBlockDown() string {
+	return i18n.Say(func(l string) string { return In(l).FMoveBlockDown() })
+}
 
 // FMoveBlockDown says "下移"
 // in the language of msgs.
@@ -5714,7 +6418,9 @@ func (msgs Messages) FMoveBlockDown() string {
 // in the language the app shows.
 //
 // Slash menu: Insert block.
-func FInsertBlock() string { return In(i18n.Locale()).FInsertBlock() }
+func FInsertBlock() string {
+	return i18n.Say(func(l string) string { return In(l).FInsertBlock() })
+}
 
 // FInsertBlock says "插入块"
 // in the language of msgs.
@@ -5728,7 +6434,9 @@ func (msgs Messages) FInsertBlock() string {
 // in the language the app shows.
 //
 // Slash menu: Horizontal Rule.
-func FHorizontalRule() string { return In(i18n.Locale()).FHorizontalRule() }
+func FHorizontalRule() string {
+	return i18n.Say(func(l string) string { return In(l).FHorizontalRule() })
+}
 
 // FHorizontalRule says "分割线"
 // in the language of msgs.
@@ -5742,7 +6450,9 @@ func (msgs Messages) FHorizontalRule() string {
 // in the language the app shows.
 //
 // Slash menu: Callout.
-func FCallout() string { return In(i18n.Locale()).FCallout() }
+func FCallout() string {
+	return i18n.Say(func(l string) string { return In(l).FCallout() })
+}
 
 // FCallout says "提示块"
 // in the language of msgs.
@@ -5756,7 +6466,9 @@ func (msgs Messages) FCallout() string {
 // in the language the app shows.
 //
 // Table editing: Insert Table.
-func FInsertTable() string { return In(i18n.Locale()).FInsertTable() }
+func FInsertTable() string {
+	return i18n.Say(func(l string) string { return In(l).FInsertTable() })
+}
 
 // FInsertTable says "插入表格"
 // in the language of msgs.
@@ -5770,7 +6482,9 @@ func (msgs Messages) FInsertTable() string {
 // in the language the app shows.
 //
 // Table editing: Table actions.
-func FTableActions() string { return In(i18n.Locale()).FTableActions() }
+func FTableActions() string {
+	return i18n.Say(func(l string) string { return In(l).FTableActions() })
+}
 
 // FTableActions says "表格操作"
 // in the language of msgs.
@@ -5784,7 +6498,9 @@ func (msgs Messages) FTableActions() string {
 // in the language the app shows.
 //
 // Table editing: Insert row above.
-func FInsertRowAbove() string { return In(i18n.Locale()).FInsertRowAbove() }
+func FInsertRowAbove() string {
+	return i18n.Say(func(l string) string { return In(l).FInsertRowAbove() })
+}
 
 // FInsertRowAbove says "在上方插入行"
 // in the language of msgs.
@@ -5798,7 +6514,9 @@ func (msgs Messages) FInsertRowAbove() string {
 // in the language the app shows.
 //
 // Table editing: Insert row below.
-func FInsertRowBelow() string { return In(i18n.Locale()).FInsertRowBelow() }
+func FInsertRowBelow() string {
+	return i18n.Say(func(l string) string { return In(l).FInsertRowBelow() })
+}
 
 // FInsertRowBelow says "在下方插入行"
 // in the language of msgs.
@@ -5812,7 +6530,9 @@ func (msgs Messages) FInsertRowBelow() string {
 // in the language the app shows.
 //
 // Table editing: Insert column left.
-func FInsertColumnLeft() string { return In(i18n.Locale()).FInsertColumnLeft() }
+func FInsertColumnLeft() string {
+	return i18n.Say(func(l string) string { return In(l).FInsertColumnLeft() })
+}
 
 // FInsertColumnLeft says "在左侧插入列"
 // in the language of msgs.
@@ -5826,7 +6546,9 @@ func (msgs Messages) FInsertColumnLeft() string {
 // in the language the app shows.
 //
 // Table editing: Insert column right.
-func FInsertColumnRight() string { return In(i18n.Locale()).FInsertColumnRight() }
+func FInsertColumnRight() string {
+	return i18n.Say(func(l string) string { return In(l).FInsertColumnRight() })
+}
 
 // FInsertColumnRight says "在右侧插入列"
 // in the language of msgs.
@@ -5840,7 +6562,9 @@ func (msgs Messages) FInsertColumnRight() string {
 // in the language the app shows.
 //
 // Table editing: Delete row.
-func FDeleteRow() string { return In(i18n.Locale()).FDeleteRow() }
+func FDeleteRow() string {
+	return i18n.Say(func(l string) string { return In(l).FDeleteRow() })
+}
 
 // FDeleteRow says "删除行"
 // in the language of msgs.
@@ -5854,7 +6578,9 @@ func (msgs Messages) FDeleteRow() string {
 // in the language the app shows.
 //
 // Table editing: Delete column.
-func FDeleteColumn() string { return In(i18n.Locale()).FDeleteColumn() }
+func FDeleteColumn() string {
+	return i18n.Say(func(l string) string { return In(l).FDeleteColumn() })
+}
 
 // FDeleteColumn says "删除列"
 // in the language of msgs.
@@ -5868,7 +6594,9 @@ func (msgs Messages) FDeleteColumn() string {
 // in the language the app shows.
 //
 // Table editing: Align column left.
-func FAlignColumnLeft() string { return In(i18n.Locale()).FAlignColumnLeft() }
+func FAlignColumnLeft() string {
+	return i18n.Say(func(l string) string { return In(l).FAlignColumnLeft() })
+}
 
 // FAlignColumnLeft says "左对齐"
 // in the language of msgs.
@@ -5882,7 +6610,9 @@ func (msgs Messages) FAlignColumnLeft() string {
 // in the language the app shows.
 //
 // Table editing: Align column center.
-func FAlignColumnCenter() string { return In(i18n.Locale()).FAlignColumnCenter() }
+func FAlignColumnCenter() string {
+	return i18n.Say(func(l string) string { return In(l).FAlignColumnCenter() })
+}
 
 // FAlignColumnCenter says "居中"
 // in the language of msgs.
@@ -5896,7 +6626,9 @@ func (msgs Messages) FAlignColumnCenter() string {
 // in the language the app shows.
 //
 // Table editing: Align column right.
-func FAlignColumnRight() string { return In(i18n.Locale()).FAlignColumnRight() }
+func FAlignColumnRight() string {
+	return i18n.Say(func(l string) string { return In(l).FAlignColumnRight() })
+}
 
 // FAlignColumnRight says "右对齐"
 // in the language of msgs.
@@ -5910,7 +6642,9 @@ func (msgs Messages) FAlignColumnRight() string {
 // in the language the app shows.
 //
 // Table editing: Delete table.
-func FDeleteTable() string { return In(i18n.Locale()).FDeleteTable() }
+func FDeleteTable() string {
+	return i18n.Say(func(l string) string { return In(l).FDeleteTable() })
+}
 
 // FDeleteTable says "删除表格"
 // in the language of msgs.
@@ -5924,7 +6658,9 @@ func (msgs Messages) FDeleteTable() string {
 // in the language the app shows.
 //
 // Format toolbar: Underline.
-func FUnderline() string { return In(i18n.Locale()).FUnderline() }
+func FUnderline() string {
+	return i18n.Say(func(l string) string { return In(l).FUnderline() })
+}
 
 // FUnderline says "下划线"
 // in the language of msgs.
@@ -5938,7 +6674,9 @@ func (msgs Messages) FUnderline() string {
 // in the language the app shows.
 //
 // Format toolbar: Highlight.
-func FHighlight() string { return In(i18n.Locale()).FHighlight() }
+func FHighlight() string {
+	return i18n.Say(func(l string) string { return In(l).FHighlight() })
+}
 
 // FHighlight says "高亮"
 // in the language of msgs.
@@ -5952,7 +6690,9 @@ func (msgs Messages) FHighlight() string {
 // in the language the app shows.
 //
 // Format toolbar: Superscript.
-func FSuperscript() string { return In(i18n.Locale()).FSuperscript() }
+func FSuperscript() string {
+	return i18n.Say(func(l string) string { return In(l).FSuperscript() })
+}
 
 // FSuperscript says "上标"
 // in the language of msgs.
@@ -5966,7 +6706,9 @@ func (msgs Messages) FSuperscript() string {
 // in the language the app shows.
 //
 // Format toolbar: Subscript.
-func FSubscript() string { return In(i18n.Locale()).FSubscript() }
+func FSubscript() string {
+	return i18n.Say(func(l string) string { return In(l).FSubscript() })
+}
 
 // FSubscript says "下标"
 // in the language of msgs.
@@ -5980,7 +6722,9 @@ func (msgs Messages) FSubscript() string {
 // in the language the app shows.
 //
 // Format toolbar: Clear Formatting.
-func FClearFormatting() string { return In(i18n.Locale()).FClearFormatting() }
+func FClearFormatting() string {
+	return i18n.Say(func(l string) string { return In(l).FClearFormatting() })
+}
 
 // FClearFormatting says "清除格式"
 // in the language of msgs.
@@ -5994,7 +6738,9 @@ func (msgs Messages) FClearFormatting() string {
 // in the language the app shows.
 //
 // Format toolbar: Decrease Indent.
-func FOutdent() string { return In(i18n.Locale()).FOutdent() }
+func FOutdent() string {
+	return i18n.Say(func(l string) string { return In(l).FOutdent() })
+}
 
 // FOutdent says "减少缩进"
 // in the language of msgs.
@@ -6008,7 +6754,9 @@ func (msgs Messages) FOutdent() string {
 // in the language the app shows.
 //
 // Format toolbar: Increase Indent.
-func FIndent() string { return In(i18n.Locale()).FIndent() }
+func FIndent() string {
+	return i18n.Say(func(l string) string { return In(l).FIndent() })
+}
 
 // FIndent says "增加缩进"
 // in the language of msgs.
@@ -6022,7 +6770,9 @@ func (msgs Messages) FIndent() string {
 // in the language the app shows.
 //
 // Format toolbar: Insert.
-func FInsert() string { return In(i18n.Locale()).FInsert() }
+func FInsert() string {
+	return i18n.Say(func(l string) string { return In(l).FInsert() })
+}
 
 // FInsert says "插入"
 // in the language of msgs.
@@ -6036,7 +6786,9 @@ func (msgs Messages) FInsert() string {
 // in the language the app shows.
 //
 // Format toolbar: Heading 4.
-func FHeading4() string { return In(i18n.Locale()).FHeading4() }
+func FHeading4() string {
+	return i18n.Say(func(l string) string { return In(l).FHeading4() })
+}
 
 // FHeading4 says "标题 4"
 // in the language of msgs.
@@ -6050,7 +6802,9 @@ func (msgs Messages) FHeading4() string {
 // in the language the app shows.
 //
 // Format toolbar: Heading 5.
-func FHeading5() string { return In(i18n.Locale()).FHeading5() }
+func FHeading5() string {
+	return i18n.Say(func(l string) string { return In(l).FHeading5() })
+}
 
 // FHeading5 says "标题 5"
 // in the language of msgs.
@@ -6064,7 +6818,9 @@ func (msgs Messages) FHeading5() string {
 // in the language the app shows.
 //
 // Format toolbar: Heading 6.
-func FHeading6() string { return In(i18n.Locale()).FHeading6() }
+func FHeading6() string {
+	return i18n.Say(func(l string) string { return In(l).FHeading6() })
+}
 
 // FHeading6 says "标题 6"
 // in the language of msgs.
@@ -6078,7 +6834,9 @@ func (msgs Messages) FHeading6() string {
 // in the language the app shows.
 //
 // Image editing control: Image actions.
-func FImageActions() string { return In(i18n.Locale()).FImageActions() }
+func FImageActions() string {
+	return i18n.Say(func(l string) string { return In(l).FImageActions() })
+}
 
 // FImageActions says "图片操作"
 // in the language of msgs.
@@ -6092,7 +6850,9 @@ func (msgs Messages) FImageActions() string {
 // in the language the app shows.
 //
 // Image editing control: Resize image.
-func FResizeImage() string { return In(i18n.Locale()).FResizeImage() }
+func FResizeImage() string {
+	return i18n.Say(func(l string) string { return In(l).FResizeImage() })
+}
 
 // FResizeImage says "调整图片大小"
 // in the language of msgs.
@@ -6106,7 +6866,9 @@ func (msgs Messages) FResizeImage() string {
 // in the language the app shows.
 //
 // Image editing control: Align left.
-func FImageAlignLeft() string { return In(i18n.Locale()).FImageAlignLeft() }
+func FImageAlignLeft() string {
+	return i18n.Say(func(l string) string { return In(l).FImageAlignLeft() })
+}
 
 // FImageAlignLeft says "左对齐"
 // in the language of msgs.
@@ -6120,7 +6882,9 @@ func (msgs Messages) FImageAlignLeft() string {
 // in the language the app shows.
 //
 // Image editing control: Align center.
-func FImageAlignCenter() string { return In(i18n.Locale()).FImageAlignCenter() }
+func FImageAlignCenter() string {
+	return i18n.Say(func(l string) string { return In(l).FImageAlignCenter() })
+}
 
 // FImageAlignCenter says "居中"
 // in the language of msgs.
@@ -6134,7 +6898,9 @@ func (msgs Messages) FImageAlignCenter() string {
 // in the language the app shows.
 //
 // Image editing control: Align right.
-func FImageAlignRight() string { return In(i18n.Locale()).FImageAlignRight() }
+func FImageAlignRight() string {
+	return i18n.Say(func(l string) string { return In(l).FImageAlignRight() })
+}
 
 // FImageAlignRight says "右对齐"
 // in the language of msgs.
@@ -6148,7 +6914,9 @@ func (msgs Messages) FImageAlignRight() string {
 // in the language the app shows.
 //
 // Image editing control: Original size.
-func FImageOriginalSize() string { return In(i18n.Locale()).FImageOriginalSize() }
+func FImageOriginalSize() string {
+	return i18n.Say(func(l string) string { return In(l).FImageOriginalSize() })
+}
 
 // FImageOriginalSize says "原始大小"
 // in the language of msgs.
@@ -6162,7 +6930,9 @@ func (msgs Messages) FImageOriginalSize() string {
 // in the language the app shows.
 //
 // Image editing control: Alt text.
-func FImageAlt() string { return In(i18n.Locale()).FImageAlt() }
+func FImageAlt() string {
+	return i18n.Say(func(l string) string { return In(l).FImageAlt() })
+}
 
 // FImageAlt says "说明文字"
 // in the language of msgs.
@@ -6176,7 +6946,9 @@ func (msgs Messages) FImageAlt() string {
 // in the language the app shows.
 //
 // Image editing control: Delete image.
-func FDeleteImage() string { return In(i18n.Locale()).FDeleteImage() }
+func FDeleteImage() string {
+	return i18n.Say(func(l string) string { return In(l).FDeleteImage() })
+}
 
 // FDeleteImage says "删除图片"
 // in the language of msgs.
@@ -6190,7 +6962,9 @@ func (msgs Messages) FDeleteImage() string {
 // in the language the app shows.
 //
 // Formula insertion button, tooltip and math block menu item.
-func FFormula() string { return In(i18n.Locale()).FFormula() }
+func FFormula() string {
+	return i18n.Say(func(l string) string { return In(l).FFormula() })
+}
 
 // FFormula says "公式"
 // in the language of msgs.
@@ -6204,7 +6978,9 @@ func (msgs Messages) FFormula() string {
 // in the language the app shows.
 //
 // Tooltip for a formula whose commands KaTeX cannot safely render.
-func FFormulaUnsupported() string { return In(i18n.Locale()).FFormulaUnsupported() }
+func FFormulaUnsupported() string {
+	return i18n.Say(func(l string) string { return In(l).FFormulaUnsupported() })
+}
 
 // FFormulaUnsupported says "公式含有不支持或不受信任的命令。"
 // in the language of msgs.
@@ -6218,7 +6994,9 @@ func (msgs Messages) FFormulaUnsupported() string {
 // in the language the app shows.
 //
 // Diagram toolbar button, tooltip and Mermaid block menu item.
-func FDiagram() string { return In(i18n.Locale()).FDiagram() }
+func FDiagram() string {
+	return i18n.Say(func(l string) string { return In(l).FDiagram() })
+}
 
 // FDiagram says "图表"
 // in the language of msgs.
@@ -6232,7 +7010,9 @@ func (msgs Messages) FDiagram() string {
 // in the language the app shows.
 //
 // Shown while an on-demand Mermaid diagram renders.
-func FDiagramLoading() string { return In(i18n.Locale()).FDiagramLoading() }
+func FDiagramLoading() string {
+	return i18n.Say(func(l string) string { return In(l).FDiagramLoading() })
+}
 
 // FDiagramLoading says "正在绘制图表…"
 // in the language of msgs.
@@ -6246,7 +7026,9 @@ func (msgs Messages) FDiagramLoading() string {
 // in the language the app shows.
 //
 // Short diagnostic when a Mermaid diagram cannot render.
-func FDiagramError(error string) string { return In(i18n.Locale()).FDiagramError(error) }
+func FDiagramError(error string) string {
+	return i18n.Say(func(l string) string { return In(l).FDiagramError(error) })
+}
 
 // FDiagramError says "图表错误：{error}"
 // in the language of msgs.
@@ -6260,7 +7042,9 @@ func (msgs Messages) FDiagramError(error string) string {
 // in the language the app shows.
 //
 // First node label in the inserted flowchart template.
-func FDiagramStart() string { return In(i18n.Locale()).FDiagramStart() }
+func FDiagramStart() string {
+	return i18n.Say(func(l string) string { return In(l).FDiagramStart() })
+}
 
 // FDiagramStart says "开始"
 // in the language of msgs.
@@ -6274,7 +7058,9 @@ func (msgs Messages) FDiagramStart() string {
 // in the language the app shows.
 //
 // Last node label in the inserted flowchart template.
-func FDiagramEnd() string { return In(i18n.Locale()).FDiagramEnd() }
+func FDiagramEnd() string {
+	return i18n.Say(func(l string) string { return In(l).FDiagramEnd() })
+}
 
 // FDiagramEnd says "结束"
 // in the language of msgs.
@@ -6288,7 +7074,9 @@ func (msgs Messages) FDiagramEnd() string {
 // in the language the app shows.
 //
 // Insert a numbered footnote reference and definition.
-func FFootnote() string { return In(i18n.Locale()).FFootnote() }
+func FFootnote() string {
+	return i18n.Say(func(l string) string { return In(l).FFootnote() })
+}
 
 // FFootnote says "脚注"
 // in the language of msgs.
@@ -6302,7 +7090,9 @@ func (msgs Messages) FFootnote() string {
 // in the language the app shows.
 //
 // Insert an expandable details block.
-func FDetails() string { return In(i18n.Locale()).FDetails() }
+func FDetails() string {
+	return i18n.Say(func(l string) string { return In(l).FDetails() })
+}
 
 // FDetails says "折叠块"
 // in the language of msgs.
@@ -6316,7 +7106,9 @@ func (msgs Messages) FDetails() string {
 // in the language the app shows.
 //
 // Selected summary text in a new details block.
-func FDetailsTitle() string { return In(i18n.Locale()).FDetailsTitle() }
+func FDetailsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).FDetailsTitle() })
+}
 
 // FDetailsTitle says "标题"
 // in the language of msgs.
@@ -6330,7 +7122,9 @@ func (msgs Messages) FDetailsTitle() string {
 // in the language the app shows.
 //
 // Body text in a new details block.
-func FDetailsContent() string { return In(i18n.Locale()).FDetailsContent() }
+func FDetailsContent() string {
+	return i18n.Say(func(l string) string { return In(l).FDetailsContent() })
+}
 
 // FDetailsContent says "内容"
 // in the language of msgs.
@@ -6344,7 +7138,9 @@ func (msgs Messages) FDetailsContent() string {
 // in the language the app shows.
 //
 // Button to hide details content in this editor.
-func FCollapseDetails() string { return In(i18n.Locale()).FCollapseDetails() }
+func FCollapseDetails() string {
+	return i18n.Say(func(l string) string { return In(l).FCollapseDetails() })
+}
 
 // FCollapseDetails says "折叠内容"
 // in the language of msgs.
@@ -6358,7 +7154,9 @@ func (msgs Messages) FCollapseDetails() string {
 // in the language the app shows.
 //
 // Button to show details content in this editor.
-func FExpandDetails() string { return In(i18n.Locale()).FExpandDetails() }
+func FExpandDetails() string {
+	return i18n.Say(func(l string) string { return In(l).FExpandDetails() })
+}
 
 // FExpandDetails says "展开内容"
 // in the language of msgs.
@@ -6373,7 +7171,9 @@ func (msgs Messages) FExpandDetails() string {
 //
 // Accessible name of the marker that stands for folded details content in
 // this editor.
-func FFoldedContent() string { return In(i18n.Locale()).FFoldedContent() }
+func FFoldedContent() string {
+	return i18n.Say(func(l string) string { return In(l).FFoldedContent() })
+}
 
 // FFoldedContent says "已折叠的内容"
 // in the language of msgs.
@@ -6388,7 +7188,9 @@ func (msgs Messages) FFoldedContent() string {
 // in the language the app shows.
 //
 // Export format option for an editable Word document.
-func FWordDocument() string { return In(i18n.Locale()).FWordDocument() }
+func FWordDocument() string {
+	return i18n.Say(func(l string) string { return In(l).FWordDocument() })
+}
 
 // FWordDocument says "Word 文稿（.docx）"
 // in the language of msgs.
@@ -6402,7 +7204,9 @@ func (msgs Messages) FWordDocument() string {
 // in the language the app shows.
 //
 // Command palette action to export Word.
-func FExportWordDocument() string { return In(i18n.Locale()).FExportWordDocument() }
+func FExportWordDocument() string {
+	return i18n.Say(func(l string) string { return In(l).FExportWordDocument() })
+}
 
 // FExportWordDocument says "导出 Word 文稿"
 // in the language of msgs.
@@ -6416,7 +7220,9 @@ func (msgs Messages) FExportWordDocument() string {
 // in the language the app shows.
 //
 // Description of the Word export in the export and ready dialogs.
-func FWordDescription() string { return In(i18n.Locale()).FWordDescription() }
+func FWordDescription() string {
+	return i18n.Say(func(l string) string { return In(l).FWordDescription() })
+}
 
 // FWordDescription says "可编辑的 Word 文稿，保留标题、列表、表格、图片、公式和脚注。"
 // in the language of msgs.
@@ -6430,7 +7236,9 @@ func (msgs Messages) FWordDescription() string {
 // in the language the app shows.
 //
 // Desktop Word export save button.
-func FSaveWordDocument() string { return In(i18n.Locale()).FSaveWordDocument() }
+func FSaveWordDocument() string {
+	return i18n.Say(func(l string) string { return In(l).FSaveWordDocument() })
+}
 
 // FSaveWordDocument says "保存 Word 文稿"
 // in the language of msgs.
@@ -6444,7 +7252,9 @@ func (msgs Messages) FSaveWordDocument() string {
 // in the language the app shows.
 //
 // Browser Word export download button.
-func FDownloadWordDocument() string { return In(i18n.Locale()).FDownloadWordDocument() }
+func FDownloadWordDocument() string {
+	return i18n.Say(func(l string) string { return In(l).FDownloadWordDocument() })
+}
 
 // FDownloadWordDocument says "下载 Word 文稿"
 // in the language of msgs.
@@ -6458,7 +7268,9 @@ func (msgs Messages) FDownloadWordDocument() string {
 // in the language the app shows.
 //
 // Toast showing the saved Word document path.
-func FWordSaved(path string) string { return In(i18n.Locale()).FWordSaved(path) }
+func FWordSaved(path string) string {
+	return i18n.Say(func(l string) string { return In(l).FWordSaved(path) })
+}
 
 // FWordSaved says "Word 文稿已保存：{path}"
 // in the language of msgs.
@@ -6472,7 +7284,9 @@ func (msgs Messages) FWordSaved(path string) string {
 // in the language the app shows.
 //
 // Native Word document save panel title.
-func BSaveWordDocument() string { return In(i18n.Locale()).BSaveWordDocument() }
+func BSaveWordDocument() string {
+	return i18n.Say(func(l string) string { return In(l).BSaveWordDocument() })
+}
 
 // BSaveWordDocument says "保存 Word 文稿"
 // in the language of msgs.
@@ -6486,7 +7300,9 @@ func (msgs Messages) BSaveWordDocument() string {
 // in the language the app shows.
 //
 // Error when Word export exceeds the 64 MiB save limit.
-func BWordTooLarge() string { return In(i18n.Locale()).BWordTooLarge() }
+func BWordTooLarge() string {
+	return i18n.Say(func(l string) string { return In(l).BWordTooLarge() })
+}
 
 // BWordTooLarge says "Word 文稿过大，请改用 ZIP 导出"
 // in the language of msgs.
@@ -6500,7 +7316,9 @@ func (msgs Messages) BWordTooLarge() string {
 // in the language the app shows.
 //
 // Interface text for Dawn.
-func FDawn() string { return In(i18n.Locale()).FDawn() }
+func FDawn() string {
+	return i18n.Say(func(l string) string { return In(l).FDawn() })
+}
 
 // FDawn says "晨光"
 // in the language of msgs.
@@ -6514,7 +7332,9 @@ func (msgs Messages) FDawn() string {
 // in the language the app shows.
 //
 // Interface text for Lamplight.
-func FLamplight() string { return In(i18n.Locale()).FLamplight() }
+func FLamplight() string {
+	return i18n.Say(func(l string) string { return In(l).FLamplight() })
+}
 
 // FLamplight says "灯下"
 // in the language of msgs.
@@ -6528,7 +7348,9 @@ func (msgs Messages) FLamplight() string {
 // in the language the app shows.
 //
 // Interface text for Moonlight.
-func FMoonlight() string { return In(i18n.Locale()).FMoonlight() }
+func FMoonlight() string {
+	return i18n.Say(func(l string) string { return In(l).FMoonlight() })
+}
 
 // FMoonlight says "月夜"
 // in the language of msgs.
@@ -6542,7 +7364,9 @@ func (msgs Messages) FMoonlight() string {
 // in the language the app shows.
 //
 // Interface text for Lotus.
-func FLotus() string { return In(i18n.Locale()).FLotus() }
+func FLotus() string {
+	return i18n.Say(func(l string) string { return In(l).FLotus() })
+}
 
 // FLotus says "藕荷"
 // in the language of msgs.
@@ -6556,7 +7380,9 @@ func (msgs Messages) FLotus() string {
 // in the language the app shows.
 //
 // Interface text for Harvest.
-func FAutumn() string { return In(i18n.Locale()).FAutumn() }
+func FAutumn() string {
+	return i18n.Say(func(l string) string { return In(l).FAutumn() })
+}
 
 // FAutumn says "秋香"
 // in the language of msgs.
@@ -6570,7 +7396,9 @@ func (msgs Messages) FAutumn() string {
 // in the language the app shows.
 //
 // Interface text for Moon White.
-func FMoonWhite() string { return In(i18n.Locale()).FMoonWhite() }
+func FMoonWhite() string {
+	return i18n.Say(func(l string) string { return In(l).FMoonWhite() })
+}
 
 // FMoonWhite says "月白"
 // in the language of msgs.
@@ -6584,7 +7412,9 @@ func (msgs Messages) FMoonWhite() string {
 // in the language the app shows.
 //
 // Interface text for Indigo.
-func FIndigo() string { return In(i18n.Locale()).FIndigo() }
+func FIndigo() string {
+	return i18n.Say(func(l string) string { return In(l).FIndigo() })
+}
 
 // FIndigo says "黛蓝"
 // in the language of msgs.
@@ -6598,7 +7428,9 @@ func (msgs Messages) FIndigo() string {
 // in the language the app shows.
 //
 // Interface text for 5–9 am · Pearl grey before sunrise, a rose caret.
-func FDawnCaption() string { return In(i18n.Locale()).FDawnCaption() }
+func FDawnCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FDawnCaption() })
+}
 
 // FDawnCaption says "5–9 点 · 黎明前的珍珠灰，朝霞色的光标"
 // in the language of msgs.
@@ -6612,7 +7444,9 @@ func (msgs Messages) FDawnCaption() string {
 // in the language the app shows.
 //
 // Interface text for 9 am–3 pm · Plain white paper at noon.
-func FPaperCaption() string { return In(i18n.Locale()).FPaperCaption() }
+func FPaperCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FPaperCaption() })
+}
 
 // FPaperCaption says "9–15 点 · 正午的白纸，清楚中性"
 // in the language of msgs.
@@ -6626,7 +7460,9 @@ func (msgs Messages) FPaperCaption() string {
 // in the language the app shows.
 //
 // Interface text for 3–7 pm · Ivory paper in the afternoon sun.
-func FWarmCaption() string { return In(i18n.Locale()).FWarmCaption() }
+func FWarmCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FWarmCaption() })
+}
 
 // FWarmCaption says "15–19 点 · 午后斜阳里的米色纸"
 // in the language of msgs.
@@ -6640,7 +7476,9 @@ func (msgs Messages) FWarmCaption() string {
 // in the language the app shows.
 //
 // Interface text for 7–9 pm · Warm brown under a desk lamp.
-func FLamplightCaption() string { return In(i18n.Locale()).FLamplightCaption() }
+func FLamplightCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FLamplightCaption() })
+}
 
 // FLamplightCaption says "19–21 点 · 台灯下的暖褐，灯黄点睛"
 // in the language of msgs.
@@ -6654,7 +7492,9 @@ func (msgs Messages) FLamplightCaption() string {
 // in the language the app shows.
 //
 // Interface text for 9–11 pm · A muted charcoal night.
-func FInkCaption() string { return In(i18n.Locale()).FInkCaption() }
+func FInkCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FInkCaption() })
+}
 
 // FInkCaption says "21–23 点 · 克制的深炭夜色"
 // in the language of msgs.
@@ -6668,7 +7508,9 @@ func (msgs Messages) FInkCaption() string {
 // in the language the app shows.
 //
 // Interface text for 11 pm–5 am · Blue-grey midnight, moonlit silver.
-func FMoonlightCaption() string { return In(i18n.Locale()).FMoonlightCaption() }
+func FMoonlightCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FMoonlightCaption() })
+}
 
 // FMoonlightCaption says "23–5 点 · 深夜的蓝灰，月光银蓝"
 // in the language of msgs.
@@ -6682,7 +7524,9 @@ func (msgs Messages) FMoonlightCaption() string {
 // in the language the app shows.
 //
 // Interface text for Spring · The grey-green of misty rain.
-func FMistCaption() string { return In(i18n.Locale()).FMistCaption() }
+func FMistCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FMistCaption() })
+}
 
 // FMistCaption says "春 · 烟雨江南的灰绿"
 // in the language of msgs.
@@ -6696,7 +7540,9 @@ func (msgs Messages) FMistCaption() string {
 // in the language the app shows.
 //
 // Interface text for Summer · Lotus pink with a plum accent.
-func FLotusCaption() string { return In(i18n.Locale()).FLotusCaption() }
+func FLotusCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FLotusCaption() })
+}
 
 // FLotusCaption says "夏 · 接天莲叶，莲紫点睛"
 // in the language of msgs.
@@ -6710,7 +7556,9 @@ func (msgs Messages) FLotusCaption() string {
 // in the language the app shows.
 //
 // Interface text for Autumn · Olive-gold paper, river blue.
-func FAutumnCaption() string { return In(i18n.Locale()).FAutumnCaption() }
+func FAutumnCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FAutumnCaption() })
+}
 
 // FAutumnCaption says "秋 · 秋香色的纸，秋水石青"
 // in the language of msgs.
@@ -6724,7 +7572,9 @@ func (msgs Messages) FAutumnCaption() string {
 // in the language the app shows.
 //
 // Interface text for Winter · Pale blue-white with an indigo accent.
-func FMoonWhiteCaption() string { return In(i18n.Locale()).FMoonWhiteCaption() }
+func FMoonWhiteCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FMoonWhiteCaption() })
+}
 
 // FMoonWhiteCaption says "冬 · 月白风清，靛青点睛"
 // in the language of msgs.
@@ -6738,7 +7588,9 @@ func (msgs Messages) FMoonWhiteCaption() string {
 // in the language the app shows.
 //
 // Interface text for Night · Midnight blue with a touch of gold.
-func FIndigoCaption() string { return In(i18n.Locale()).FIndigoCaption() }
+func FIndigoCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FIndigoCaption() })
+}
 
 // FIndigoCaption says "夜 · 远山如黛，一点烫金"
 // in the language of msgs.
@@ -6752,7 +7604,9 @@ func (msgs Messages) FIndigoCaption() string {
 // in the language the app shows.
 //
 // Interface text for GitHub.
-func FGithub() string { return In(i18n.Locale()).FGithub() }
+func FGithub() string {
+	return i18n.Say(func(l string) string { return In(l).FGithub() })
+}
 
 // FGithub says "代码纸"
 // in the language of msgs.
@@ -6766,7 +7620,9 @@ func (msgs Messages) FGithub() string {
 // in the language the app shows.
 //
 // Interface text for Clean white paper, a GitHub-blue caret.
-func FGithubCaption() string { return In(i18n.Locale()).FGithubCaption() }
+func FGithubCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FGithubCaption() })
+}
 
 // FGithubCaption says "干净的白纸，GitHub 蓝的光标"
 // in the language of msgs.
@@ -6780,7 +7636,9 @@ func (msgs Messages) FGithubCaption() string {
 // in the language the app shows.
 //
 // Interface text for Code.
-func FStudioGithubTag() string { return In(i18n.Locale()).FStudioGithubTag() }
+func FStudioGithubTag() string {
+	return i18n.Say(func(l string) string { return In(l).FStudioGithubTag() })
+}
 
 // FStudioGithubTag says "码"
 // in the language of msgs.
@@ -6794,7 +7652,9 @@ func (msgs Messages) FStudioGithubTag() string {
 // in the language the app shows.
 //
 // Interface text for Solarized Light.
-func FSolar() string { return In(i18n.Locale()).FSolar() }
+func FSolar() string {
+	return i18n.Say(func(l string) string { return In(l).FSolar() })
+}
 
 // FSolar says "晴窗"
 // in the language of msgs.
@@ -6808,7 +7668,9 @@ func (msgs Messages) FSolar() string {
 // in the language the app shows.
 //
 // Interface text for Warm cream paper, muted accents.
-func FSolarCaption() string { return In(i18n.Locale()).FSolarCaption() }
+func FSolarCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FSolarCaption() })
+}
 
 // FSolarCaption says "暖米色的纸，低饱和的强调色"
 // in the language of msgs.
@@ -6822,7 +7684,9 @@ func (msgs Messages) FSolarCaption() string {
 // in the language the app shows.
 //
 // Interface text for Clear.
-func FStudioSolarTag() string { return In(i18n.Locale()).FStudioSolarTag() }
+func FStudioSolarTag() string {
+	return i18n.Say(func(l string) string { return In(l).FStudioSolarTag() })
+}
 
 // FStudioSolarTag says "晴"
 // in the language of msgs.
@@ -6836,7 +7700,9 @@ func (msgs Messages) FStudioSolarTag() string {
 // in the language the app shows.
 //
 // Interface text for Solarized Dark.
-func FSolare() string { return In(i18n.Locale()).FSolare() }
+func FSolare() string {
+	return i18n.Say(func(l string) string { return In(l).FSolare() })
+}
 
 // FSolare says "夜栈"
 // in the language of msgs.
@@ -6850,7 +7716,9 @@ func (msgs Messages) FSolare() string {
 // in the language the app shows.
 //
 // Interface text for Deep navy terminal, a cyan caret.
-func FSolareCaption() string { return In(i18n.Locale()).FSolareCaption() }
+func FSolareCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FSolareCaption() })
+}
 
 // FSolareCaption says "深海蓝的终端，青色的光标"
 // in the language of msgs.
@@ -6864,7 +7732,9 @@ func (msgs Messages) FSolareCaption() string {
 // in the language the app shows.
 //
 // Interface text for Terminal.
-func FStudioSolareTag() string { return In(i18n.Locale()).FStudioSolareTag() }
+func FStudioSolareTag() string {
+	return i18n.Say(func(l string) string { return In(l).FStudioSolareTag() })
+}
 
 // FStudioSolareTag says "栈"
 // in the language of msgs.
@@ -6878,7 +7748,9 @@ func (msgs Messages) FStudioSolareTag() string {
 // in the language the app shows.
 //
 // Interface text for Monokai.
-func FMonokai() string { return In(i18n.Locale()).FMonokai() }
+func FMonokai() string {
+	return i18n.Say(func(l string) string { return In(l).FMonokai() })
+}
 
 // FMonokai says "霓虹"
 // in the language of msgs.
@@ -6892,7 +7764,9 @@ func (msgs Messages) FMonokai() string {
 // in the language the app shows.
 //
 // Interface text for Charcoal night, neon highlights.
-func FMonokaiCaption() string { return In(i18n.Locale()).FMonokaiCaption() }
+func FMonokaiCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FMonokaiCaption() })
+}
 
 // FMonokaiCaption says "深炭色的夜，霓虹色的高亮"
 // in the language of msgs.
@@ -6906,7 +7780,9 @@ func (msgs Messages) FMonokaiCaption() string {
 // in the language the app shows.
 //
 // Interface text for Neon.
-func FStudioMonokaiTag() string { return In(i18n.Locale()).FStudioMonokaiTag() }
+func FStudioMonokaiTag() string {
+	return i18n.Say(func(l string) string { return In(l).FStudioMonokaiTag() })
+}
 
 // FStudioMonokaiTag says "霓"
 // in the language of msgs.
@@ -6920,7 +7796,9 @@ func (msgs Messages) FStudioMonokaiTag() string {
 // in the language the app shows.
 //
 // Interface text for Nord.
-func FNord() string { return In(i18n.Locale()).FNord() }
+func FNord() string {
+	return i18n.Say(func(l string) string { return In(l).FNord() })
+}
 
 // FNord says "极光"
 // in the language of msgs.
@@ -6934,7 +7812,9 @@ func (msgs Messages) FNord() string {
 // in the language the app shows.
 //
 // Interface text for Arctic blue-grey, a frost caret.
-func FNordCaption() string { return In(i18n.Locale()).FNordCaption() }
+func FNordCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FNordCaption() })
+}
 
 // FNordCaption says "北极的蓝灰，霜色的光标"
 // in the language of msgs.
@@ -6948,7 +7828,9 @@ func (msgs Messages) FNordCaption() string {
 // in the language the app shows.
 //
 // Interface text for Ice.
-func FStudioNordTag() string { return In(i18n.Locale()).FStudioNordTag() }
+func FStudioNordTag() string {
+	return i18n.Say(func(l string) string { return In(l).FStudioNordTag() })
+}
 
 // FStudioNordTag says "冰"
 // in the language of msgs.
@@ -6962,7 +7844,9 @@ func (msgs Messages) FStudioNordTag() string {
 // in the language the app shows.
 //
 // Interface text for One Dark.
-func FOnedark() string { return In(i18n.Locale()).FOnedark() }
+func FOnedark() string {
+	return i18n.Say(func(l string) string { return In(l).FOnedark() })
+}
 
 // FOnedark says "暮蓝"
 // in the language of msgs.
@@ -6976,7 +7860,9 @@ func (msgs Messages) FOnedark() string {
 // in the language the app shows.
 //
 // Interface text for Atom's deep blue-grey, violet accents.
-func FOnedarkCaption() string { return In(i18n.Locale()).FOnedarkCaption() }
+func FOnedarkCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FOnedarkCaption() })
+}
 
 // FOnedarkCaption says "Atom 的深蓝灰，紫蓝的强调色"
 // in the language of msgs.
@@ -6990,7 +7876,9 @@ func (msgs Messages) FOnedarkCaption() string {
 // in the language the app shows.
 //
 // Interface text for Dusk.
-func FStudioOnedarkTag() string { return In(i18n.Locale()).FStudioOnedarkTag() }
+func FStudioOnedarkTag() string {
+	return i18n.Say(func(l string) string { return In(l).FStudioOnedarkTag() })
+}
 
 // FStudioOnedarkTag says "暮"
 // in the language of msgs.
@@ -7004,7 +7892,9 @@ func (msgs Messages) FStudioOnedarkTag() string {
 // in the language the app shows.
 //
 // Interface text for Dracula.
-func FDracula() string { return In(i18n.Locale()).FDracula() }
+func FDracula() string {
+	return i18n.Say(func(l string) string { return In(l).FDracula() })
+}
 
 // FDracula says "吸血"
 // in the language of msgs.
@@ -7018,7 +7908,9 @@ func (msgs Messages) FDracula() string {
 // in the language the app shows.
 //
 // Interface text for Deep purple-black night, a pink caret.
-func FDraculaCaption() string { return In(i18n.Locale()).FDraculaCaption() }
+func FDraculaCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FDraculaCaption() })
+}
 
 // FDraculaCaption says "深紫黑的夜，粉紫的光标"
 // in the language of msgs.
@@ -7032,7 +7924,9 @@ func (msgs Messages) FDraculaCaption() string {
 // in the language the app shows.
 //
 // Interface text for Violet.
-func FStudioDraculaTag() string { return In(i18n.Locale()).FStudioDraculaTag() }
+func FStudioDraculaTag() string {
+	return i18n.Say(func(l string) string { return In(l).FStudioDraculaTag() })
+}
 
 // FStudioDraculaTag says "紫"
 // in the language of msgs.
@@ -7046,7 +7940,9 @@ func (msgs Messages) FStudioDraculaTag() string {
 // in the language the app shows.
 //
 // Interface text for Catppuccin Mocha.
-func FCatppuccin() string { return In(i18n.Locale()).FCatppuccin() }
+func FCatppuccin() string {
+	return i18n.Say(func(l string) string { return In(l).FCatppuccin() })
+}
 
 // FCatppuccin says "咖啡"
 // in the language of msgs.
@@ -7060,7 +7956,9 @@ func (msgs Messages) FCatppuccin() string {
 // in the language the app shows.
 //
 // Interface text for Macaron night, a soft blue caret.
-func FCatppuccinCaption() string { return In(i18n.Locale()).FCatppuccinCaption() }
+func FCatppuccinCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FCatppuccinCaption() })
+}
 
 // FCatppuccinCaption says "马卡龙的夜，柔蓝的光标"
 // in the language of msgs.
@@ -7074,7 +7972,9 @@ func (msgs Messages) FCatppuccinCaption() string {
 // in the language the app shows.
 //
 // Interface text for Coffee.
-func FStudioCatppuccinTag() string { return In(i18n.Locale()).FStudioCatppuccinTag() }
+func FStudioCatppuccinTag() string {
+	return i18n.Say(func(l string) string { return In(l).FStudioCatppuccinTag() })
+}
 
 // FStudioCatppuccinTag says "咖"
 // in the language of msgs.
@@ -7088,7 +7988,9 @@ func (msgs Messages) FStudioCatppuccinTag() string {
 // in the language the app shows.
 //
 // Interface text for Gruvbox Dark.
-func FGruvbox() string { return In(i18n.Locale()).FGruvbox() }
+func FGruvbox() string {
+	return i18n.Say(func(l string) string { return In(l).FGruvbox() })
+}
 
 // FGruvbox says "复古"
 // in the language of msgs.
@@ -7102,7 +8004,9 @@ func (msgs Messages) FGruvbox() string {
 // in the language the app shows.
 //
 // Interface text for Warm orange retro, cream text.
-func FGruvboxCaption() string { return In(i18n.Locale()).FGruvboxCaption() }
+func FGruvboxCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FGruvboxCaption() })
+}
 
 // FGruvboxCaption says "暖橙的复古，奶黄的文字"
 // in the language of msgs.
@@ -7116,7 +8020,9 @@ func (msgs Messages) FGruvboxCaption() string {
 // in the language the app shows.
 //
 // Interface text for Retro.
-func FStudioGruvboxTag() string { return In(i18n.Locale()).FStudioGruvboxTag() }
+func FStudioGruvboxTag() string {
+	return i18n.Say(func(l string) string { return In(l).FStudioGruvboxTag() })
+}
 
 // FStudioGruvboxTag says "古"
 // in the language of msgs.
@@ -7130,7 +8036,9 @@ func (msgs Messages) FStudioGruvboxTag() string {
 // in the language the app shows.
 //
 // Interface text for Rosé Pine.
-func FRosepine() string { return In(i18n.Locale()).FRosepine() }
+func FRosepine() string {
+	return i18n.Say(func(l string) string { return In(l).FRosepine() })
+}
 
 // FRosepine says "玫瑰"
 // in the language of msgs.
@@ -7144,7 +8052,9 @@ func (msgs Messages) FRosepine() string {
 // in the language the app shows.
 //
 // Interface text for Deep violet night, a pale violet caret.
-func FRosepineCaption() string { return In(i18n.Locale()).FRosepineCaption() }
+func FRosepineCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FRosepineCaption() })
+}
 
 // FRosepineCaption says "深紫的夜，淡紫的光标"
 // in the language of msgs.
@@ -7158,7 +8068,9 @@ func (msgs Messages) FRosepineCaption() string {
 // in the language the app shows.
 //
 // Interface text for Rose.
-func FStudioRosepineTag() string { return In(i18n.Locale()).FStudioRosepineTag() }
+func FStudioRosepineTag() string {
+	return i18n.Say(func(l string) string { return In(l).FStudioRosepineTag() })
+}
 
 // FStudioRosepineTag says "玫"
 // in the language of msgs.
@@ -7172,7 +8084,9 @@ func (msgs Messages) FStudioRosepineTag() string {
 // in the language the app shows.
 //
 // Interface text for One Light.
-func FOnelight() string { return In(i18n.Locale()).FOnelight() }
+func FOnelight() string {
+	return i18n.Say(func(l string) string { return In(l).FOnelight() })
+}
 
 // FOnelight says "素笺"
 // in the language of msgs.
@@ -7186,7 +8100,9 @@ func (msgs Messages) FOnelight() string {
 // in the language the app shows.
 //
 // Interface text for Atom's white paper, a cool blue caret.
-func FOnelightCaption() string { return In(i18n.Locale()).FOnelightCaption() }
+func FOnelightCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FOnelightCaption() })
+}
 
 // FOnelightCaption says "Atom 的白纸，冷蓝的光标"
 // in the language of msgs.
@@ -7200,7 +8116,9 @@ func (msgs Messages) FOnelightCaption() string {
 // in the language the app shows.
 //
 // Interface text for Letter.
-func FStudioOnelightTag() string { return In(i18n.Locale()).FStudioOnelightTag() }
+func FStudioOnelightTag() string {
+	return i18n.Say(func(l string) string { return In(l).FStudioOnelightTag() })
+}
 
 // FStudioOnelightTag says "笺"
 // in the language of msgs.
@@ -7214,7 +8132,9 @@ func (msgs Messages) FStudioOnelightTag() string {
 // in the language the app shows.
 //
 // Interface text for GitHub Dark.
-func FGhdark() string { return In(i18n.Locale()).FGhdark() }
+func FGhdark() string {
+	return i18n.Say(func(l string) string { return In(l).FGhdark() })
+}
 
 // FGhdark says "星夜"
 // in the language of msgs.
@@ -7228,7 +8148,9 @@ func (msgs Messages) FGhdark() string {
 // in the language the app shows.
 //
 // Interface text for GitHub's dark side, blue links.
-func FGhdarkCaption() string { return In(i18n.Locale()).FGhdarkCaption() }
+func FGhdarkCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FGhdarkCaption() })
+}
 
 // FGhdarkCaption says "GitHub 的深色，蓝紫的链接"
 // in the language of msgs.
@@ -7242,7 +8164,9 @@ func (msgs Messages) FGhdarkCaption() string {
 // in the language the app shows.
 //
 // Interface text for Star.
-func FStudioGhdarkTag() string { return In(i18n.Locale()).FStudioGhdarkTag() }
+func FStudioGhdarkTag() string {
+	return i18n.Say(func(l string) string { return In(l).FStudioGhdarkTag() })
+}
 
 // FStudioGhdarkTag says "星"
 // in the language of msgs.
@@ -7256,7 +8180,9 @@ func (msgs Messages) FStudioGhdarkTag() string {
 // in the language the app shows.
 //
 // Interface text for Catppuccin Latte.
-func FCatlight() string { return In(i18n.Locale()).FCatlight() }
+func FCatlight() string {
+	return i18n.Say(func(l string) string { return In(l).FCatlight() })
+}
 
 // FCatlight says "奶霜"
 // in the language of msgs.
@@ -7270,7 +8196,9 @@ func (msgs Messages) FCatlight() string {
 // in the language the app shows.
 //
 // Interface text for Catppuccin's daylight, blue links.
-func FCatlightCaption() string { return In(i18n.Locale()).FCatlightCaption() }
+func FCatlightCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FCatlightCaption() })
+}
 
 // FCatlightCaption says "Catppuccin 的白昼，蓝紫的链接"
 // in the language of msgs.
@@ -7284,7 +8212,9 @@ func (msgs Messages) FCatlightCaption() string {
 // in the language the app shows.
 //
 // Interface text for Cream.
-func FStudioCatlightTag() string { return In(i18n.Locale()).FStudioCatlightTag() }
+func FStudioCatlightTag() string {
+	return i18n.Say(func(l string) string { return In(l).FStudioCatlightTag() })
+}
 
 // FStudioCatlightTag says "霜"
 // in the language of msgs.
@@ -7298,7 +8228,9 @@ func (msgs Messages) FStudioCatlightTag() string {
 // in the language the app shows.
 //
 // Interface text for Gruvbox Light.
-func FGruvlite() string { return In(i18n.Locale()).FGruvlite() }
+func FGruvlite() string {
+	return i18n.Say(func(l string) string { return In(l).FGruvlite() })
+}
 
 // FGruvlite says "暖阳"
 // in the language of msgs.
@@ -7312,7 +8244,9 @@ func (msgs Messages) FGruvlite() string {
 // in the language the app shows.
 //
 // Interface text for Cream paper, a brown-orange caret.
-func FGruvliteCaption() string { return In(i18n.Locale()).FGruvliteCaption() }
+func FGruvliteCaption() string {
+	return i18n.Say(func(l string) string { return In(l).FGruvliteCaption() })
+}
 
 // FGruvliteCaption says "奶黄的纸，棕橙的光标"
 // in the language of msgs.
@@ -7326,7 +8260,9 @@ func (msgs Messages) FGruvliteCaption() string {
 // in the language the app shows.
 //
 // Interface text for Sun.
-func FStudioGruvliteTag() string { return In(i18n.Locale()).FStudioGruvliteTag() }
+func FStudioGruvliteTag() string {
+	return i18n.Say(func(l string) string { return In(l).FStudioGruvliteTag() })
+}
 
 // FStudioGruvliteTag says "阳"
 // in the language of msgs.
@@ -7340,7 +8276,9 @@ func (msgs Messages) FStudioGruvliteTag() string {
 // in the language the app shows.
 //
 // Interface text for Studio.
-func FStudio() string { return In(i18n.Locale()).FStudio() }
+func FStudio() string {
+	return i18n.Say(func(l string) string { return In(l).FStudio() })
+}
 
 // FStudio says "工作坊"
 // in the language of msgs.
@@ -7354,7 +8292,9 @@ func (msgs Messages) FStudio() string {
 // in the language the app shows.
 //
 // Interface text for Palettes for coding and notes.
-func FThemesForCodingAndNotes() string { return In(i18n.Locale()).FThemesForCodingAndNotes() }
+func FThemesForCodingAndNotes() string {
+	return i18n.Say(func(l string) string { return In(l).FThemesForCodingAndNotes() })
+}
 
 // FThemesForCodingAndNotes says "写代码和笔记时用的配色"
 // in the language of msgs.
@@ -7368,7 +8308,9 @@ func (msgs Messages) FThemesForCodingAndNotes() string {
 // in the language the app shows.
 //
 // Interface text for 5 am.
-func FHourMao() string { return In(i18n.Locale()).FHourMao() }
+func FHourMao() string {
+	return i18n.Say(func(l string) string { return In(l).FHourMao() })
+}
 
 // FHourMao says "卯"
 // in the language of msgs.
@@ -7382,7 +8324,9 @@ func (msgs Messages) FHourMao() string {
 // in the language the app shows.
 //
 // Interface text for 9 am.
-func FHourWu() string { return In(i18n.Locale()).FHourWu() }
+func FHourWu() string {
+	return i18n.Say(func(l string) string { return In(l).FHourWu() })
+}
 
 // FHourWu says "午"
 // in the language of msgs.
@@ -7396,7 +8340,9 @@ func (msgs Messages) FHourWu() string {
 // in the language the app shows.
 //
 // Interface text for 3 pm.
-func FHourShen() string { return In(i18n.Locale()).FHourShen() }
+func FHourShen() string {
+	return i18n.Say(func(l string) string { return In(l).FHourShen() })
+}
 
 // FHourShen says "申"
 // in the language of msgs.
@@ -7410,7 +8356,9 @@ func (msgs Messages) FHourShen() string {
 // in the language the app shows.
 //
 // Interface text for 7 pm.
-func FHourXu() string { return In(i18n.Locale()).FHourXu() }
+func FHourXu() string {
+	return i18n.Say(func(l string) string { return In(l).FHourXu() })
+}
 
 // FHourXu says "戌"
 // in the language of msgs.
@@ -7424,7 +8372,9 @@ func (msgs Messages) FHourXu() string {
 // in the language the app shows.
 //
 // Interface text for 9 pm.
-func FHourHai() string { return In(i18n.Locale()).FHourHai() }
+func FHourHai() string {
+	return i18n.Say(func(l string) string { return In(l).FHourHai() })
+}
 
 // FHourHai says "亥"
 // in the language of msgs.
@@ -7438,7 +8388,9 @@ func (msgs Messages) FHourHai() string {
 // in the language the app shows.
 //
 // Interface text for 11 pm.
-func FHourZi() string { return In(i18n.Locale()).FHourZi() }
+func FHourZi() string {
+	return i18n.Say(func(l string) string { return In(l).FHourZi() })
+}
 
 // FHourZi says "子"
 // in the language of msgs.
@@ -7452,7 +8404,9 @@ func (msgs Messages) FHourZi() string {
 // in the language the app shows.
 //
 // Interface text for Spring.
-func FSpring() string { return In(i18n.Locale()).FSpring() }
+func FSpring() string {
+	return i18n.Say(func(l string) string { return In(l).FSpring() })
+}
 
 // FSpring says "春"
 // in the language of msgs.
@@ -7466,7 +8420,9 @@ func (msgs Messages) FSpring() string {
 // in the language the app shows.
 //
 // Interface text for Summer.
-func FSummer() string { return In(i18n.Locale()).FSummer() }
+func FSummer() string {
+	return i18n.Say(func(l string) string { return In(l).FSummer() })
+}
 
 // FSummer says "夏"
 // in the language of msgs.
@@ -7480,7 +8436,9 @@ func (msgs Messages) FSummer() string {
 // in the language the app shows.
 //
 // Interface text for Autumn.
-func FAutumnSeason() string { return In(i18n.Locale()).FAutumnSeason() }
+func FAutumnSeason() string {
+	return i18n.Say(func(l string) string { return In(l).FAutumnSeason() })
+}
 
 // FAutumnSeason says "秋"
 // in the language of msgs.
@@ -7494,7 +8452,9 @@ func (msgs Messages) FAutumnSeason() string {
 // in the language the app shows.
 //
 // Interface text for Winter.
-func FWinter() string { return In(i18n.Locale()).FWinter() }
+func FWinter() string {
+	return i18n.Say(func(l string) string { return In(l).FWinter() })
+}
 
 // FWinter says "冬"
 // in the language of msgs.
@@ -7508,7 +8468,9 @@ func (msgs Messages) FWinter() string {
 // in the language the app shows.
 //
 // Interface text for Night.
-func FNight() string { return In(i18n.Locale()).FNight() }
+func FNight() string {
+	return i18n.Say(func(l string) string { return In(l).FNight() })
+}
 
 // FNight says "夜"
 // in the language of msgs.
@@ -7522,7 +8484,9 @@ func (msgs Messages) FNight() string {
 // in the language the app shows.
 //
 // Interface text for Hours.
-func FHours() string { return In(i18n.Locale()).FHours() }
+func FHours() string {
+	return i18n.Say(func(l string) string { return In(l).FHours() })
+}
 
 // FHours says "天光"
 // in the language of msgs.
@@ -7537,7 +8501,7 @@ func (msgs Messages) FHours() string {
 //
 // Interface text for One page in the changing light of a day.
 func FOnePageInTheChangingLightOfADay() string {
-	return In(i18n.Locale()).FOnePageInTheChangingLightOfADay()
+	return i18n.Say(func(l string) string { return In(l).FOnePageInTheChangingLightOfADay() })
 }
 
 // FOnePageInTheChangingLightOfADay says "一天里的光，同一张纸只换光线"
@@ -7552,7 +8516,9 @@ func (msgs Messages) FOnePageInTheChangingLightOfADay() string {
 // in the language the app shows.
 //
 // Interface text for Seasons.
-func FSeasons() string { return In(i18n.Locale()).FSeasons() }
+func FSeasons() string {
+	return i18n.Say(func(l string) string { return In(l).FSeasons() })
+}
 
 // FSeasons says "四时"
 // in the language of msgs.
@@ -7566,7 +8532,9 @@ func (msgs Messages) FSeasons() string {
 // in the language the app shows.
 //
 // Interface text for The colours of the year.
-func FTheColoursOfTheYear() string { return In(i18n.Locale()).FTheColoursOfTheYear() }
+func FTheColoursOfTheYear() string {
+	return i18n.Say(func(l string) string { return In(l).FTheColoursOfTheYear() })
+}
 
 // FTheColoursOfTheYear says "一年四季的颜色"
 // in the language of msgs.
@@ -7580,7 +8548,9 @@ func (msgs Messages) FTheColoursOfTheYear() string {
 // in the language the app shows.
 //
 // Interface text for Switch Automatically.
-func FSwitchAutomatically() string { return In(i18n.Locale()).FSwitchAutomatically() }
+func FSwitchAutomatically() string {
+	return i18n.Say(func(l string) string { return In(l).FSwitchAutomatically() })
+}
 
 // FSwitchAutomatically says "自动切换"
 // in the language of msgs.
@@ -7594,7 +8564,9 @@ func (msgs Messages) FSwitchAutomatically() string {
 // in the language the app shows.
 //
 // Interface text for Off.
-func FOff() string { return In(i18n.Locale()).FOff() }
+func FOff() string {
+	return i18n.Say(func(l string) string { return In(l).FOff() })
+}
 
 // FOff says "关"
 // in the language of msgs.
@@ -7608,7 +8580,9 @@ func (msgs Messages) FOff() string {
 // in the language the app shows.
 //
 // Interface text for Follow the Hours.
-func FFollowTheHours() string { return In(i18n.Locale()).FFollowTheHours() }
+func FFollowTheHours() string {
+	return i18n.Say(func(l string) string { return In(l).FFollowTheHours() })
+}
 
 // FFollowTheHours says "跟随天光"
 // in the language of msgs.
@@ -7622,7 +8596,9 @@ func (msgs Messages) FFollowTheHours() string {
 // in the language the app shows.
 //
 // Interface text for Follow the Seasons.
-func FFollowTheSeasons() string { return In(i18n.Locale()).FFollowTheSeasons() }
+func FFollowTheSeasons() string {
+	return i18n.Say(func(l string) string { return In(l).FFollowTheSeasons() })
+}
 
 // FFollowTheSeasons says "跟随四季"
 // in the language of msgs.
@@ -7636,7 +8612,9 @@ func (msgs Messages) FFollowTheSeasons() string {
 // in the language the app shows.
 //
 // Interface text for Always use the selected theme..
-func FAlwaysUseTheSelectedTheme() string { return In(i18n.Locale()).FAlwaysUseTheSelectedTheme() }
+func FAlwaysUseTheSelectedTheme() string {
+	return i18n.Say(func(l string) string { return In(l).FAlwaysUseTheSelectedTheme() })
+}
 
 // FAlwaysUseTheSelectedTheme says "一直用选中的主题。"
 // in the language of msgs.
@@ -7651,7 +8629,7 @@ func (msgs Messages) FAlwaysUseTheSelectedTheme() string {
 //
 // Interface text for Choose a theme for light mode and one for dark mode..
 func FChooseAThemeForLightAndDarkMode() string {
-	return In(i18n.Locale()).FChooseAThemeForLightAndDarkMode()
+	return i18n.Say(func(l string) string { return In(l).FChooseAThemeForLightAndDarkMode() })
 }
 
 // FChooseAThemeForLightAndDarkMode says "分别挑浅色和深色时用哪套。"
@@ -7667,7 +8645,9 @@ func (msgs Messages) FChooseAThemeForLightAndDarkMode() string {
 //
 // Interface text for By local time: Dawn from 5 am, Paper from 9 am, Warm
 // from 3 pm, Lamplight from 7 pm, Ink from 9 pm, Moonlight from 11 pm..
-func FHoursSchedule() string { return In(i18n.Locale()).FHoursSchedule() }
+func FHoursSchedule() string {
+	return i18n.Say(func(l string) string { return In(l).FHoursSchedule() })
+}
 
 // FHoursSchedule says "按当地时间：5 点晨光、9 点纸白、15 点暖纸、19 点灯下、21 点夜墨、23 点月夜。"
 // in the language of msgs.
@@ -7684,7 +8664,9 @@ func (msgs Messages) FHoursSchedule() string {
 // Interface text for Mist from the start of spring, Lotus from the start of
 // summer, Harvest from the start of autumn, Moon White from the start of
 // winter; Indigo when the system is dark..
-func FSeasonsSchedule() string { return In(i18n.Locale()).FSeasonsSchedule() }
+func FSeasonsSchedule() string {
+	return i18n.Say(func(l string) string { return In(l).FSeasonsSchedule() })
+}
 
 // FSeasonsSchedule says "立春雾绿、立夏藕荷、立秋秋香、立冬月白；系统切到深色时用黛蓝。"
 // in the language of msgs.
@@ -7700,7 +8682,9 @@ func (msgs Messages) FSeasonsSchedule() string {
 // in the language the app shows.
 //
 // Interface text for Light.
-func FLightMode() string { return In(i18n.Locale()).FLightMode() }
+func FLightMode() string {
+	return i18n.Say(func(l string) string { return In(l).FLightMode() })
+}
 
 // FLightMode says "浅色用"
 // in the language of msgs.
@@ -7714,7 +8698,9 @@ func (msgs Messages) FLightMode() string {
 // in the language the app shows.
 //
 // Interface text for Dark.
-func FDarkMode() string { return In(i18n.Locale()).FDarkMode() }
+func FDarkMode() string {
+	return i18n.Say(func(l string) string { return In(l).FDarkMode() })
+}
 
 // FDarkMode says "深色用"
 // in the language of msgs.
@@ -7726,7 +8712,9 @@ func (msgs Messages) FDarkMode() string {
 
 // BCaptureInvalidTags says "最多 32 个标签，每个不超过 80 个字，且不能包含换行。"
 // in the language the app shows.
-func BCaptureInvalidTags() string { return In(i18n.Locale()).BCaptureInvalidTags() }
+func BCaptureInvalidTags() string {
+	return i18n.Say(func(l string) string { return In(l).BCaptureInvalidTags() })
+}
 
 // BCaptureInvalidTags says "最多 32 个标签，每个不超过 80 个字，且不能包含换行。"
 // in the language of msgs.
@@ -7736,7 +8724,9 @@ func (msgs Messages) BCaptureInvalidTags() string {
 
 // BCaptureTagsMetadata says "无法安全合并文稿的标签。请检查 Markdown 属性，或不加标签保存。"
 // in the language the app shows.
-func BCaptureTagsMetadata() string { return In(i18n.Locale()).BCaptureTagsMetadata() }
+func BCaptureTagsMetadata() string {
+	return i18n.Say(func(l string) string { return In(l).BCaptureTagsMetadata() })
+}
 
 // BCaptureTagsMetadata says "无法安全合并文稿的标签。请检查 Markdown 属性，或不加标签保存。"
 // in the language of msgs.
@@ -7746,7 +8736,9 @@ func (msgs Messages) BCaptureTagsMetadata() string {
 
 // FCaptureDestination says "保存到"
 // in the language the app shows.
-func FCaptureDestination() string { return In(i18n.Locale()).FCaptureDestination() }
+func FCaptureDestination() string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureDestination() })
+}
 
 // FCaptureDestination says "保存到"
 // in the language of msgs.
@@ -7756,7 +8748,9 @@ func (msgs Messages) FCaptureDestination() string {
 
 // FCaptureNewDraft says "新建草稿"
 // in the language the app shows.
-func FCaptureNewDraft() string { return In(i18n.Locale()).FCaptureNewDraft() }
+func FCaptureNewDraft() string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureNewDraft() })
+}
 
 // FCaptureNewDraft says "新建草稿"
 // in the language of msgs.
@@ -7766,7 +8760,9 @@ func (msgs Messages) FCaptureNewDraft() string {
 
 // FCaptureTemplate says "模板"
 // in the language the app shows.
-func FCaptureTemplate() string { return In(i18n.Locale()).FCaptureTemplate() }
+func FCaptureTemplate() string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureTemplate() })
+}
 
 // FCaptureTemplate says "模板"
 // in the language of msgs.
@@ -7776,7 +8772,9 @@ func (msgs Messages) FCaptureTemplate() string {
 
 // FCapturePlain says "普通笔记"
 // in the language the app shows.
-func FCapturePlain() string { return In(i18n.Locale()).FCapturePlain() }
+func FCapturePlain() string {
+	return i18n.Say(func(l string) string { return In(l).FCapturePlain() })
+}
 
 // FCapturePlain says "普通笔记"
 // in the language of msgs.
@@ -7786,7 +8784,9 @@ func (msgs Messages) FCapturePlain() string {
 
 // FCaptureTask says "待办"
 // in the language the app shows.
-func FCaptureTask() string { return In(i18n.Locale()).FCaptureTask() }
+func FCaptureTask() string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureTask() })
+}
 
 // FCaptureTask says "待办"
 // in the language of msgs.
@@ -7796,7 +8796,9 @@ func (msgs Messages) FCaptureTask() string {
 
 // FCaptureMeeting says "会议"
 // in the language the app shows.
-func FCaptureMeeting() string { return In(i18n.Locale()).FCaptureMeeting() }
+func FCaptureMeeting() string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureMeeting() })
+}
 
 // FCaptureMeeting says "会议"
 // in the language of msgs.
@@ -7806,7 +8808,9 @@ func (msgs Messages) FCaptureMeeting() string {
 
 // FCaptureIdea says "灵感"
 // in the language the app shows.
-func FCaptureIdea() string { return In(i18n.Locale()).FCaptureIdea() }
+func FCaptureIdea() string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureIdea() })
+}
 
 // FCaptureIdea says "灵感"
 // in the language of msgs.
@@ -7816,7 +8820,9 @@ func (msgs Messages) FCaptureIdea() string {
 
 // FCaptureMeetingBody says "## 会议记录\n\n### 讨论\n\n\n### 待办事项\n\n- [ ] "
 // in the language the app shows.
-func FCaptureMeetingBody() string { return In(i18n.Locale()).FCaptureMeetingBody() }
+func FCaptureMeetingBody() string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureMeetingBody() })
+}
 
 // FCaptureMeetingBody says "## 会议记录\n\n### 讨论\n\n\n### 待办事项\n\n- [ ] "
 // in the language of msgs.
@@ -7826,7 +8832,9 @@ func (msgs Messages) FCaptureMeetingBody() string {
 
 // FCaptureIdeaBody says "## 灵感\n\n\n### 下一步\n\n"
 // in the language the app shows.
-func FCaptureIdeaBody() string { return In(i18n.Locale()).FCaptureIdeaBody() }
+func FCaptureIdeaBody() string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureIdeaBody() })
+}
 
 // FCaptureIdeaBody says "## 灵感\n\n\n### 下一步\n\n"
 // in the language of msgs.
@@ -7836,7 +8844,9 @@ func (msgs Messages) FCaptureIdeaBody() string {
 
 // FCaptureTags says "标签"
 // in the language the app shows.
-func FCaptureTags() string { return In(i18n.Locale()).FCaptureTags() }
+func FCaptureTags() string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureTags() })
+}
 
 // FCaptureTags says "标签"
 // in the language of msgs.
@@ -7846,7 +8856,9 @@ func (msgs Messages) FCaptureTags() string {
 
 // FCaptureTagsHint says "用逗号分隔标签"
 // in the language the app shows.
-func FCaptureTagsHint() string { return In(i18n.Locale()).FCaptureTagsHint() }
+func FCaptureTagsHint() string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureTagsHint() })
+}
 
 // FCaptureTagsHint says "用逗号分隔标签"
 // in the language of msgs.
@@ -7856,7 +8868,9 @@ func (msgs Messages) FCaptureTagsHint() string {
 
 // FCaptureAppend says "追加"
 // in the language the app shows.
-func FCaptureAppend() string { return In(i18n.Locale()).FCaptureAppend() }
+func FCaptureAppend() string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureAppend() })
+}
 
 // FCaptureAppend says "追加"
 // in the language of msgs.
@@ -7866,7 +8880,9 @@ func (msgs Messages) FCaptureAppend() string {
 
 // FCaptureAppended says "已追加到文稿"
 // in the language the app shows.
-func FCaptureAppended() string { return In(i18n.Locale()).FCaptureAppended() }
+func FCaptureAppended() string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureAppended() })
+}
 
 // FCaptureAppended says "已追加到文稿"
 // in the language of msgs.
@@ -7876,7 +8892,9 @@ func (msgs Messages) FCaptureAppended() string {
 
 // FCaptureSaveHint says "{shortcut} 保存 · Esc 关闭"
 // in the language the app shows.
-func FCaptureSaveHint(shortcut string) string { return In(i18n.Locale()).FCaptureSaveHint(shortcut) }
+func FCaptureSaveHint(shortcut string) string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureSaveHint(shortcut) })
+}
 
 // FCaptureSaveHint says "{shortcut} 保存 · Esc 关闭"
 // in the language of msgs.
@@ -7886,7 +8904,9 @@ func (msgs Messages) FCaptureSaveHint(shortcut string) string {
 
 // FCaptureBusy says "编辑器正在处理其他操作，请完成后重试。"
 // in the language the app shows.
-func FCaptureBusy() string { return In(i18n.Locale()).FCaptureBusy() }
+func FCaptureBusy() string {
+	return i18n.Say(func(l string) string { return In(l).FCaptureBusy() })
+}
 
 // FCaptureBusy says "编辑器正在处理其他操作，请完成后重试。"
 // in the language of msgs.
@@ -7896,7 +8916,9 @@ func (msgs Messages) FCaptureBusy() string {
 
 // BSearchInvalidQuery says "请输入有效的搜索文字。"
 // in the language the app shows.
-func BSearchInvalidQuery() string { return In(i18n.Locale()).BSearchInvalidQuery() }
+func BSearchInvalidQuery() string {
+	return i18n.Say(func(l string) string { return In(l).BSearchInvalidQuery() })
+}
 
 // BSearchInvalidQuery says "请输入有效的搜索文字。"
 // in the language of msgs.
@@ -7906,7 +8928,9 @@ func (msgs Messages) BSearchInvalidQuery() string {
 
 // BSearchQueryTooLong says "搜索文字最多 128 个字符。"
 // in the language the app shows.
-func BSearchQueryTooLong() string { return In(i18n.Locale()).BSearchQueryTooLong() }
+func BSearchQueryTooLong() string {
+	return i18n.Say(func(l string) string { return In(l).BSearchQueryTooLong() })
+}
 
 // BSearchQueryTooLong says "搜索文字最多 128 个字符。"
 // in the language of msgs.
@@ -7916,7 +8940,9 @@ func (msgs Messages) BSearchQueryTooLong() string {
 
 // BSearchQueryLineBreak says "请搜索单行内连续的文字。"
 // in the language the app shows.
-func BSearchQueryLineBreak() string { return In(i18n.Locale()).BSearchQueryLineBreak() }
+func BSearchQueryLineBreak() string {
+	return i18n.Say(func(l string) string { return In(l).BSearchQueryLineBreak() })
+}
 
 // BSearchQueryLineBreak says "请搜索单行内连续的文字。"
 // in the language of msgs.
@@ -7926,7 +8952,9 @@ func (msgs Messages) BSearchQueryLineBreak() string {
 
 // FSearchDocuments says "搜索文稿标题与内容…"
 // in the language the app shows.
-func FSearchDocuments() string { return In(i18n.Locale()).FSearchDocuments() }
+func FSearchDocuments() string {
+	return i18n.Say(func(l string) string { return In(l).FSearchDocuments() })
+}
 
 // FSearchDocuments says "搜索文稿标题与内容…"
 // in the language of msgs.
@@ -7936,7 +8964,9 @@ func (msgs Messages) FSearchDocuments() string {
 
 // FSearching says "正在搜索…"
 // in the language the app shows.
-func FSearching() string { return In(i18n.Locale()).FSearching() }
+func FSearching() string {
+	return i18n.Say(func(l string) string { return In(l).FSearching() })
+}
 
 // FSearching says "正在搜索…"
 // in the language of msgs.
@@ -7946,7 +8976,9 @@ func (msgs Messages) FSearching() string {
 
 // FSearchCount says "找到 {count} 篇文稿"
 // in the language the app shows.
-func FSearchCount(count int) string { return In(i18n.Locale()).FSearchCount(count) }
+func FSearchCount(count int) string {
+	return i18n.Say(func(l string) string { return In(l).FSearchCount(count) })
+}
 
 // FSearchCount says "找到 {count} 篇文稿"
 // in the language of msgs.
@@ -7956,7 +8988,9 @@ func (msgs Messages) FSearchCount(count int) string {
 
 // FSearchEmpty says "没有找到包含「{query}」的文稿。"
 // in the language the app shows.
-func FSearchEmpty(query string) string { return In(i18n.Locale()).FSearchEmpty(query) }
+func FSearchEmpty(query string) string {
+	return i18n.Say(func(l string) string { return In(l).FSearchEmpty(query) })
+}
 
 // FSearchEmpty says "没有找到包含「{query}」的文稿。"
 // in the language of msgs.
@@ -7966,7 +9000,9 @@ func (msgs Messages) FSearchEmpty(query string) string {
 
 // FSearchTruncated says "显示前 100 篇，请缩小搜索范围。"
 // in the language the app shows.
-func FSearchTruncated() string { return In(i18n.Locale()).FSearchTruncated() }
+func FSearchTruncated() string {
+	return i18n.Say(func(l string) string { return In(l).FSearchTruncated() })
+}
 
 // FSearchTruncated says "显示前 100 篇，请缩小搜索范围。"
 // in the language of msgs.
@@ -7976,7 +9012,9 @@ func (msgs Messages) FSearchTruncated() string {
 
 // FSearchMoreHits says "还有更多匹配，可在文内继续查找。"
 // in the language the app shows.
-func FSearchMoreHits() string { return In(i18n.Locale()).FSearchMoreHits() }
+func FSearchMoreHits() string {
+	return i18n.Say(func(l string) string { return In(l).FSearchMoreHits() })
+}
 
 // FSearchMoreHits says "还有更多匹配，可在文内继续查找。"
 // in the language of msgs.
@@ -7986,7 +9024,9 @@ func (msgs Messages) FSearchMoreHits() string {
 
 // FSearchDraft says "草稿"
 // in the language the app shows.
-func FSearchDraft() string { return In(i18n.Locale()).FSearchDraft() }
+func FSearchDraft() string {
+	return i18n.Say(func(l string) string { return In(l).FSearchDraft() })
+}
 
 // FSearchDraft says "草稿"
 // in the language of msgs.
@@ -7996,7 +9036,9 @@ func (msgs Messages) FSearchDraft() string {
 
 // FSearchLine says "第 {line} 行"
 // in the language the app shows.
-func FSearchLine(line int) string { return In(i18n.Locale()).FSearchLine(line) }
+func FSearchLine(line int) string {
+	return i18n.Say(func(l string) string { return In(l).FSearchLine(line) })
+}
 
 // FSearchLine says "第 {line} 行"
 // in the language of msgs.
@@ -8006,7 +9048,9 @@ func (msgs Messages) FSearchLine(line int) string {
 
 // FSearchSource says "在源码中查看"
 // in the language the app shows.
-func FSearchSource() string { return In(i18n.Locale()).FSearchSource() }
+func FSearchSource() string {
+	return i18n.Say(func(l string) string { return In(l).FSearchSource() })
+}
 
 // FSearchSource says "在源码中查看"
 // in the language of msgs.
@@ -8016,7 +9060,9 @@ func (msgs Messages) FSearchSource() string {
 
 // FSearchRetry says "重试搜索"
 // in the language the app shows.
-func FSearchRetry() string { return In(i18n.Locale()).FSearchRetry() }
+func FSearchRetry() string {
+	return i18n.Say(func(l string) string { return In(l).FSearchRetry() })
+}
 
 // FSearchRetry says "重试搜索"
 // in the language of msgs.
@@ -8026,7 +9072,9 @@ func (msgs Messages) FSearchRetry() string {
 
 // FSearchPending says "当前修改自动保存后会更新结果。"
 // in the language the app shows.
-func FSearchPending() string { return In(i18n.Locale()).FSearchPending() }
+func FSearchPending() string {
+	return i18n.Say(func(l string) string { return In(l).FSearchPending() })
+}
 
 // FSearchPending says "当前修改自动保存后会更新结果。"
 // in the language of msgs.
@@ -8036,7 +9084,9 @@ func (msgs Messages) FSearchPending() string {
 
 // FSearchSaveFailed says "结果暂不包含当前未保存的修改。"
 // in the language the app shows.
-func FSearchSaveFailed() string { return In(i18n.Locale()).FSearchSaveFailed() }
+func FSearchSaveFailed() string {
+	return i18n.Say(func(l string) string { return In(l).FSearchSaveFailed() })
+}
 
 // FSearchSaveFailed says "结果暂不包含当前未保存的修改。"
 // in the language of msgs.
@@ -8046,7 +9096,9 @@ func (msgs Messages) FSearchSaveFailed() string {
 
 // FSearchStale says "文稿内容已更新，请重新选择搜索结果。"
 // in the language the app shows.
-func FSearchStale() string { return In(i18n.Locale()).FSearchStale() }
+func FSearchStale() string {
+	return i18n.Say(func(l string) string { return In(l).FSearchStale() })
+}
 
 // FSearchStale says "文稿内容已更新，请重新选择搜索结果。"
 // in the language of msgs.
@@ -8056,7 +9108,9 @@ func (msgs Messages) FSearchStale() string {
 
 // FSearchRemoved says "文稿已移除。"
 // in the language the app shows.
-func FSearchRemoved() string { return In(i18n.Locale()).FSearchRemoved() }
+func FSearchRemoved() string {
+	return i18n.Say(func(l string) string { return In(l).FSearchRemoved() })
+}
 
 // FSearchRemoved says "文稿已移除。"
 // in the language of msgs.
@@ -8066,7 +9120,9 @@ func (msgs Messages) FSearchRemoved() string {
 
 // BFilterInvalidTag says "请输入有效标签，最多 80 个字，且不能包含控制字符。"
 // in the language the app shows.
-func BFilterInvalidTag() string { return In(i18n.Locale()).BFilterInvalidTag() }
+func BFilterInvalidTag() string {
+	return i18n.Say(func(l string) string { return In(l).BFilterInvalidTag() })
+}
 
 // BFilterInvalidTag says "请输入有效标签，最多 80 个字，且不能包含控制字符。"
 // in the language of msgs.
@@ -8076,7 +9132,9 @@ func (msgs Messages) BFilterInvalidTag() string {
 
 // FTagFilter says "标签筛选"
 // in the language the app shows.
-func FTagFilter() string { return In(i18n.Locale()).FTagFilter() }
+func FTagFilter() string {
+	return i18n.Say(func(l string) string { return In(l).FTagFilter() })
+}
 
 // FTagFilter says "标签筛选"
 // in the language of msgs.
@@ -8086,7 +9144,9 @@ func (msgs Messages) FTagFilter() string {
 
 // FAllTags says "全部标签"
 // in the language the app shows.
-func FAllTags() string { return In(i18n.Locale()).FAllTags() }
+func FAllTags() string {
+	return i18n.Say(func(l string) string { return In(l).FAllTags() })
+}
 
 // FAllTags says "全部标签"
 // in the language of msgs.
@@ -8096,7 +9156,9 @@ func (msgs Messages) FAllTags() string {
 
 // FDocuments says "文稿"
 // in the language the app shows.
-func FDocuments() string { return In(i18n.Locale()).FDocuments() }
+func FDocuments() string {
+	return i18n.Say(func(l string) string { return In(l).FDocuments() })
+}
 
 // FDocuments says "文稿"
 // in the language of msgs.
@@ -8106,7 +9168,9 @@ func (msgs Messages) FDocuments() string {
 
 // FTagCount says "{tag} · {count}"
 // in the language the app shows.
-func FTagCount(tag string, count int) string { return In(i18n.Locale()).FTagCount(tag, count) }
+func FTagCount(tag string, count int) string {
+	return i18n.Say(func(l string) string { return In(l).FTagCount(tag, count) })
+}
 
 // FTagCount says "{tag} · {count}"
 // in the language of msgs.
@@ -8116,7 +9180,9 @@ func (msgs Messages) FTagCount(tag string, count int) string {
 
 // FFilterTag says "筛选标签「{tag}」"
 // in the language the app shows.
-func FFilterTag(tag string) string { return In(i18n.Locale()).FFilterTag(tag) }
+func FFilterTag(tag string) string {
+	return i18n.Say(func(l string) string { return In(l).FFilterTag(tag) })
+}
 
 // FFilterTag says "筛选标签「{tag}」"
 // in the language of msgs.
@@ -8126,7 +9192,9 @@ func (msgs Messages) FFilterTag(tag string) string {
 
 // FClearTag says "清除标签筛选「{tag}」"
 // in the language the app shows.
-func FClearTag(tag string) string { return In(i18n.Locale()).FClearTag(tag) }
+func FClearTag(tag string) string {
+	return i18n.Say(func(l string) string { return In(l).FClearTag(tag) })
+}
 
 // FClearTag says "清除标签筛选「{tag}」"
 // in the language of msgs.
@@ -8136,7 +9204,9 @@ func (msgs Messages) FClearTag(tag string) string {
 
 // FMoreTags says "+{count} 个标签"
 // in the language the app shows.
-func FMoreTags(count int) string { return In(i18n.Locale()).FMoreTags(count) }
+func FMoreTags(count int) string {
+	return i18n.Say(func(l string) string { return In(l).FMoreTags(count) })
+}
 
 // FMoreTags says "+{count} 个标签"
 // in the language of msgs.
@@ -8146,7 +9216,9 @@ func (msgs Messages) FMoreTags(count int) string {
 
 // FTagEmpty says "没有带「{tag}」标签的文稿。"
 // in the language the app shows.
-func FTagEmpty(tag string) string { return In(i18n.Locale()).FTagEmpty(tag) }
+func FTagEmpty(tag string) string {
+	return i18n.Say(func(l string) string { return In(l).FTagEmpty(tag) })
+}
 
 // FTagEmpty says "没有带「{tag}」标签的文稿。"
 // in the language of msgs.
@@ -8156,7 +9228,9 @@ func (msgs Messages) FTagEmpty(tag string) string {
 
 // BWikiInvalidName says "引用名称无效，请使用单行标题，最多 256 个字，且不能包含控制字符、方括号或竖线。"
 // in the language the app shows.
-func BWikiInvalidName() string { return In(i18n.Locale()).BWikiInvalidName() }
+func BWikiInvalidName() string {
+	return i18n.Say(func(l string) string { return In(l).BWikiInvalidName() })
+}
 
 // BWikiInvalidName says "引用名称无效，请使用单行标题，最多 256 个字，且不能包含控制字符、方括号或竖线。"
 // in the language of msgs.
@@ -8166,7 +9240,9 @@ func (msgs Messages) BWikiInvalidName() string {
 
 // BWikiSourceChanged says "来源文稿已更新，请重新点击引用。"
 // in the language the app shows.
-func BWikiSourceChanged() string { return In(i18n.Locale()).BWikiSourceChanged() }
+func BWikiSourceChanged() string {
+	return i18n.Say(func(l string) string { return In(l).BWikiSourceChanged() })
+}
 
 // BWikiSourceChanged says "来源文稿已更新，请重新点击引用。"
 // in the language of msgs.
@@ -8176,7 +9252,9 @@ func (msgs Messages) BWikiSourceChanged() string {
 
 // BWikiSourceMissing says "来源文稿已移除。"
 // in the language the app shows.
-func BWikiSourceMissing() string { return In(i18n.Locale()).BWikiSourceMissing() }
+func BWikiSourceMissing() string {
+	return i18n.Say(func(l string) string { return In(l).BWikiSourceMissing() })
+}
 
 // BWikiSourceMissing says "来源文稿已移除。"
 // in the language of msgs.
@@ -8186,7 +9264,9 @@ func (msgs Messages) BWikiSourceMissing() string {
 
 // FBacklinks says "反向链接"
 // in the language the app shows.
-func FBacklinks() string { return In(i18n.Locale()).FBacklinks() }
+func FBacklinks() string {
+	return i18n.Say(func(l string) string { return In(l).FBacklinks() })
+}
 
 // FBacklinks says "反向链接"
 // in the language of msgs.
@@ -8196,7 +9276,9 @@ func (msgs Messages) FBacklinks() string {
 
 // FBacklinkLoading says "正在查找引用…"
 // in the language the app shows.
-func FBacklinkLoading() string { return In(i18n.Locale()).FBacklinkLoading() }
+func FBacklinkLoading() string {
+	return i18n.Say(func(l string) string { return In(l).FBacklinkLoading() })
+}
 
 // FBacklinkLoading says "正在查找引用…"
 // in the language of msgs.
@@ -8206,7 +9288,9 @@ func (msgs Messages) FBacklinkLoading() string {
 
 // FBacklinkEmpty says "还没有其他文稿引用这一篇。"
 // in the language the app shows.
-func FBacklinkEmpty() string { return In(i18n.Locale()).FBacklinkEmpty() }
+func FBacklinkEmpty() string {
+	return i18n.Say(func(l string) string { return In(l).FBacklinkEmpty() })
+}
 
 // FBacklinkEmpty says "还没有其他文稿引用这一篇。"
 // in the language of msgs.
@@ -8216,7 +9300,9 @@ func (msgs Messages) FBacklinkEmpty() string {
 
 // FBacklinkUnnamed says "请先为文稿设置可引用的标题。"
 // in the language the app shows.
-func FBacklinkUnnamed() string { return In(i18n.Locale()).FBacklinkUnnamed() }
+func FBacklinkUnnamed() string {
+	return i18n.Say(func(l string) string { return In(l).FBacklinkUnnamed() })
+}
 
 // FBacklinkUnnamed says "请先为文稿设置可引用的标题。"
 // in the language of msgs.
@@ -8226,7 +9312,9 @@ func (msgs Messages) FBacklinkUnnamed() string {
 
 // FBacklinkAmbiguous says "有多篇同名文稿，引用无法唯一归属。"
 // in the language the app shows.
-func FBacklinkAmbiguous() string { return In(i18n.Locale()).FBacklinkAmbiguous() }
+func FBacklinkAmbiguous() string {
+	return i18n.Say(func(l string) string { return In(l).FBacklinkAmbiguous() })
+}
 
 // FBacklinkAmbiguous says "有多篇同名文稿，引用无法唯一归属。"
 // in the language of msgs.
@@ -8236,7 +9324,9 @@ func (msgs Messages) FBacklinkAmbiguous() string {
 
 // FBacklinkCount says "{count} 篇文稿引用"
 // in the language the app shows.
-func FBacklinkCount(count int) string { return In(i18n.Locale()).FBacklinkCount(count) }
+func FBacklinkCount(count int) string {
+	return i18n.Say(func(l string) string { return In(l).FBacklinkCount(count) })
+}
 
 // FBacklinkCount says "{count} 篇文稿引用"
 // in the language of msgs.
@@ -8246,7 +9336,9 @@ func (msgs Messages) FBacklinkCount(count int) string {
 
 // FBacklinkPending says "当前修改保存后会更新引用；请稍后再打开结果。"
 // in the language the app shows.
-func FBacklinkPending() string { return In(i18n.Locale()).FBacklinkPending() }
+func FBacklinkPending() string {
+	return i18n.Say(func(l string) string { return In(l).FBacklinkPending() })
+}
 
 // FBacklinkPending says "当前修改保存后会更新引用；请稍后再打开结果。"
 // in the language of msgs.
@@ -8256,7 +9348,9 @@ func (msgs Messages) FBacklinkPending() string {
 
 // FBacklinkRetry says "重试查找引用"
 // in the language the app shows.
-func FBacklinkRetry() string { return In(i18n.Locale()).FBacklinkRetry() }
+func FBacklinkRetry() string {
+	return i18n.Say(func(l string) string { return In(l).FBacklinkRetry() })
+}
 
 // FBacklinkRetry says "重试查找引用"
 // in the language of msgs.
@@ -8266,7 +9360,9 @@ func (msgs Messages) FBacklinkRetry() string {
 
 // FBacklinkTruncated says "显示前 100 篇引用文稿。"
 // in the language the app shows.
-func FBacklinkTruncated() string { return In(i18n.Locale()).FBacklinkTruncated() }
+func FBacklinkTruncated() string {
+	return i18n.Say(func(l string) string { return In(l).FBacklinkTruncated() })
+}
 
 // FBacklinkTruncated says "显示前 100 篇引用文稿。"
 // in the language of msgs.
@@ -8276,7 +9372,9 @@ func (msgs Messages) FBacklinkTruncated() string {
 
 // FBacklinkMoreHits says "这篇文稿还有更多引用。"
 // in the language the app shows.
-func FBacklinkMoreHits() string { return In(i18n.Locale()).FBacklinkMoreHits() }
+func FBacklinkMoreHits() string {
+	return i18n.Say(func(l string) string { return In(l).FBacklinkMoreHits() })
+}
 
 // FBacklinkMoreHits says "这篇文稿还有更多引用。"
 // in the language of msgs.
@@ -8286,7 +9384,9 @@ func (msgs Messages) FBacklinkMoreHits() string {
 
 // FWikiChoose says "选择引用的文稿"
 // in the language the app shows.
-func FWikiChoose() string { return In(i18n.Locale()).FWikiChoose() }
+func FWikiChoose() string {
+	return i18n.Say(func(l string) string { return In(l).FWikiChoose() })
+}
 
 // FWikiChoose says "选择引用的文稿"
 // in the language of msgs.
@@ -8296,7 +9396,9 @@ func (msgs Messages) FWikiChoose() string {
 
 // FWikiChooseNote says "有多篇文稿使用相同标题，请选择要打开的一篇。"
 // in the language the app shows.
-func FWikiChooseNote() string { return In(i18n.Locale()).FWikiChooseNote() }
+func FWikiChooseNote() string {
+	return i18n.Say(func(l string) string { return In(l).FWikiChooseNote() })
+}
 
 // FWikiChooseNote says "有多篇文稿使用相同标题，请选择要打开的一篇。"
 // in the language of msgs.
@@ -8306,7 +9408,9 @@ func (msgs Messages) FWikiChooseNote() string {
 
 // FWikiMissing says "没有找到标题为「{title}」的已登记文稿。"
 // in the language the app shows.
-func FWikiMissing(title string) string { return In(i18n.Locale()).FWikiMissing(title) }
+func FWikiMissing(title string) string {
+	return i18n.Say(func(l string) string { return In(l).FWikiMissing(title) })
+}
 
 // FWikiMissing says "没有找到标题为「{title}」的已登记文稿。"
 // in the language of msgs.
@@ -8319,7 +9423,9 @@ func (msgs Messages) FWikiMissing(title string) string {
 //
 // liubai command error: the user is typing in the document an agent wants
 // to change.
-func BAgentBusy(title string) string { return In(i18n.Locale()).BAgentBusy(title) }
+func BAgentBusy(title string) string {
+	return i18n.Say(func(l string) string { return In(l).BAgentBusy(title) })
+}
 
 // BAgentBusy says "用户正在编辑「{title}」，过几秒再试"
 // in the language of msgs.
@@ -8336,7 +9442,7 @@ func (msgs Messages) BAgentBusy(title string) string {
 // liubai command error: an agent ran a command the liubai command does not
 // have.
 func BAgentUnknownCommand(command string) string {
-	return In(i18n.Locale()).BAgentUnknownCommand(command)
+	return i18n.Say(func(l string) string { return In(l).BAgentUnknownCommand(command) })
 }
 
 // BAgentUnknownCommand says "没有这个命令：{command}。运行 liubai help 查看全部命令"
@@ -8353,7 +9459,9 @@ func (msgs Messages) BAgentUnknownCommand(command string) string {
 //
 // liubai command error: liubai write needs the revision that liubai read
 // reports.
-func BAgentRevisionRequired() string { return In(i18n.Locale()).BAgentRevisionRequired() }
+func BAgentRevisionRequired() string {
+	return i18n.Say(func(l string) string { return In(l).BAgentRevisionRequired() })
+}
 
 // BAgentRevisionRequired says "改写要带上 --revision，版本号用 liubai read 读出"
 // in the language of msgs.
@@ -8369,7 +9477,9 @@ func (msgs Messages) BAgentRevisionRequired() string {
 //
 // liubai command error: the text for new, append or write is missing; it
 // comes on standard input or from a file given with --file.
-func BAgentNoContent() string { return In(i18n.Locale()).BAgentNoContent() }
+func BAgentNoContent() string {
+	return i18n.Say(func(l string) string { return In(l).BAgentNoContent() })
+}
 
 // BAgentNoContent says "正文从标准输入或 --file 传入"
 // in the language of msgs.
@@ -8385,7 +9495,9 @@ func (msgs Messages) BAgentNoContent() string {
 //
 // liubai command error: an agent wants to rename a draft to a title another
 // document already has, which would make [[title]] link to both.
-func BAgentTitleTaken(title string) string { return In(i18n.Locale()).BAgentTitleTaken(title) }
+func BAgentTitleTaken(title string) string {
+	return i18n.Say(func(l string) string { return In(l).BAgentTitleTaken(title) })
+}
 
 // BAgentTitleTaken says "已经有文稿叫「{title}」"
 // in the language of msgs.
@@ -8401,7 +9513,9 @@ func (msgs Messages) BAgentTitleTaken(title string) string {
 //
 // Error when the user undoes a change an agent made to their documents, but
 // that change was already undone.
-func BAgentAlreadyUndone() string { return In(i18n.Locale()).BAgentAlreadyUndone() }
+func BAgentAlreadyUndone() string {
+	return i18n.Say(func(l string) string { return In(l).BAgentAlreadyUndone() })
+}
 
 // BAgentAlreadyUndone says "这条改动已经撤回过了"
 // in the language of msgs.
@@ -8417,7 +9531,9 @@ func (msgs Messages) BAgentAlreadyUndone() string {
 //
 // liubai command error: the arguments an agent gave a command are not
 // enough; usage is the usage line of that command.
-func BAgentUsage(usage string) string { return In(i18n.Locale()).BAgentUsage(usage) }
+func BAgentUsage(usage string) string {
+	return i18n.Say(func(l string) string { return In(l).BAgentUsage(usage) })
+}
 
 // BAgentUsage says "用法：{usage}"
 // in the language of msgs.
@@ -8433,7 +9549,9 @@ func (msgs Messages) BAgentUsage(usage string) string {
 //
 // liubai command error: the liubai command is of another version than the
 // running Liubai, which has to be restarted.
-func BAgentVersionMismatch() string { return In(i18n.Locale()).BAgentVersionMismatch() }
+func BAgentVersionMismatch() string {
+	return i18n.Say(func(l string) string { return In(l).BAgentVersionMismatch() })
+}
 
 // BAgentVersionMismatch says "留白已经更新，请重启留白后再试"
 // in the language of msgs.
@@ -8449,7 +9567,9 @@ func (msgs Messages) BAgentVersionMismatch() string {
 //
 // liubai command error: the command could not reach the running Liubai, and
 // could not open Liubai either (or Liubai did not answer).
-func BAgentUnavailable() string { return In(i18n.Locale()).BAgentUnavailable() }
+func BAgentUnavailable() string {
+	return i18n.Say(func(l string) string { return In(l).BAgentUnavailable() })
+}
 
 // BAgentUnavailable says "连不上留白，也没能打开它"
 // in the language of msgs.
@@ -8466,7 +9586,9 @@ func (msgs Messages) BAgentUnavailable() string {
 // liubai command error: the sandbox of the agent that ran the command (such
 // as Claude Code or Codex) kept it from connecting to Liubai; the agent
 // should run the command again outside its sandbox.
-func BAgentBlocked() string { return In(i18n.Locale()).BAgentBlocked() }
+func BAgentBlocked() string {
+	return i18n.Say(func(l string) string { return In(l).BAgentBlocked() })
+}
 
 // BAgentBlocked says "连接留白被 Agent 的沙箱拦下了，请在沙箱外运行这条命令"
 // in the language of msgs.
@@ -8483,7 +9605,9 @@ func (msgs Messages) BAgentBlocked() string {
 //
 // Button that undoes a change an agent (such as Claude Code or Codex) made
 // to the user's documents with the liubai command.
-func FAgentUndo() string { return In(i18n.Locale()).FAgentUndo() }
+func FAgentUndo() string {
+	return i18n.Say(func(l string) string { return In(l).FAgentUndo() })
+}
 
 // FAgentUndo says "撤回"
 // in the language of msgs.
@@ -8499,7 +9623,9 @@ func (msgs Messages) FAgentUndo() string {
 //
 // Notice after the user undid a change an agent made to their documents,
 // when every document is back as it was before the change.
-func FAgentUndone() string { return In(i18n.Locale()).FAgentUndone() }
+func FAgentUndone() string {
+	return i18n.Say(func(l string) string { return In(l).FAgentUndone() })
+}
 
 // FAgentUndone says "已撤回"
 // in the language of msgs.
@@ -8515,7 +9641,9 @@ func (msgs Messages) FAgentUndone() string {
 //
 // Name shown for the agent that changed the user's documents with the
 // liubai command, when it is not known which agent it was.
-func FAgentUnknown() string { return In(i18n.Locale()).FAgentUnknown() }
+func FAgentUnknown() string {
+	return i18n.Say(func(l string) string { return In(l).FAgentUnknown() })
+}
 
 // FAgentUnknown says "Agent"
 // in the language of msgs.
@@ -8532,7 +9660,9 @@ func (msgs Messages) FAgentUnknown() string {
 // Notice in the editor, with an Undo button: an agent added text at the end
 // of the document the user has open. agent is its name, such as Claude
 // Code.
-func FAgentToastAppend(agent string) string { return In(i18n.Locale()).FAgentToastAppend(agent) }
+func FAgentToastAppend(agent string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentToastAppend(agent) })
+}
 
 // FAgentToastAppend says "{agent} 在这篇末尾追加了内容"
 // in the language of msgs.
@@ -8549,7 +9679,9 @@ func (msgs Messages) FAgentToastAppend(agent string) string {
 //
 // Notice in the editor, with an Undo button: an agent replaced the text of
 // the document the user has open. agent is its name, such as Claude Code.
-func FAgentToastWrite(agent string) string { return In(i18n.Locale()).FAgentToastWrite(agent) }
+func FAgentToastWrite(agent string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentToastWrite(agent) })
+}
 
 // FAgentToastWrite says "{agent} 改写了这篇"
 // in the language of msgs.
@@ -8565,7 +9697,9 @@ func (msgs Messages) FAgentToastWrite(agent string) string {
 //
 // Notice in the editor, with an Undo button: an agent gave the document the
 // user has open another title. agent is its name, such as Claude Code.
-func FAgentToastRename(agent string) string { return In(i18n.Locale()).FAgentToastRename(agent) }
+func FAgentToastRename(agent string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentToastRename(agent) })
+}
 
 // FAgentToastRename says "{agent} 改了这篇的标题"
 // in the language of msgs.
@@ -8582,7 +9716,9 @@ func (msgs Messages) FAgentToastRename(agent string) string {
 // Notice in the editor, with an Undo button: an agent renamed another
 // document, and the [[links]] to it in the document the user has open now
 // use the new title. agent is its name, such as Claude Code.
-func FAgentToastLinks(agent string) string { return In(i18n.Locale()).FAgentToastLinks(agent) }
+func FAgentToastLinks(agent string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentToastLinks(agent) })
+}
 
 // FAgentToastLinks says "{agent} 更新了这篇里的链接"
 // in the language of msgs.
@@ -8600,7 +9736,9 @@ func (msgs Messages) FAgentToastLinks(agent string) string {
 // Notice in the editor, with an Undo button: an agent added or removed tags
 // of the document the user has open. agent is its name, such as Claude
 // Code.
-func FAgentToastTag(agent string) string { return In(i18n.Locale()).FAgentToastTag(agent) }
+func FAgentToastTag(agent string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentToastTag(agent) })
+}
 
 // FAgentToastTag says "{agent} 改了这篇的标签"
 // in the language of msgs.
@@ -8619,7 +9757,7 @@ func (msgs Messages) FAgentToastTag(agent string) string {
 // the user had open, and another document is now open. agent is its name,
 // such as Claude Code; title is the deleted document's.
 func FAgentToastDelete(agent string, title string) string {
-	return In(i18n.Locale()).FAgentToastDelete(agent, title)
+	return i18n.Say(func(l string) string { return In(l).FAgentToastDelete(agent, title) })
 }
 
 // FAgentToastDelete says "{agent} 删除了「{title}」"
@@ -8639,7 +9777,7 @@ func (msgs Messages) FAgentToastDelete(agent string, title string) string {
 // it, so it keeps its text, and the text from before the agent's change is
 // in a new recovery copy. copy is the copy's title.
 func FAgentUndoRecovery(title string, copy string) string {
-	return In(i18n.Locale()).FAgentUndoRecovery(title, copy)
+	return i18n.Say(func(l string) string { return In(l).FAgentUndoRecovery(title, copy) })
 }
 
 // FAgentUndoRecovery says "「{title}」之后又改过，改动前的版本放在「{copy}」"
@@ -8657,7 +9795,9 @@ func (msgs Messages) FAgentUndoRecovery(title string, copy string) string {
 //
 // Notice after undoing an agent's change: the agent created this document,
 // but it changed afterwards, so the undo did not delete it.
-func FAgentUndoKept(title string) string { return In(i18n.Locale()).FAgentUndoKept(title) }
+func FAgentUndoKept(title string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentUndoKept(title) })
+}
 
 // FAgentUndoKept says "「{title}」之后又改过，留着没删"
 // in the language of msgs.
@@ -8674,7 +9814,9 @@ func (msgs Messages) FAgentUndoKept(title string) string {
 // Notice after undoing an agent's change: the document, or the text it had
 // before the change, can no longer be found (for example, it left the
 // trash), so nothing was restored.
-func FAgentUndoMissing(title string) string { return In(i18n.Locale()).FAgentUndoMissing(title) }
+func FAgentUndoMissing(title string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentUndoMissing(title) })
+}
 
 // FAgentUndoMissing says "「{title}」已经找不到了，没法恢复"
 // in the language of msgs.
@@ -8692,7 +9834,7 @@ func (msgs Messages) FAgentUndoMissing(title string) string {
 // Notice after undoing an agent's rename: the document's title changed
 // again afterwards, so the undo left the title as it is now.
 func FAgentUndoTitleChanged(title string) string {
-	return In(i18n.Locale()).FAgentUndoTitleChanged(title)
+	return i18n.Say(func(l string) string { return In(l).FAgentUndoTitleChanged(title) })
 }
 
 // FAgentUndoTitleChanged says "「{title}」的标题之后又改过，没有改回去"
@@ -8711,7 +9853,7 @@ func (msgs Messages) FAgentUndoTitleChanged(title string) string {
 // document is listed in the sidebar again, but the file is no longer where
 // it was on disk.
 func FAgentUndoFileMissing(title string) string {
-	return In(i18n.Locale()).FAgentUndoFileMissing(title)
+	return i18n.Say(func(l string) string { return In(l).FAgentUndoFileMissing(title) })
 }
 
 // FAgentUndoFileMissing says "「{title}」回到了侧栏，但文件已经不在原处"
@@ -8731,7 +9873,9 @@ func (msgs Messages) FAgentUndoFileMissing(title string) string {
 // Translocation), as it does an app opened where it was downloaded, so
 // nothing was installed for agents; the user moves Liubai to the
 // Applications folder first.
-func BAgentMoveToApplications() string { return In(i18n.Locale()).BAgentMoveToApplications() }
+func BAgentMoveToApplications() string {
+	return i18n.Say(func(l string) string { return In(l).BAgentMoveToApplications() })
+}
 
 // BAgentMoveToApplications says "先把留白移到“应用程序”文件夹，再安装到 Agent"
 // in the language of msgs.
@@ -8750,7 +9894,9 @@ func (msgs Messages) BAgentMoveToApplications() string {
 // Title of the settings tab where the user lets agents (such as Claude Code
 // or Codex) use Liubai through the liubai command, and sees and undoes
 // their changes.
-func FAgent() string { return In(i18n.Locale()).FAgent() }
+func FAgent() string {
+	return i18n.Say(func(l string) string { return In(l).FAgent() })
+}
 
 // FAgent says "Agent"
 // in the language of msgs.
@@ -8768,7 +9914,9 @@ func (msgs Messages) FAgent() string {
 // Label in the Agent settings, beside the button that installs or removes
 // the liubai command and the skills with which agents (such as Claude Code
 // or Codex) use Liubai.
-func FAgentUseLiubai() string { return In(i18n.Locale()).FAgentUseLiubai() }
+func FAgentUseLiubai() string {
+	return i18n.Say(func(l string) string { return In(l).FAgentUseLiubai() })
+}
 
 // FAgentUseLiubai says "让 Agent 使用留白"
 // in the language of msgs.
@@ -8786,7 +9934,9 @@ func (msgs Messages) FAgentUseLiubai() string {
 // Button in the Agent settings: installs the liubai command, and the skill
 // of each agent found on this computer (Claude Code, Codex), and lets
 // agents use Liubai.
-func FAgentInstall() string { return In(i18n.Locale()).FAgentInstall() }
+func FAgentInstall() string {
+	return i18n.Say(func(l string) string { return In(l).FAgentInstall() })
+}
 
 // FAgentInstall says "安装到 Agent"
 // in the language of msgs.
@@ -8804,7 +9954,9 @@ func (msgs Messages) FAgentInstall() string {
 // Button in the Agent settings: removes the liubai command and the skills
 // Liubai installed, so that agents no longer use Liubai. The log of their
 // changes stays.
-func FAgentRemove() string { return In(i18n.Locale()).FAgentRemove() }
+func FAgentRemove() string {
+	return i18n.Say(func(l string) string { return In(l).FAgentRemove() })
+}
 
 // FAgentRemove says "移除"
 // in the language of msgs.
@@ -8821,7 +9973,9 @@ func (msgs Messages) FAgentRemove() string {
 //
 // Status in the Agent settings: the agents Liubai installed its skill for.
 // agents is their names, such as “Claude Code, Codex”.
-func FAgentInstalled(agents string) string { return In(i18n.Locale()).FAgentInstalled(agents) }
+func FAgentInstalled(agents string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentInstalled(agents) })
+}
 
 // FAgentInstalled says "已安装：{agents}"
 // in the language of msgs.
@@ -8838,7 +9992,9 @@ func (msgs Messages) FAgentInstalled(agents string) string {
 // Status in the Agent settings: the liubai command is installed, but
 // neither Claude Code nor Codex is on this computer, so no agent got
 // Liubai's skill.
-func FAgentNoAgentFound() string { return In(i18n.Locale()).FAgentNoAgentFound() }
+func FAgentNoAgentFound() string {
+	return i18n.Say(func(l string) string { return In(l).FAgentNoAgentFound() })
+}
 
 // FAgentNoAgentFound says "已装好 liubai 命令，但没有找到 Claude Code 或 Codex"
 // in the language of msgs.
@@ -8856,7 +10012,9 @@ func (msgs Messages) FAgentNoAgentFound() string {
 // Note in the Agent settings: a file of another program is where the liubai
 // command goes, so Liubai left it alone, and the agents' skills run
 // Liubai's program by its full path. path is that file's path.
-func FAgentCommandTaken(path string) string { return In(i18n.Locale()).FAgentCommandTaken(path) }
+func FAgentCommandTaken(path string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentCommandTaken(path) })
+}
 
 // FAgentCommandTaken says "{path} 已被别的程序占用，skill 改用留白程序的完整路径"
 // in the language of msgs.
@@ -8874,7 +10032,9 @@ func (msgs Messages) FAgentCommandTaken(path string) string {
 // Error in the Agent settings: Liubai could not open the local connection
 // that the liubai command reaches it through, so agents cannot use it now.
 // error is the system's reason, in English.
-func FAgentSocketFailed(error string) string { return In(i18n.Locale()).FAgentSocketFailed(error) }
+func FAgentSocketFailed(error string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentSocketFailed(error) })
+}
 
 // FAgentSocketFailed says "Agent 连接没能打开：{error}"
 // in the language of msgs.
@@ -8892,7 +10052,9 @@ func (msgs Messages) FAgentSocketFailed(error string) string {
 // Title of the list, in the Agent settings, of the changes agents made to
 // the user's documents with the liubai command. Each change stays in it for
 // 30 days.
-func FAgentLog() string { return In(i18n.Locale()).FAgentLog() }
+func FAgentLog() string {
+	return i18n.Say(func(l string) string { return In(l).FAgentLog() })
+}
 
 // FAgentLog says "Agent 改动记录（保留 30 天）"
 // in the language of msgs.
@@ -8909,7 +10071,9 @@ func (msgs Messages) FAgentLog() string {
 //
 // Shown in the Agent settings in place of the list of changes, when no
 // agent has changed a document in the last 30 days.
-func FAgentLogEmpty() string { return In(i18n.Locale()).FAgentLogEmpty() }
+func FAgentLogEmpty() string {
+	return i18n.Say(func(l string) string { return In(l).FAgentLogEmpty() })
+}
 
 // FAgentLogEmpty says "还没有 Agent 改动过文稿"
 // in the language of msgs.
@@ -8925,7 +10089,9 @@ func (msgs Messages) FAgentLogEmpty() string {
 //
 // When an agent made a change today, in the list of changes in the Agent
 // settings. time is the time of day, such as 14:32.
-func FAgentToday(time_ string) string { return In(i18n.Locale()).FAgentToday(time_) }
+func FAgentToday(time_ string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentToday(time_) })
+}
 
 // FAgentToday says "今天 {time}"
 // in the language of msgs.
@@ -8941,7 +10107,9 @@ func (msgs Messages) FAgentToday(time_ string) string {
 //
 // When an agent made a change yesterday, in the list of changes in the
 // Agent settings. time is the time of day, such as 09:05.
-func FAgentYesterday(time_ string) string { return In(i18n.Locale()).FAgentYesterday(time_) }
+func FAgentYesterday(time_ string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentYesterday(time_) })
+}
 
 // FAgentYesterday says "昨天 {time}"
 // in the language of msgs.
@@ -8957,7 +10125,9 @@ func (msgs Messages) FAgentYesterday(time_ string) string {
 //
 // A change in the list of changes in the Agent settings: an agent created
 // this document. title is its title.
-func FAgentCreated(title string) string { return In(i18n.Locale()).FAgentCreated(title) }
+func FAgentCreated(title string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentCreated(title) })
+}
 
 // FAgentCreated says "新建「{title}」"
 // in the language of msgs.
@@ -8973,7 +10143,9 @@ func (msgs Messages) FAgentCreated(title string) string {
 //
 // A change in the list of changes in the Agent settings: an agent added
 // text at the end of this document. title is its title.
-func FAgentAppended(title string) string { return In(i18n.Locale()).FAgentAppended(title) }
+func FAgentAppended(title string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentAppended(title) })
+}
 
 // FAgentAppended says "追加到「{title}」"
 // in the language of msgs.
@@ -8992,7 +10164,7 @@ func (msgs Messages) FAgentAppended(title string) string {
 // shows as one change. title is its title; count is how many times, 2 or
 // more.
 func FAgentAppendedTimes(title string, count int) string {
-	return In(i18n.Locale()).FAgentAppendedTimes(title, count)
+	return i18n.Say(func(l string) string { return In(l).FAgentAppendedTimes(title, count) })
 }
 
 // FAgentAppendedTimes says "追加到「{title}」（{count} 次）"
@@ -9011,7 +10183,9 @@ func (msgs Messages) FAgentAppendedTimes(title string, count int) string {
 //
 // A change in the list of changes in the Agent settings: an agent replaced
 // the text of this document. title is its title.
-func FAgentRewrote(title string) string { return In(i18n.Locale()).FAgentRewrote(title) }
+func FAgentRewrote(title string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentRewrote(title) })
+}
 
 // FAgentRewrote says "改写「{title}」"
 // in the language of msgs.
@@ -9027,7 +10201,9 @@ func (msgs Messages) FAgentRewrote(title string) string {
 //
 // A change in the list of changes in the Agent settings: an agent gave a
 // document another title. old is the title before, new the title after.
-func FAgentRetitled(old string, new string) string { return In(i18n.Locale()).FAgentRetitled(old, new) }
+func FAgentRetitled(old string, new string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentRetitled(old, new) })
+}
 
 // FAgentRetitled says "改标题「{old}」→「{new}」"
 // in the language of msgs.
@@ -9045,7 +10221,7 @@ func (msgs Messages) FAgentRetitled(old string, new string) string {
 // document another title, and the [[links]] to it in count other documents
 // now use the new title. old is the title before, new the title after.
 func FAgentRetitledLinks(old string, new string, count int) string {
-	return In(i18n.Locale()).FAgentRetitledLinks(old, new, count)
+	return i18n.Say(func(l string) string { return In(l).FAgentRetitledLinks(old, new, count) })
 }
 
 // FAgentRetitledLinks says "改标题「{old}」→「{new}」，并更新 {count} 篇里的链接"
@@ -9063,7 +10239,9 @@ func (msgs Messages) FAgentRetitledLinks(old string, new string, count int) stri
 //
 // A change in the list of changes in the Agent settings: an agent added or
 // removed tags of this document. title is its title.
-func FAgentTagged(title string) string { return In(i18n.Locale()).FAgentTagged(title) }
+func FAgentTagged(title string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentTagged(title) })
+}
 
 // FAgentTagged says "改标签「{title}」"
 // in the language of msgs.
@@ -9079,7 +10257,9 @@ func (msgs Messages) FAgentTagged(title string) string {
 //
 // A change in the list of changes in the Agent settings: an agent moved
 // this document to the trash. title is its title.
-func FAgentDeleted(title string) string { return In(i18n.Locale()).FAgentDeleted(title) }
+func FAgentDeleted(title string) string {
+	return i18n.Say(func(l string) string { return In(l).FAgentDeleted(title) })
+}
 
 // FAgentDeleted says "删除「{title}」"
 // in the language of msgs.

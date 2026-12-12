@@ -15,8 +15,26 @@ import (
 
 	"liubai/locales"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
+
+func newSettingsTester(t *testing.T, sw *settingsWindow, width, height float32) *ui.Tester {
+	t.Helper()
+	tt := ui.NewTester(sw.view, width, height)
+	t.Cleanup(func() {
+		if u := tt.Untracked(); len(u) > 0 {
+			t.Errorf("untracked signal reads: %v", u)
+		}
+		if e := tt.StaticEffects(); len(e) > 0 {
+			t.Errorf("static effects: %v", e)
+		}
+		if w := tt.OwnedWrites(); len(w) > 0 {
+			t.Errorf("owned signal writes: %v", w)
+		}
+	})
+	return tt
+}
 
 func TestAppearanceChangesPreserveOtherPreferences(t *testing.T) {
 	root := t.TempDir()
@@ -92,7 +110,7 @@ func TestSettingsTabsAndThemeSelection(t *testing.T) {
 	}
 	w.localePreference = "en"
 	s := &settingsWindow{desktop: &Desktop{w: w}}
-	tt := ui.NewTester(s.view, 720, 590)
+	tt := newSettingsTester(t, s, 720, 590)
 	for _, name := range []string{"Dawn", "Paper", "Warm", "Lamplight", "Ink", "Moonlight", "Mist", "Lotus", "Harvest", "Moon White", "Indigo"} {
 		if !tt.HasText(name) {
 			t.Fatalf("theme card %q is not visible: %q", name, tt.Texts())
@@ -124,7 +142,7 @@ func TestSettingsTabsAndThemeSelection(t *testing.T) {
 		t.Fatalf("language preference was not shown: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeyHome)
-	if s.tab != 0 || !tt.HasText("Font Size") {
+	if s.tab.Peek() != 0 || !tt.HasText("Font Size") {
 		t.Fatal("tab keyboard navigation failed")
 	}
 }
@@ -141,7 +159,7 @@ func TestSettingsFooterOffersFeedbackLink(t *testing.T) {
 			}
 			w.localePreference = tc.locale
 			s := &settingsWindow{desktop: &Desktop{w: w}}
-			tt := ui.NewTester(s.view, 720, 760)
+			tt := newSettingsTester(t, s, 720, 760)
 			// The footer keeps the hint that was there, beside the new link.
 			if hint := s.text("fChangesApplyImmediatelyYourDocumentAndEditingPositionAre"); !tt.HasText(hint) {
 				t.Fatalf("settings footer lost its hint %q: %q", hint, tt.Texts())
@@ -170,20 +188,21 @@ func TestSettingsShortcutRecordsAndCancels(t *testing.T) {
 		t.Fatal(err)
 	}
 	w.localePreference = "en"
-	s := &settingsWindow{desktop: &Desktop{w: w}, tab: 1}
-	tt := ui.NewTester(s.view, 640, 560)
-	if err := tt.Click("Keyboard Shortcut"); err != nil {
+	s := &settingsWindow{desktop: &Desktop{w: w}}
+	s.open("capture")
+	tt := newSettingsTester(t, s, 640, 560)
+	if err := tt.Click(displaySettingsShortcut(w.State().Capture.Shortcut)); err != nil {
 		t.Fatal(err)
 	}
 	tt.Key(ui.Ctrl|ui.Alt, ui.KeyK)
 	if w.State().Capture.Shortcut != "Ctrl+Alt+K" {
 		t.Fatalf("shortcut = %q", w.State().Capture.Shortcut)
 	}
-	if err := tt.Click("Keyboard Shortcut"); err != nil {
+	if err := tt.Click(displaySettingsShortcut("Ctrl+Alt+K")); err != nil {
 		t.Fatal(err)
 	}
 	tt.Key(0, ui.KeyEscape)
-	if s.recording || w.State().Capture.Shortcut != "Ctrl+Alt+K" {
+	if s.recording.Peek() || w.State().Capture.Shortcut != "Ctrl+Alt+K" {
 		t.Fatal("Escape must cancel recording and retain the shortcut")
 	}
 }
@@ -196,7 +215,7 @@ func TestSettingsStopsAutomaticSwitchingAtDisplayedTheme(t *testing.T) {
 	w.localePreference = "en"
 	w.appearance.Auto = "system"
 	s := &settingsWindow{desktop: &Desktop{w: w}}
-	tt := ui.NewTester(s.view, 720, 1080)
+	tt := newSettingsTester(t, s, 720, 1080)
 	tt.SetDark(true)
 	if err := tt.Click("Off"); err != nil {
 		t.Fatal(err)
@@ -215,7 +234,7 @@ func TestSelectingDisplayedThemeStopsAutomation(t *testing.T) {
 	w.localePreference = "en"
 	w.appearance.Auto = "system"
 	s := &settingsWindow{desktop: &Desktop{w: w}}
-	tt := ui.NewTester(s.view, 720, 650)
+	tt := newSettingsTester(t, s, 720, 650)
 	if err := tt.Click("Paper"); err != nil {
 		t.Fatal(err)
 	}
@@ -234,7 +253,7 @@ func TestSettingsThemeCardsAcrossLocales(t *testing.T) {
 			w.localePreference = locale
 			w.appearance.Auto = "off"
 			s := &settingsWindow{desktop: &Desktop{w: w}}
-			tt := ui.NewTester(s.view, 640, 920)
+			tt := newSettingsTester(t, s, 640, 920)
 			for _, theme := range themes {
 				name := s.text(themeTextKeys[theme.ID][0])
 				r, ok := tt.Find(name)
@@ -256,11 +275,11 @@ func TestSettingsThemeCardsAcrossLocales(t *testing.T) {
 // Seasons or Studio card sits on its tag row, clear of the name, which can
 // run to the card's right edge (Catppuccin Latte).
 func TestSettingsCheckStaysClearOfThemeNames(t *testing.T) {
-	near := func(c color.RGBA, k ui.Color) bool {
+	near := func(c color.RGBA, k s.Color) bool {
 		d := func(a, b uint8) int { return max(int(a), int(b)) - min(int(a), int(b)) }
 		return d(c.R, k.R)+d(c.G, k.G)+d(c.B, k.B) < 30
 	}
-	render := func(locale, selected string, width int) (*ui.Tester, *settingsWindow) {
+	render := func(locale, selected string, width float32) (*ui.Tester, *settingsWindow) {
 		w, err := openWorkspace(t.TempDir())
 		if err != nil {
 			t.Fatal(err)
@@ -268,10 +287,10 @@ func TestSettingsCheckStaysClearOfThemeNames(t *testing.T) {
 		w.localePreference = locale
 		w.appearance.Theme, w.appearance.Auto = selected, "off"
 		s := &settingsWindow{desktop: &Desktop{w: w}}
-		return ui.NewTester(s.view, width, 1000), s
+		return newSettingsTester(t, s, width, 1000), s
 	}
 	for _, locale := range []string{"en", "zh-Hans"} {
-		for _, width := range []int{720, 640} {
+		for _, width := range []float32{720, 640} {
 			plain, _ := render(locale, "paper", width)
 			for _, theme := range themes {
 				if theme.Series == "hours" {
@@ -317,7 +336,7 @@ func TestSettingsCheckStaysClearOfThemeNames(t *testing.T) {
 						}
 					}
 				}
-				where := fmt.Sprintf("%s %s %dpx", locale, theme.ID, width)
+				where := fmt.Sprintf("%s %s %gpx", locale, theme.ID, width)
 				if check.Dx() == 0 || check.Dx() > 16 || check.Dy() > 16 {
 					t.Fatalf("%s: check not found alone: %v in %+v", where, check, r)
 				}
@@ -346,7 +365,7 @@ func TestSettingsSelectedCardKeepsItsContentInPlace(t *testing.T) {
 		}
 		w.localePreference = "en"
 		w.appearance.Theme, w.appearance.Auto = selected, "off"
-		return ui.NewTester((&settingsWindow{desktop: &Desktop{w: w}}).view, 720, 1000)
+		return newSettingsTester(t, &settingsWindow{desktop: &Desktop{w: w}}, 720, 1000)
 	}
 	plain := render("paper")
 	for _, theme := range themes {
@@ -364,7 +383,7 @@ func TestSettingsSelectedCardKeepsItsContentInPlace(t *testing.T) {
 			for y := int(r.Y) + 4; y < int(r.Y+r.H/2); y++ {
 				for x := int(r.X) + 10; x < int(r.X+r.W)-10; x++ {
 					c := img.RGBAAt(x, y)
-					if d := colourDistance(ui.Color{R: c.R, G: c.G, B: c.B, A: 255}, nt.Surface); d > 10 {
+					if d := colourDistance(s.RGB(c.R, c.G, c.B), nt.Surface); d > 10 {
 						box = box.Union(image.Rect(x, y, x+1, y+1))
 					}
 				}
@@ -388,7 +407,7 @@ func TestSettingsChosenSegmentShowsInEveryTheme(t *testing.T) {
 		}
 		w.localePreference = "en"
 		w.appearance.Theme, w.appearance.Auto = theme.ID, "off"
-		tt := ui.NewTester((&settingsWindow{desktop: &Desktop{w: w}}).view, 720, 1080)
+		tt := newSettingsTester(t, &settingsWindow{desktop: &Desktop{w: w}}, 720, 1080)
 		r, ok := tt.Find("Off")
 		if !ok || !onScreen(r, 720, 1080) {
 			t.Fatalf("%s: segment Off not on screen: %+v", theme.ID, r)
@@ -397,7 +416,7 @@ func TestSettingsChosenSegmentShowsInEveryTheme(t *testing.T) {
 		ringed := func(x, y, dx, dy int) bool {
 			for i := -1; i <= 1; i++ {
 				c := img.RGBAAt(x+i*dx, y+i*dy)
-				pixel := ui.Color{R: c.R, G: c.G, B: c.B, A: 255}
+				pixel := s.RGB(c.R, c.G, c.B)
 				if ring := colourDistance(pixel, nt.Accent); ring < colourDistance(pixel, nt.Background) && ring < colourDistance(pixel, nt.muted) {
 					return true
 				}
@@ -432,25 +451,28 @@ func TestSettingsButtonHoverShowsInEveryTheme(t *testing.T) {
 		}
 		w.localePreference = "en"
 		w.appearance.Theme, w.appearance.Auto = theme.ID, "off"
-		tt := ui.NewTester((&settingsWindow{desktop: &Desktop{w: w}, tab: 1}).view, 640, 560)
+		sw := &settingsWindow{desktop: &Desktop{w: w}}
+		sw.open("capture")
+		tt := newSettingsTester(t, sw, 640, 560)
 		// The label is centred in a wider button: its face shows left of it.
 		r, ok := tt.Find(displaySettingsShortcut(w.State().Capture.Shortcut))
 		if !ok {
 			t.Fatalf("%s: shortcut button not found: %q", theme.ID, tt.Texts())
 		}
-		face := func() ui.Color {
+		face := func() s.Color {
 			c := tt.Image().RGBAAt(int(r.X)-8, int(r.Y+r.H/2))
-			return ui.Color{R: c.R, G: c.G, B: c.B, A: 255}
+			return s.RGB(c.R, c.G, c.B)
 		}
 		rest := face()
-		tt.Move(r.X+r.W/2, r.Y+r.H/2)
+		center := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+		tt.MoveTo(center)
 		hover := face()
-		tt.Press(r.X+r.W/2, r.Y+r.H/2)
+		tt.Press(center, 0)
 		pressed := face()
-		tt.Release(r.X+r.W/2, r.Y+r.H/2)
+		tt.Release(center)
 		for _, pair := range []struct {
 			name string
-			a, b ui.Color
+			a, b s.Color
 		}{{"hover", hover, rest}, {"press", pressed, rest}, {"press after hover", pressed, hover}} {
 			if d := colourDistance(pair.a, pair.b); d < 4 {
 				t.Errorf("%s: %s changes the button's face by %.1f", theme.ID, pair.name, d)
@@ -466,23 +488,19 @@ func TestSettingsSystemThemeDoesNotFollowSelectedCardDarkness(t *testing.T) {
 	}
 	w.localePreference = "en"
 	w.appearance.Theme, w.appearance.Auto = "moon", "off"
-	s := &settingsWindow{desktop: &Desktop{w: w}}
-	var displayed ui.Color
-	tt := ui.NewTester(func(c *ui.Context) {
-		s.view(c)
-		displayed = c.Theme().Background
-	}, 720, 1080)
-	if displayed != nativeThemes["moon"].Background {
+	sw := &settingsWindow{desktop: &Desktop{w: w}}
+	tt := newSettingsTester(t, sw, 720, 1080)
+	if sw.shownTheme().Background != nativeThemes["moon"].Background {
 		t.Fatal("settings did not adopt the document's palette")
 	}
 	if err := tt.Click("Follow System"); err != nil {
 		t.Fatal(err)
 	}
-	if displayed != nativeThemes["paper"].Background {
+	if sw.shownTheme().Background != nativeThemes["paper"].Background {
 		t.Fatal("a selected dark theme changed the system's light appearance")
 	}
 	tt.SetDark(true)
-	if displayed != nativeThemes["ink"].Background {
+	if sw.shownTheme().Background != nativeThemes["ink"].Background {
 		t.Fatal("settings did not follow the system's dark appearance")
 	}
 	tt.Key(0, ui.KeyHome)
@@ -499,7 +517,7 @@ func TestSettingsSystemThemeDoesNotFollowSelectedCardDarkness(t *testing.T) {
 // short with another's. The Tester's Find walks labels without checking
 // geometry, so a control clipped out of view has an empty box whose center
 // Click can still take for a click on the control.
-func revealControl(t *testing.T, tt *ui.Tester, width, height int, label, option string) {
+func revealControl(t *testing.T, tt *ui.Tester, width, height float32, label, option string) {
 	t.Helper()
 	const step, tries = 80, 30
 	seen := false
@@ -513,7 +531,7 @@ func revealControl(t *testing.T, tt *ui.Tester, width, height int, label, option
 				return
 			}
 		}
-		tt.Scroll(float32(width)/2, float32(height)/2, 0, step)
+		tt.Scroll(ui.Point{X: width / 2, Y: height / 2}, 0, step)
 	}
 	if seen {
 		t.Fatalf("clicking %q did not open its menu: %q", label, tt.Texts())
@@ -523,9 +541,9 @@ func revealControl(t *testing.T, tt *ui.Tester, width, height int, label, option
 
 // onScreen reports whether r is a box with an area that lies wholly inside a
 // window of the given size.
-func onScreen(r ui.Rect, width, height int) bool {
+func onScreen(r ui.Rect, width, height float32) bool {
 	return r.W > 0 && r.H > 0 && r.X >= 0 && r.Y >= 0 &&
-		r.X+r.W <= float32(width) && r.Y+r.H <= float32(height)
+		r.X+r.W <= width && r.Y+r.H <= height
 }
 
 func TestSettingsSmallWindowCanScrollToTypography(t *testing.T) {
@@ -536,15 +554,15 @@ func TestSettingsSmallWindowCanScrollToTypography(t *testing.T) {
 	w.localePreference = "en"
 	w.appearance.Layout, w.appearance.Source = "split", true
 	s := &settingsWindow{desktop: &Desktop{w: w}}
-	tt := ui.NewTester(s.view, 640, 500)
+	tt := newSettingsTester(t, s, 640, 500)
 	// The typography row starts below the fold: the settings window at its
 	// minimum size exists to prove the user can scroll to it.
 	if r, ok := tt.Find("Body Font Size"); ok && onScreen(r, 640, 500) {
 		t.Fatalf("typography is visible at 640x500 before scrolling: %+v", r)
 	}
 	revealControl(t, tt, 640, 500, "Body Font Size", "15")
-	if !tt.Focused("Body Font Size") {
-		t.Fatalf("typography select did not take the focus: %q", tt.Texts())
+	if !tt.Focused("18") {
+		t.Fatalf("typography menu did not take the focus: %q", tt.Texts())
 	}
 	for _, size := range []string{"15", "16", "17", "18", "19", "20", "21", "22"} {
 		if _, ok := tt.Find(size); !ok {
@@ -554,6 +572,9 @@ func TestSettingsSmallWindowCanScrollToTypography(t *testing.T) {
 	tt.Key(0, ui.KeyDown)
 	tt.Key(0, ui.KeyEnd)
 	tt.Key(0, ui.KeyEnter)
+	if !tt.Focused("Body Font Size") {
+		t.Fatalf("typography select did not take back the focus: %q", tt.Texts())
+	}
 	got := w.State().Appearance
 	if got.FontSize != 22 || got.Layout != "split" || !got.Source {
 		t.Fatalf("scrolled typography control did not preserve editor preferences: %+v", got)
@@ -589,18 +610,18 @@ func settingsMenu(tt *ui.Tester) (panel ui.Rect, items []ui.AccessInfo) {
 
 // openSettingsMenu scrolls the settings until the select labeled label is
 // on screen, clicks it and returns its open menu.
-func openSettingsMenu(t *testing.T, tt *ui.Tester, width, height int, label string) (ui.Rect, []ui.AccessInfo) {
+func openSettingsMenu(t *testing.T, tt *ui.Tester, width, height float32, label string) (ui.Rect, []ui.AccessInfo) {
 	t.Helper()
 	for i := 0; i < 60; i++ {
 		if b, ok := tt.AccessByRole(ui.RolePopUpButton, label); ok && onScreen(b.Bounds, width, height) {
-			tt.ClickAt(b.Bounds.X+b.Bounds.W/2, b.Bounds.Y+b.Bounds.H/2)
+			tt.ClickAt(ui.Point{X: b.Bounds.X + b.Bounds.W/2, Y: b.Bounds.Y + b.Bounds.H/2})
 			panel, items := settingsMenu(tt)
 			if panel.H <= 0 || len(items) == 0 {
 				t.Fatalf("clicking %q did not open its menu: %q", label, tt.Texts())
 			}
 			return panel, items
 		}
-		tt.Scroll(float32(width)/2, float32(height)/2, 0, 60)
+		tt.Scroll(ui.Point{X: width / 2, Y: height / 2}, 0, 60)
 	}
 	t.Fatalf("settings did not scroll %q into view: %q", label, tt.Texts())
 	return ui.Rect{}, nil
@@ -621,7 +642,7 @@ func near(a, b float32) bool { return a-b < 0.5 && b-a < 0.5 }
 func TestSettingsLongMenuScrollsInsideItsPanel(t *testing.T) {
 	for _, scale := range []float32{1, 1.5, 2} {
 		w := systemThemeWorkspace(t)
-		tt := ui.NewTester((&settingsWindow{desktop: &Desktop{w: w}}).view, 640, 500)
+		tt := newSettingsTester(t, &settingsWindow{desktop: &Desktop{w: w}}, 640, 500)
 		tt.SetPreferences(ui.Preferences{TextScale: scale})
 		panel, items := openSettingsMenu(t, tt, 640, 500, "Dark")
 		if len(items) != 13 {
@@ -652,12 +673,12 @@ func TestSettingsLongMenuScrollsInsideItsPanel(t *testing.T) {
 // it, and the theme it brings into view takes a click.
 func TestSettingsLongMenuScrollsWithTheWheel(t *testing.T) {
 	w := systemThemeWorkspace(t)
-	tt := ui.NewTester((&settingsWindow{desktop: &Desktop{w: w}}).view, 640, 500)
+	tt := newSettingsTester(t, &settingsWindow{desktop: &Desktop{w: w}}, 640, 500)
 	tt.SetPreferences(ui.Preferences{TextScale: 1.5})
 	panel, items := openSettingsMenu(t, tt, 640, 500, "Dark")
 	full := items[0].Bounds.H
 	before, _ := tt.AccessByRole(ui.RolePopUpButton, "Dark")
-	tt.Scroll(panel.X+panel.W/2, panel.Y+panel.H/2, 0, 600)
+	tt.Scroll(ui.Point{X: panel.X + panel.W/2, Y: panel.Y + panel.H/2}, 0, 600)
 	panel, items = settingsMenu(tt)
 	last := items[len(items)-1]
 	if last.Name != "GitHub Dark" || !near(last.Bounds.H, full) || !inPanel(last.Bounds, panel) {
@@ -666,7 +687,7 @@ func TestSettingsLongMenuScrollsWithTheWheel(t *testing.T) {
 	if after, _ := tt.AccessByRole(ui.RolePopUpButton, "Dark"); after.Bounds.Y != before.Bounds.Y {
 		t.Fatalf("the wheel scrolled the settings behind the menu: the select moved from y=%v to y=%v", before.Bounds.Y, after.Bounds.Y)
 	}
-	tt.ClickAt(last.Bounds.X+last.Bounds.W/2, last.Bounds.Y+last.Bounds.H/2)
+	tt.ClickAt(ui.Point{X: last.Bounds.X + last.Bounds.W/2, Y: last.Bounds.Y + last.Bounds.H/2})
 	if got := w.State().Appearance.DarkTheme; got != "ghdark" {
 		t.Fatalf("clicking the scrolled-to theme set the dark theme to %q, want ghdark", got)
 	}
@@ -676,7 +697,7 @@ func TestSettingsLongMenuScrollsWithTheWheel(t *testing.T) {
 // menu (inside its padding of 4 and border of 1), nothing to scroll.
 func TestSettingsShortMenusKeepTheirLook(t *testing.T) {
 	w := systemThemeWorkspace(t)
-	tt := ui.NewTester((&settingsWindow{desktop: &Desktop{w: w}}).view, 720, 760)
+	tt := newSettingsTester(t, &settingsWindow{desktop: &Desktop{w: w}}, 720, 760)
 	panel, items := openSettingsMenu(t, tt, 720, 760, "Body Font Size")
 	if len(items) != 8 {
 		t.Fatalf("the font size menu offers %d sizes, want 8", len(items))
@@ -699,10 +720,10 @@ func TestSettingsShortMenusKeepTheirLook(t *testing.T) {
 func TestSettingsMenusOfferTheirOptionsDirectly(t *testing.T) {
 	for _, menu := range []struct {
 		label         string
-		width, height int
+		width, height float32
 	}{{"Body Font Size", 720, 760}, {"Dark", 640, 500}} {
 		w := systemThemeWorkspace(t)
-		tt := ui.NewTester((&settingsWindow{desktop: &Desktop{w: w}}).view, menu.width, menu.height)
+		tt := newSettingsTester(t, &settingsWindow{desktop: &Desktop{w: w}}, menu.width, menu.height)
 		panel, _ := openSettingsMenu(t, tt, menu.width, menu.height, menu.label)
 		for _, a := range tt.AccessAll() {
 			if a.Role == ui.RoleScroll && a.Bounds.H > 0 && inPanel(a.Bounds, panel) {
@@ -720,15 +741,12 @@ func TestSettingsRespectDesktopAccessibilityPreferences(t *testing.T) {
 	}
 	w.localePreference = "en"
 	w.appearance.Auto = "off"
-	s := &settingsWindow{desktop: &Desktop{w: w}}
-	var displayed ui.Theme
-	tt := ui.NewTester(func(c *ui.Context) {
-		s.view(c)
-		displayed = *c.Theme()
-	}, 720, 860)
-	before := displayed
+	sw := &settingsWindow{desktop: &Desktop{w: w}}
+	tt := newSettingsTester(t, sw, 720, 860)
+	before := sw.shownTheme()
 	card, _ := tt.Find("Dawn")
 	tt.SetPreferences(ui.Preferences{TextScale: 1.5, HighContrast: true})
+	displayed := sw.shownTheme()
 	if displayed.FontSize != before.FontSize*1.5 || displayed.Border == before.Border || displayed.TextMuted == before.TextMuted {
 		t.Fatalf("custom settings discarded desktop accessibility preferences: before=%+v, after=%+v", before, displayed)
 	}
@@ -739,13 +757,14 @@ func TestSettingsRespectDesktopAccessibilityPreferences(t *testing.T) {
 	if err := tt.Click("Quick Note"); err != nil {
 		t.Fatal(err)
 	}
+	displayed = sw.shownTheme()
 	if displayed.FontSize != before.FontSize*1.5 || displayed.TextMuted == before.TextMuted {
 		t.Fatal("accessibility preferences were lost on another settings tab")
 	}
 	if err := tt.Click("Appearance"); err != nil {
 		t.Fatal(err)
 	}
-	tt.Scroll(600, 600, 0, 1800)
+	tt.Scroll(ui.Point{X: 600, Y: 600}, 0, 1800)
 	if err := tt.Click("Body Font Size"); err != nil {
 		t.Fatal(err)
 	}
@@ -820,9 +839,9 @@ func agentTestTab(t *testing.T, s *settingsWindow) *ui.Tester {
 
 // agentTestTabIn shows the settings window s, at the Agent tab, in a window
 // of width by height.
-func agentTestTabIn(t *testing.T, s *settingsWindow, width, height int) *ui.Tester {
+func agentTestTabIn(t *testing.T, s *settingsWindow, width, height float32) *ui.Tester {
 	t.Helper()
-	tt := ui.NewTester(s.view, width, height)
+	tt := newSettingsTester(t, s, width, height)
 	if err := tt.Click("Agent"); err != nil {
 		t.Fatal(err)
 	}
@@ -1169,14 +1188,14 @@ func TestSettingsFourTabsFitSmallestWindow(t *testing.T) {
 		t.Run(locale, func(t *testing.T) {
 			s, _ := agentTestSettings(t, agentTestApp)
 			s.desktop.w.localePreference = locale
-			tt := ui.NewTester(s.view, 640, 500)
+			tt := newSettingsTester(t, s, 640, 500)
 			for tab, key := range []string{"fAppearance", "fQuickNote", "fLanguage", "fAgent"} {
 				title := s.text(key)
 				if r, ok := tt.Find(title); !ok || !onScreen(r, 640, 500) || r.X < 24 || r.X+r.W > 616 {
 					t.Fatalf("tab %q does not fit the smallest window: %+v (found %v)", title, r, ok)
 				}
-				if err := tt.Click(title); err != nil || s.tab != tab {
-					t.Fatalf("tab %q: %v, at tab %d", title, err, s.tab)
+				if err := tt.Click(title); err != nil || s.tab.Peek() != tab {
+					t.Fatalf("tab %q: %v, at tab %d", title, err, s.tab.Peek())
 				}
 			}
 		})

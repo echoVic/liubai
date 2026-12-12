@@ -9,19 +9,167 @@ import (
 	"liubai/locales"
 
 	"github.com/egoist/mygo"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 var appearanceChanged = mygo.NewEvent[AppearanceChange]("liubai:appearance-changed")
 
 type settingsWindow struct {
-	desktop   *Desktop
-	win       *mygo.Window
-	tab       int
-	recording bool
-	errors    [4]error
-	installed *AgentInstallStatus      // what the Agent tab shows installed, nil until it looks (agentInstalled)
-	undoNotes map[string]agentUndoNote // what undoing a change from the Agent tab said, by change
+	desktop            *Desktop
+	win                *mygo.Window
+	inited             bool
+	tab                *ui.Signal[int]
+	recording          *ui.Signal[bool]
+	errors             [4]*ui.Signal[error]
+	appearance         *ui.Signal[Appearance]
+	autoIdx            *ui.Signal[int]
+	lightTheme         *ui.Signal[string]
+	darkTheme          *ui.Signal[string]
+	fontSize           *ui.Signal[int]
+	lineWidth          *ui.Signal[string]
+	displayedID        *ui.Signal[string]
+	displayed          *ui.Memo[*ui.Theme]
+	clock              *ui.Signal[time.Time]
+	captureEnabled     *ui.Signal[bool]
+	captureShortcut    *ui.Signal[string]
+	captureOpenAtLogin *ui.Signal[bool]
+	captureError       *ui.Signal[string]
+	localePref         *ui.Signal[string]
+	localeSig          *ui.Signal[string]
+	agentEnabled       *ui.Signal[bool]
+	installGen         *ui.Signal[int] // bumped when installation state may have changed
+	agentErr           *ui.Signal[error]
+	agentChanges       *ui.Signal[[]AgentChangeView]
+	undoNotes          *ui.Signal[map[string]agentUndoNote] // what undoing a change from the Agent tab said, by change
+}
+
+func autoModeIndex(auto string) int {
+	switch auto {
+	case "system":
+		return 1
+	case "hours":
+		return 2
+	case "seasons":
+		return 3
+	default:
+		return 0
+	}
+}
+
+func normalizedFontSize(n int) int {
+	if n == 0 {
+		return 18
+	}
+	return n
+}
+
+func normalizedLineWidth(w string) string {
+	if w == "" {
+		return "normal"
+	}
+	return w
+}
+
+// ensureInit constructs the settings window's reactive signals from the current
+// workspace state before any view or test inspects them.
+func (sw *settingsWindow) ensureInit() {
+	if sw.inited {
+		return
+	}
+	sw.desktop.w.mu.Lock()
+	p := sw.desktop.w.appearance
+	pref := sw.desktop.w.localePreference
+	sw.desktop.w.mu.Unlock()
+	status := sw.desktop.GetCaptureSettings()
+
+	sw.tab = ui.NewSignal(0)
+	sw.recording = ui.NewSignal(false)
+	for i := range sw.errors {
+		sw.errors[i] = ui.NewSignalFunc[error](nil, nil)
+	}
+	sw.appearance = ui.NewSignal(p)
+	sw.autoIdx = ui.NewSignal(autoModeIndex(p.Auto))
+	sw.lightTheme = ui.NewSignal(p.LightTheme)
+	sw.darkTheme = ui.NewSignal(p.DarkTheme)
+	sw.fontSize = ui.NewSignal(normalizedFontSize(p.FontSize))
+	sw.lineWidth = ui.NewSignal(normalizedLineWidth(p.LineWidth))
+	sw.displayedID = ui.NewSignal("")
+	sw.clock = ui.NewSignal(time.Now())
+	sw.captureEnabled = ui.NewSignal(status.Settings.Enabled)
+	sw.captureShortcut = ui.NewSignal(status.Settings.Shortcut)
+	sw.captureOpenAtLogin = ui.NewSignal(status.Settings.OpenAtLogin)
+	sw.captureError = ui.NewSignal(status.Error)
+	sw.localePref = ui.NewSignal(pref)
+	sw.localeSig = ui.NewSignal(sw.locale())
+	sw.agentEnabled = ui.NewSignal(sw.desktop.w.AgentEnabled())
+	sw.installGen = ui.NewSignal(0)
+	sw.agentErr = ui.NewSignalFunc(sw.desktop.agentError(), nil)
+	sw.agentChanges = ui.NewSignalFunc(sw.desktop.w.AgentChanges(), nil)
+	sw.undoNotes = ui.NewSignalFunc(map[string]agentUndoNote(nil), nil)
+	sw.inited = true
+}
+
+func (sw *settingsWindow) syncAppearance(p Appearance) {
+	sw.appearance.Set(p)
+	sw.autoIdx.Set(autoModeIndex(p.Auto))
+	sw.lightTheme.Set(p.LightTheme)
+	sw.darkTheme.Set(p.DarkTheme)
+	sw.fontSize.Set(normalizedFontSize(p.FontSize))
+	sw.lineWidth.Set(normalizedLineWidth(p.LineWidth))
+}
+
+func (sw *settingsWindow) syncCapture() {
+	status := sw.desktop.GetCaptureSettings()
+	sw.captureEnabled.Set(status.Settings.Enabled)
+	sw.captureShortcut.Set(status.Settings.Shortcut)
+	sw.captureOpenAtLogin.Set(status.Settings.OpenAtLogin)
+	sw.captureError.Set(status.Error)
+}
+
+func (sw *settingsWindow) syncLocale() {
+	sw.desktop.w.mu.Lock()
+	pref := sw.desktop.w.localePreference
+	sw.desktop.w.mu.Unlock()
+	sw.localePref.Set(pref)
+	sw.localeSig.Set(sw.locale())
+}
+
+func (sw *settingsWindow) syncAgent() {
+	sw.agentEnabled.Set(sw.desktop.w.AgentEnabled())
+	sw.agentErr.Set(sw.desktop.agentError())
+	sw.agentChanges.Set(sw.desktop.w.AgentChanges())
+}
+
+func (sw *settingsWindow) refresh() {
+	sw.ensureInit()
+	sw.desktop.w.mu.Lock()
+	p := sw.desktop.w.appearance
+	sw.desktop.w.mu.Unlock()
+	sw.syncAppearance(p)
+	sw.syncCapture()
+	sw.syncLocale()
+	sw.syncAgent()
+}
+
+func (sw *settingsWindow) refreshAppearance() {
+	sw.ensureInit()
+	sw.desktop.w.mu.Lock()
+	p := sw.desktop.w.appearance
+	sw.desktop.w.mu.Unlock()
+	sw.syncAppearance(p)
+}
+
+func (sw *settingsWindow) refreshAgent() {
+	sw.ensureInit()
+	sw.syncAgent()
+}
+
+func (sw *settingsWindow) shownTheme() ui.Theme {
+	if sw.displayed == nil {
+		return ui.Theme{}
+	}
+	return *sw.displayed.Peek()
 }
 
 // ShowSettings is also called from the WebView bridge; window state belongs
@@ -34,95 +182,152 @@ func (d *Desktop) ShowSettings(tab string) {
 		if d.settings == nil {
 			d.settings = &settingsWindow{desktop: d}
 		}
-		s := d.settings
-		s.open(tab)
-		if s.win == nil {
-			s.win = mygo.NewWindow(mygo.WindowOptions{
-				Title: s.text("fSettingsTitle"), Content: ui.View(s.view),
+		sw := d.settings
+		sw.open(tab)
+		if sw.win == nil {
+			sw.win = mygo.NewWindow(mygo.WindowOptions{
+				Title: sw.text("fSettingsTitle"), Content: ui.View(sw.view),
 				Width: 720, Height: 760, MinWidth: 640, MinHeight: 500,
 			})
-			s.win.OnClosed(func() { s.win = nil; s.recording = false })
-		}
-		s.win.Invalidate()
-		s.win.Show()
-		s.win.Focus()
-	})
-}
-
-// open readies s to be shown again, at the tab named tab when there is one:
-// a shortcut is no longer being recorded, the Agent tab looks again at what
-// is installed, and what it said of the clicks before is gone.
-func (s *settingsWindow) open(tab string) {
-	switch tab {
-	case "appearance":
-		s.tab = 0
-	case "capture":
-		s.tab = 1
-	case "language":
-		s.tab = 2
-	case "agent":
-		s.tab = 3
-	}
-	s.recording, s.installed, s.errors[3], s.undoNotes = false, nil, nil, nil
-}
-
-func (s *settingsWindow) locale() string { return s.desktop.locale() }
-
-func (s *settingsWindow) text(key string) string {
-	return locales.Catalog.Format(s.locale(), key, nil)
-}
-
-func (s *settingsWindow) view(c *ui.Context) {
-	m := locales.In(s.locale())
-	s.desktop.w.mu.Lock()
-	p := s.desktop.w.appearance
-	s.desktop.w.mu.Unlock()
-	current := resolveAppearanceTheme(p, time.Now(), c.Theme().Dark)
-	palette := nativeThemes[current].withPreferences(c.Preferences())
-	c.SetTheme(&palette.Theme)
-	if p.Auto == "hours" || p.Auto == "seasons" {
-		c.After(time.Minute)
-	}
-	ui.Column(c).Fill().Padding(24).Gap(20).Children(func() {
-		if ui.Tabs(c, &s.tab, s.text("fAppearance"), m.FQuickNote(), m.FLanguage(), m.FAgent()).Changed() {
-			s.recording = false
-		}
-		ui.Scroll(c).Grow(1).FillWidth().Children(func() {
-			ui.Column(c).FillWidth().Gap(20).Children(func() {
-				switch s.tab {
-				case 0:
-					s.appearanceView(c, m, p, current)
-				case 1:
-					s.captureView(c, m)
-				case 2:
-					s.languageView(c, m)
-				case 3:
-					s.agentView(c, m)
-				}
-				// The Agent tab says what went wrong beside what was clicked
-				// (agentView): below its log, it would be out of sight.
-				if err := s.errors[s.tab]; err != nil && s.tab != 3 {
-					ui.Text(c, errorIn(err, s.locale())).TextColor(c.Theme().Danger)
+			sw.win.OnClosed(func() {
+				sw.win = nil
+				if sw.recording != nil {
+					sw.recording.Set(false)
 				}
 			})
-		})
-		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(12).Children(func() {
-			ui.Text(c, m.FChangesApplyImmediatelyYourDocumentAndEditingPositionAre()).
-				Grow(1).FontSize(12 * c.Preferences().TextScale).TextColor(c.Theme().TextMuted)
-			ui.Link(c, m.FFeedback(), feedbackURL).FontSize(12 * c.Preferences().TextScale)
-		})
+		}
+		sw.win.Show()
+		sw.win.Focus()
 	})
-	if !s.recording && (c.Shortcut(0, ui.KeyEscape) || c.Shortcut(ui.Cmd, ui.KeyW)) && s.win != nil {
-		s.win.Close()
-	}
 }
 
-func (s *settingsWindow) saveAppearance(change AppearanceChange) {
-	_, err := s.desktop.UpdateAppearance(change)
-	s.errors[0] = err
-	if err == nil && s.desktop.native != nil && s.desktop.win != nil {
-		_ = appearanceChanged.Emit(s.desktop.win, change)
+// open readies sw to be shown again, at the tab named tab when there is one:
+// a shortcut is no longer being recorded, the Agent tab looks again at what
+// is installed, and what it said of the clicks before is gone.
+func (sw *settingsWindow) open(tab string) {
+	sw.ensureInit()
+	switch tab {
+	case "appearance":
+		sw.tab.Set(0)
+	case "capture":
+		sw.tab.Set(1)
+	case "language":
+		sw.tab.Set(2)
+	case "agent":
+		sw.tab.Set(3)
 	}
+	sw.recording.Set(false)
+	sw.errors[3].Set(nil)
+	sw.undoNotes.Set(nil)
+	sw.installGen.Set(sw.installGen.Peek() + 1)
+	sw.refresh()
+}
+
+func (sw *settingsWindow) locale() string { return sw.desktop.locale() }
+
+func (sw *settingsWindow) text(key string) string {
+	return sw.textIn(sw.locale(), key)
+}
+
+func (sw *settingsWindow) textIn(locale, key string) string {
+	return locales.Catalog.Format(locale, key, nil)
+}
+
+func (sw *settingsWindow) view() {
+	sw.ensureInit()
+	c := ui.Current()
+	// Compute the displayed palette from the window's own Theme() before
+	// ui.Themed so c.Theme().Dark continues to track system appearance.
+	currentThemeID := ui.NewMemo(func() string {
+		return resolveAppearanceTheme(sw.appearance.Get(), sw.clock.Get(), c.Theme().Dark)
+	})
+	sw.displayed = ui.NewMemo(func() *ui.Theme {
+		nt := nativeThemes[currentThemeID.Get()].withPreferences(c.Preferences())
+		return &nt.Theme
+	})
+	ui.Watch(currentThemeID.Get, func(id, _ string) {
+		sw.displayedID.Set(id)
+	})
+	ui.Effect(func() {
+		auto := sw.appearance.Get().Auto
+		if auto != "hours" && auto != "seasons" {
+			return
+		}
+		sw.clock.Get()
+		cancel := c.After(time.Minute, func() {
+			sw.clock.Set(time.Now())
+		})
+		ui.OnCleanup(cancel)
+	})
+
+	ui.Themed(sw.displayed).Style(s.Width(s.Fill), s.Height(s.Fill), s.Padding(24), s.Gap(20)).Children(func() {
+		ui.DynamicOn(sw.localeSig.Get, func(locale string) {
+			m := locales.In(locale)
+			ui.Tabs(sw.tab, sw.textIn(locale, "fAppearance"), m.FQuickNote(), m.FLanguage(), m.FAgent()).OnChange(func() {
+				sw.recording.Set(false)
+			})
+			ui.ScrollView().Style(s.Grow(1), s.Width(s.Fill)).Children(func() {
+				ui.Column().Style(s.Width(s.Fill), s.Gap(20)).Children(func() {
+					ui.DynamicOn(sw.tab.Get, func(tab int) {
+						switch tab {
+						case 0:
+							sw.appearanceView(locale, m, currentThemeID)
+						case 1:
+							sw.captureView(locale, m)
+						case 2:
+							sw.languageView(m)
+						case 3:
+							sw.agentView(locale, m)
+						}
+						// The Agent tab says what went wrong beside what was clicked
+						// (agentView): below its log, it would be out of sight.
+						if tab != 3 {
+							errSig := sw.errors[tab]
+							ui.Show(func() bool { return errSig.Get() != nil }, func() {
+								ui.Text(func() string { return errorIn(errSig.Get(), locale) }).
+									Style(s.TextColor(s.Palette.Danger))
+							})
+						}
+					})
+				})
+			})
+			ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(12)).Children(func() {
+				ui.Text(m.FChangesApplyImmediatelyYourDocumentAndEditingPositionAre()).
+					Style(s.Grow(1), s.FontSize(func() float32 { return 12 * c.Preferences().TextScale }), s.TextColor(s.Palette.TextMuted))
+				ui.Link(m.FFeedback(), feedbackURL).
+					Style(s.FontSize(func() float32 { return 12 * c.Preferences().TextScale }))
+			})
+		})
+	})
+
+	closeSettings := func() {
+		if !sw.recording.Peek() && sw.win != nil {
+			sw.win.Close()
+		}
+	}
+	ui.Shortcut(0, ui.KeyEscape, closeSettings)
+	ui.Shortcut(ui.Cmd, ui.KeyW, closeSettings)
+}
+
+func (sw *settingsWindow) saveAppearance(change AppearanceChange) {
+	updated, err := sw.desktop.UpdateAppearance(change)
+	sw.errors[0].Set(err)
+	if err == nil {
+		sw.syncAppearance(updated)
+		if sw.desktop.native != nil && sw.desktop.win != nil {
+			_ = appearanceChanged.Emit(sw.desktop.win, change)
+		}
+		return
+	}
+	sw.desktop.w.mu.Lock()
+	current := sw.desktop.w.appearance
+	sw.desktop.w.mu.Unlock()
+	sw.syncAppearance(current)
+}
+
+func (sw *settingsWindow) chooseTheme(id string) {
+	off := "off"
+	sw.saveAppearance(AppearanceChange{Theme: &id, Auto: &off})
 }
 
 type settingsOption[T comparable] struct {
@@ -131,112 +336,129 @@ type settingsOption[T comparable] struct {
 }
 
 // SelectBase keeps stable stored IDs separate from translated labels.
-func settingsSelect[T comparable](c *ui.Context, value *T, accessibilityLabel string, options []settingsOption[T]) bool {
-	before := *value
-	t := c.Theme()
-	label := ""
-	for _, option := range options {
-		if option.value == *value {
-			label = option.label
-			break
+func settingsSelect[T comparable](value *ui.Signal[T], accessibilityLabel string, options []settingsOption[T], onChange func(T)) {
+	label := ui.NewMemo(func() string {
+		cur := value.Get()
+		for _, option := range options {
+			if option.value == cur {
+				return option.label
+			}
 		}
-	}
-	sel := ui.SelectBase(c, value)
-	sel.Trigger.Label(accessibilityLabel).Value(label).FillWidth().Padding(8, 12).Radius(t.Radius).Background(t.Surface).
-		Border(1, t.Border).Children(func() {
-		ui.Text(c, label).Grow(1)
-		ui.Icon(c, settingsChevron).Size(14, 14).TextColor(t.TextMuted)
+		return ""
+	})
+	sel := ui.SelectBase(value)
+	sel.Trigger.Label(accessibilityLabel).Value(label).OnChange(func() {
+		onChange(value.Peek())
+	}).Style(
+		s.Width(s.Fill), s.Padding(8, 12), s.Radius(6),
+		s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
+	).Children(func() {
+		ui.Text(label).Style(s.Grow(1))
+		ui.Icon(settingsChevron).Style(s.Width(14), s.Height(14), s.TextColor(s.Palette.TextMuted))
 	})
 	sel.Popup(func(panel ui.Element) {
-		panel.Role(ui.RoleMenu).Padding(4).Radius(t.Radius).Background(t.Background).Border(1, t.Border)
-		// MyGo 0.10 keeps an attached popup within the room the window has,
+		panel.Role(ui.RoleMenu).Style(
+			s.Padding(4), s.Radius(6),
+			s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
+		)
+		// MyGo 0.10+ keeps an attached popup within the room the window has,
 		// so a list longer than that, such as the dark themes in a small
 		// window or with larger text, scrolls inside the panel instead of
-		// spilling past it. The scroll shrinks to the panel by default.
+		// spilling past it. The ScrollView shrinks to the panel by default.
 		// Screen readers skip it and find the options in the menu, as in
 		// MyGo's own Select; an option still scrolls into view on request.
-		ui.Scroll(c).Role(ui.RoleNone).Children(func() {
+		ui.ScrollView().Role(ui.RoleNone).Children(func() {
 			for _, option := range options {
-				item := sel.Item(option.value).Role(ui.RoleMenuItemRadio).Label(option.label).
-					Checked(option.value == *value).Padding(8, 12).Radius(t.Radius)
-				if item.Highlighted() {
-					item.Background(t.Accent).TextColor(t.AccentText)
-				}
-				item.Children(func() { ui.Text(c, option.label) })
+				sel.Item(option.value).Role(ui.RoleMenuItemRadio).Label(option.label).Style(
+					s.Padding(8, 12), s.Radius(6),
+					s.Focused(s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)),
+				).Children(func() { ui.Text(option.label) })
 			}
 		})
 	})
-	return *value != before
 }
 
-func (s *settingsWindow) captureView(c *ui.Context, m locales.Messages) {
-	status := s.desktop.GetCaptureSettings()
-	p := status.Settings
-	ui.Form(c, func() {
-		ui.Field(c, m.FEnableQuickNote(), func() {
-			if ui.Switch(c, &p.Enabled).Changed() {
-				s.errors[1] = s.desktop.SetCaptureSettings(p)
-			}
+func (sw *settingsWindow) captureView(locale string, m locales.Messages) {
+	shortcutLabel := ui.NewMemo(func() string {
+		if sw.recording.Get() {
+			return m.FPressAShortcut()
+		}
+		return displaySettingsShortcut(sw.captureShortcut.Get())
+	})
+	ui.Form(func() {
+		ui.Field(m.FEnableQuickNote(), func() {
+			ui.Switch(sw.captureEnabled, "").OnChange(sw.saveCapture)
 		})
-		ui.Field(c, m.FKeyboardShortcut(), func() {
-			label := displaySettingsShortcut(p.Shortcut)
-			if s.recording {
-				label = m.FPressAShortcut()
-			}
-			button := ui.Button(c, label).FillWidth().OnClick(func() { s.recording = true })
-			button.HandleInput(s.recordShortcut)
-			if !button.Focused() {
-				s.recording = false
-			}
-		}).Error(status.Error)
-		ui.Field(c, s.text("fLaunchAtLogin"), func() {
-			if ui.Switch(c, &p.OpenAtLogin).Changed() {
-				s.errors[1] = s.desktop.SetCaptureSettings(p)
-			}
+		ui.Field(m.FKeyboardShortcut(), func() {
+			ui.Button("").Style(s.Width(s.Fill)).
+				Value(shortcutLabel).
+				OnClick(func() { sw.recording.Set(true) }).
+				OnKey(sw.recordShortcut).
+				OnFocus(func(focused bool) {
+					if !focused {
+						sw.recording.Set(false)
+					}
+				}).
+				Children(func() {
+					ui.Text(shortcutLabel).Style(s.NoWrap(true), s.MaxLines(1))
+				})
+		}).Error(sw.captureError)
+		ui.Field(sw.textIn(locale, "fLaunchAtLogin"), func() {
+			ui.Switch(sw.captureOpenAtLogin, "").OnChange(sw.saveCapture)
 		}).Description(m.FOpenLiubaiInTheBackgroundAtLogin())
 	})
-	ui.Text(c, m.FUseTheShortcutInAnyAppToWriteA(displaySettingsShortcut("CmdOrCtrl+Enter"))).
-		TextColor(c.Theme().TextMuted)
+	ui.Text(m.FUseTheShortcutInAnyAppToWriteA(displaySettingsShortcut("CmdOrCtrl+Enter"))).
+		Style(s.TextColor(s.Palette.TextMuted))
 }
 
-func (s *settingsWindow) recordShortcut(ev ui.InputEvent) bool {
-	if !s.recording || ev.Kind != ui.InputKeyDown {
+func (sw *settingsWindow) saveCapture() {
+	p := sw.desktop.GetCaptureSettings().Settings
+	p.Enabled = sw.captureEnabled.Peek()
+	p.OpenAtLogin = sw.captureOpenAtLogin.Peek()
+	sw.errors[1].Set(sw.desktop.SetCaptureSettings(p))
+	sw.syncCapture()
+}
+
+func (sw *settingsWindow) recordShortcut(ev ui.KeyEvent) bool {
+	sw.ensureInit()
+	if !sw.recording.Peek() {
 		return false
 	}
-	// MyGo v0.8 sends every key to HandleInput, keys it names neither by Code
+	// MyGo sends every key to OnKey, keys it names neither by Code
 	// nor by Key too, as one an input method keeps from the application: not a
 	// shortcut, and recording goes on for the one the user means to press. A
-	// key of a non-US layout it names only by position (PhysicalKey) still is.
-	if ev.Key == ui.KeyUnknown && ev.PhysicalKey == ui.KeyUnknown && ev.Code == ui.CodeUnknown {
+	// key of a non-US layout it names only by position (Physical) still is.
+	if ev.Key == ui.KeyUnknown && ev.Physical == ui.KeyUnknown && ev.Code == ui.CodeUnknown {
 		return true
 	}
 	if ev.Key == ui.KeyEscape {
-		s.recording = false
+		sw.recording.Set(false)
 		return true
 	}
 	if ev.Key == ui.KeyTab && ev.Mods&(ui.Ctrl|ui.Alt|ui.Super) == 0 {
-		s.recording = false
+		sw.recording.Set(false)
 		return false
 	}
 	if shortcut := settingsShortcut(ev); shortcut != "" {
-		p := s.desktop.GetCaptureSettings().Settings
+		p := sw.desktop.GetCaptureSettings().Settings
 		p.Shortcut = shortcut
-		s.errors[1] = s.desktop.SetCaptureSettings(p)
-		s.recording = false
+		sw.errors[1].Set(sw.desktop.SetCaptureSettings(p))
+		sw.syncCapture()
+		sw.recording.Set(false)
 	}
 	return true
 }
 
-func settingsShortcut(ev ui.InputEvent) string {
+func settingsShortcut(ev ui.KeyEvent) string {
 	if ev.Mods&(ui.Ctrl|ui.Alt|ui.Super) == 0 {
 		return ""
 	}
-	// MyGo v0.8's Code names the key by its position, whatever the layout
-	// types, even where PhysicalKey and Key are unknown. The older fields
+	// MyGo's Code names the key by its position, whatever the layout
+	// types, even where Physical and Key are unknown. The older fields
 	// remain for backends that report no code.
 	name := shortcutCodeName(ev.Code)
 	if name == "" {
-		key := ev.PhysicalKey
+		key := ev.Physical
 		if key == ui.KeyUnknown {
 			key = ev.Key
 		}
@@ -258,7 +480,7 @@ func settingsShortcut(ev ui.InputEvent) string {
 }
 
 // shortcutCodeName names a key by its position on the keyboard
-// (InputEvent.Code), "" for one no accelerator can name.
+// (KeyEvent.Code), "" for one no accelerator can name.
 func shortcutCodeName(code ui.KeyCode) string {
 	switch {
 	case code >= ui.CodeKeyA && code <= ui.CodeKeyZ:
@@ -283,8 +505,8 @@ func shortcutCodeName(code ui.KeyCode) string {
 }
 
 // shortcutKeyName names a key by position on an ANSI US keyboard
-// (InputEvent.PhysicalKey) or, where the platform reports none, by the key
-// the active layout types (InputEvent.Key).
+// (KeyEvent.Physical) or, where the platform reports none, by the key
+// the active layout types (KeyEvent.Key).
 func shortcutKeyName(key ui.Key) string {
 	switch {
 	case key >= ui.KeyA && key <= ui.KeyZ:
@@ -312,17 +534,15 @@ func displaySettingsShortcut(shortcut string) string {
 	return strings.ReplaceAll(strings.ReplaceAll(shortcut, "CmdOrCtrl", "Ctrl"), "Cmd", "Win")
 }
 
-func (s *settingsWindow) languageView(c *ui.Context, m locales.Messages) {
-	s.desktop.w.mu.Lock()
-	tag := s.desktop.w.localePreference
-	s.desktop.w.mu.Unlock()
-	ui.Form(c, func() {
-		ui.Field(c, m.FLanguage(), func() {
-			if settingsSelect(c, &tag, m.FLanguage(), []settingsOption[string]{
+func (sw *settingsWindow) languageView(m locales.Messages) {
+	ui.Form(func() {
+		ui.Field(m.FLanguage(), func() {
+			settingsSelect(sw.localePref, m.FLanguage(), []settingsOption[string]{
 				{"", m.FLanguageSystem()}, {"zh-Hans", m.FLanguageChinese()}, {"en", m.FLanguageEnglish()},
-			}) {
-				s.errors[2] = s.desktop.SetLocale(tag)
-			}
+			}, func(tag string) {
+				sw.errors[2].Set(sw.desktop.SetLocale(tag))
+				sw.syncLocale()
+			})
 		})
 	})
 }
